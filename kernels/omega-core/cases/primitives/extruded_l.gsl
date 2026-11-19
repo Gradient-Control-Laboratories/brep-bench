@@ -1,0 +1,3 @@
+// An L-shaped outline in the xy plane, extruded 8 along +z.
+outline = profileXY([[0, 0], [20, 0], [20, 5], [5, 5], [5, 15], [0, 15]]);
+return extrude(outline, 0, 8);

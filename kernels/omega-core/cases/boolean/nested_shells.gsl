@@ -1,0 +1,6 @@
+// Five balls, none sharing a center: the solid is the first less the second, joined with the third
+// less the fourth, joined with the fifth.
+outer = differenceSharp(sphere([0, 0, 0], 10), sphere([1, 0, 0], 8));
+middle = differenceSharp(sphere([1, 1, 0], 6), sphere([1, 1, 1], 4));
+inner = sphere([1, 1.5, 1.5], 2);
+return unionSharp(outer, middle, inner);

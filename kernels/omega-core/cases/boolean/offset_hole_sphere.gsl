@@ -1,0 +1,4 @@
+// A ball of radius 20 on the origin with a hole of radius 6 bored through it parallel to the y
+// axis, along the line x = 5, z = 0. A cylinder here is a field with no ends, so it runs past the
+// ball at both ends.
+return differenceSharp(sphere(20), cylinderY([5, 0, 0], 6));

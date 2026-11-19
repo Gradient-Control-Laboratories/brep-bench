@@ -1,0 +1,2 @@
+// Two blocks 10 high on the xy plane, x and y from 0 to 10 and from 5 to 15: the part common to both.
+return intersectSharp(box([0, 0, 0], [10, 10, 10]), box([5, 5, 0], [15, 15, 10]));

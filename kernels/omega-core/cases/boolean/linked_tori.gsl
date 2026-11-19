@@ -1,0 +1,6 @@
+// Two tori, middle circle radius 3 and tube radius 0.5: the first about the z axis on the origin,
+// the second about a line parallel to y through (3, 0, 0), united. They are linked once and
+// do not touch.
+first = torus(3, 0.5);
+second = transform.translate(transform.rotateX(torus(3, 0.5), pi / 2), [3, 0, 0]);
+return unionSharp(first, second);

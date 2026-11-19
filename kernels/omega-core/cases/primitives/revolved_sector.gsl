@@ -1,0 +1,5 @@
+// The rectangle x from 6 to 10, z from 0 to 4, revolved 90 degrees about the z axis, from +x toward
+// +y. revolve takes a full turn only, so the washer is cut to the quadrant x >= 0, y >= 0.
+section = rectangleXY([6, 0], [10, 4]);
+washer = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return intersectSharp(washer, box([0, 0, -1], [11, 11, 5]));

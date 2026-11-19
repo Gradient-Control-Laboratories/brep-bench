@@ -1,0 +1,6 @@
+// A plate from the origin to (100, 20, 10) with nine holes of radius 2 along z, at y = 10 and
+// x = 10, 20, ... 90, each hole its own cut.
+plate = box([0, 0, 0], [100, 20, 10]);
+holes = map((x) { return cylinderZ([x, 10, 0], 2); }, [10, 20, 30, 40, 50, 60, 70, 80, 90]);
+drilled = reduce(plate, (acc, hole) { return differenceSharp(acc, hole); }, holes);
+return drilled;

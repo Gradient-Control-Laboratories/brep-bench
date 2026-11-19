@@ -1,0 +1,2 @@
+// A block 10 by 20 by 30, one corner at the origin.
+return box([0, 0, 0], [10, 20, 30]);

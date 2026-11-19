@@ -1,0 +1,2 @@
+// A torus about the z axis: the middle circle of its tube has radius 10, the tube radius 2.
+return torus(10, 2);

@@ -1,0 +1,3 @@
+// A torus about the z axis (middle circle radius 10, tube radius 2) with everything where x < 0 cut
+// away: the half-space x < 0 is a plane whose normal points to +x.
+return differenceSharp(torus(10, 2), plane([0, 0, 0], [1, 0, 0]));

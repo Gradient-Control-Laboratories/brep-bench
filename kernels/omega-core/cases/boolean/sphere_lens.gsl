@@ -1,0 +1,2 @@
+// Two balls of radius 5, one on the origin and one at (6, 0, 0): the lens common to both.
+return intersectSharp(sphere(5), sphere([6, 0, 0], 5));

@@ -1,0 +1,40 @@
+// A ball of radius 10 with 62 dimples, each cut by a ball of radius 1.2 whose center is 10.6 from
+// the origin, along the directions to the vertices, edge midpoints and face centers of the
+// icosahedron with vertices (0, ±1, ±g), (±1, ±g, 0), (±g, 0, ±1), g the golden ratio. Each
+// dimple is its own cut; a ball's pole is its +z, on the vertical through its center.
+g = (1 + sqrt(5)) / 2;
+g2 = g * g;
+h = 1 / g;
+
+vertices = [
+  [0, 1, g], [0, 1, -g], [0, -1, g], [0, -1, -g],
+  [g, 0, 1], [g, 0, -1], [-g, 0, 1], [-g, 0, -1],
+  [1, g, 0], [1, -g, 0], [-1, g, 0], [-1, -g, 0],
+];
+edgeMidpoints = [
+  [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
+  [0, 0, 1], [0, 0, -1], [1, g2, g], [1, g2, -g],
+  [1, -g2, g], [1, -g2, -g], [-1, g2, g], [-1, g2, -g],
+  [-1, -g2, g], [-1, -g2, -g], [g, 1, g2], [g, 1, -g2],
+  [g, -1, g2], [g, -1, -g2], [-g, 1, g2], [-g, 1, -g2],
+  [-g, -1, g2], [-g, -1, -g2], [g2, g, 1], [g2, g, -1],
+  [g2, -g, 1], [g2, -g, -1], [-g2, g, 1], [-g2, g, -1],
+  [-g2, -g, 1], [-g2, -g, -1],
+];
+faceCenters = [
+  [1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1],
+  [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1],
+  [h, 0, g], [h, 0, -g], [-h, 0, g], [-h, 0, -g],
+  [g, h, 0], [g, -h, 0], [-g, h, 0], [-g, -h, 0],
+  [0, g, h], [0, g, -h], [0, -g, h], [0, -g, -h],
+];
+
+dimples(directions) {
+  return map((d) { return sphere(10.6 * normalize(d), 1.2); }, directions);
+}
+
+ball = sphere(10);
+withVertices = reduce(ball, (acc, dimple) { return differenceSharp(acc, dimple); }, dimples(vertices));
+withEdges = reduce(withVertices, (acc, dimple) { return differenceSharp(acc, dimple); }, dimples(edgeMidpoints));
+dimpled = reduce(withEdges, (acc, dimple) { return differenceSharp(acc, dimple); }, dimples(faceCenters));
+return dimpled;

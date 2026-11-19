@@ -1,0 +1,11 @@
+// A cube from the origin to (30, 30, 30) with fifteen holes of radius 2.5 cut from it: three along
+// x, three along y and nine along z. A cylinder here is a field with no ends, so each runs past
+// the faces at both ends.
+cube = box([0, 0, 0], [30, 30, 30]);
+across = [7.5, 15, 22.5];
+alongX = map((y) { return cylinderX([0, y, 15], 2.5); }, across);
+alongY = map((x) { return cylinderY([x, 0, 15], 2.5); }, across);
+columns = [[7.5, 7.5], [7.5, 15], [7.5, 22.5], [15, 7.5], [15, 15], [15, 22.5], [22.5, 7.5], [22.5, 15], [22.5, 22.5]];
+alongZ = map((xy) { return cylinderZ([xy.x, xy.y, 0], 2.5); }, columns);
+holes = unionSharp(unionSharp(alongX), unionSharp(alongY), unionSharp(alongZ));
+return differenceSharp(cube, holes);

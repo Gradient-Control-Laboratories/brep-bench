@@ -1,0 +1,9 @@
+// The solid common to four balls of radius 10 centered at the vertices of a regular tetrahedron of
+// side 10: a Reuleaux tetrahedron.
+balls = [
+  sphere([0, 0, 0], 10),
+  sphere([10, 0, 0], 10),
+  sphere([5, 5 * sqrt3, 0], 10),
+  sphere([5, 5 * sqrt3 / 3, 10 * sqrt(2 / 3)], 10),
+];
+return intersectSharp(balls);

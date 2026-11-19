@@ -1,0 +1,6 @@
+// The rectangle x from 6 to 10, z from 0 to 4, revolved a full turn about the z axis. A profile is
+// drawn in the xy plane and revolved about a line in it, here the y axis; turning the solid a
+// quarter about x then stands that axis up as z.
+section = rectangleXY([6, 0], [10, 4]);
+washer = revolve(section, [0, 0], [0, 1]);
+return transform.rotateX(washer, pi / 2);

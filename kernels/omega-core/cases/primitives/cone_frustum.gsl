@@ -1,0 +1,2 @@
+// A truncated cone on the z axis, from z = 0 (radius 5) to z = 6 (radius 2).
+return coneCapped([0, 0, 0], [0, 0, 6], 5, 2);

@@ -1,0 +1,7 @@
+// Twelve balls of radius 3 with their centers evenly spaced on the circle of radius 10 about the z
+// axis in the plane z = 0, the first at (10, 0, 0), joined one after another into one ring.
+ball(k) {
+  return sphere([10 * cos(k * pi / 6), 10 * sin(k * pi / 6), 0], 3);
+}
+ring = reduce(ball(0), (acc, k) { return unionSharp(acc, ball(k)); }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+return ring;

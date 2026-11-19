@@ -1,0 +1,4 @@
+// A cube of side 10 from the origin, united with a cylinder of radius 5 and height 10 standing on
+// the xy plane with its axis at x = 10, y = 5.
+cube = box([0, 0, 0], [10, 10, 10]);
+return unionSharp(cube, cylinderCapped([10, 5, 0], [10, 5, 10], 5));

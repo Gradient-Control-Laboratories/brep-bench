@@ -1,0 +1,5 @@
+// Two tori about the z axis, middle circle radius 5 and tube radius 2, the first with its middle
+// circle in z = -1 and the second in z = 1: their common part.
+below = transform.translate(torus(5, 2), [0, 0, -1]);
+above = transform.translate(torus(5, 2), [0, 0, 1]);
+return intersectSharp(below, above);

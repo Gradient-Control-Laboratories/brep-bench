@@ -1,0 +1,2 @@
+// Two balls of radius 5, one on the origin and one at (6, 0, 0): their union.
+return unionSharp(sphere(5), sphere([6, 0, 0], 5));

@@ -1,0 +1,4 @@
+// A cube of side 10 from the origin, with a hole of radius 3 drilled along z through x = 5, y = 5,
+// the cutting cylinder running from z = -1 to z = 11.
+cube = box([0, 0, 0], [10, 10, 10]);
+return differenceSharp(cube, cylinderCapped([5, 5, -1], [5, 5, 11], 3));

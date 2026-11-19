@@ -1,0 +1,2 @@
+// A cylinder of radius 5 standing on the xy plane, from z = 0 to z = 10.
+return cylinderCapped([0, 0, 0], [0, 0, 10], 5);

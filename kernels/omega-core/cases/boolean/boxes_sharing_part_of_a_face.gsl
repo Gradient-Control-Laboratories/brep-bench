@@ -1,0 +1,3 @@
+// A cube of side 10 from the origin and another from (5, 0, 10) to (15, 10, 20) standing on half of
+// its top, joined into one solid.
+return unionSharp(box([0, 0, 0], [10, 10, 10]), box([5, 0, 10], [15, 10, 20]));

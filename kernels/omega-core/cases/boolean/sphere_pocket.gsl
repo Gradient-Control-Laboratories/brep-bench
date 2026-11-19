@@ -1,0 +1,3 @@
+// A block from (-10, -10, -10) to (10, 10, 0) with a ball of radius 5 on the origin cut from it,
+// leaving a hemispherical pocket in its top face.
+return differenceSharp(box([-10, -10, -10], [10, 10, 0]), sphere(5));
