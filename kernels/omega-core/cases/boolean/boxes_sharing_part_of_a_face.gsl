@@ -1,3 +1,9 @@
 // A cube of side 10 from the origin and another from (5, 0, 10) to (15, 10, 20) standing on half of
-// its top, joined into one solid.
-return unionSharp(box([0, 0, 0], [10, 10, 10]), box([5, 0, 10], [15, 10, 20]));
+// its top, joined into one solid. In x and z (y is 0 to 10 throughout) the solid is the box
+// 0 <= x <= 15, 0 <= z <= 20 with two corners taken away: x >= 10 below z = 10, and x <= 5 above it.
+// Where the cubes touch, over 5 <= x <= 10 at z = 10, no half-space has its boundary, so the field is
+// below zero there and the face is no surface. Each corner's complement is a union of two half-spaces.
+envelope = box([0, 0, 0], [15, 10, 20]);
+notLowerRight = unionSharp(plane([10, 0, 0], [1, 0, 0]), plane([0, 0, 10], [0, 0, -1])); // x <= 10 or z >= 10
+notUpperLeft = unionSharp(plane([5, 0, 0], [-1, 0, 0]), plane([0, 0, 10], [0, 0, 1]));   // x >= 5 or z <= 10
+return intersectSharp(envelope, notLowerRight, notUpperLeft);

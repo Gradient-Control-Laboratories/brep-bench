@@ -1,3 +1,9 @@
 // A stepped shaft on the z axis: a cylinder of radius 5 from z = 0 to 10, and one of radius 3 from
-// z = 10 to 20 standing on it, made one solid.
-return unionSharp(cylinderCapped([0, 0, 0], [0, 0, 10], 5), cylinderCapped([0, 0, 10], [0, 0, 20], 3));
+// z = 10 to 20 standing on it, made one solid. It is the cylinder of radius 5 from z = 0 to 20, kept
+// where the point is within 3 of the axis or at or below z = 10: a union of two half-spaces, each
+// bounded by a surface of the shaft. Nothing has its boundary across the disk where the two
+// cylinders meet, so the field is below zero there. (A union of the two cylinders would be zero all
+// over that disk, and the mesh would keep it as two coincident sheets.)
+envelope = cylinderCapped([0, 0, 0], [0, 0, 20], 5);
+narrowAbove = unionSharp(cylinderZ([0, 0, 0], 3), plane([0, 0, 10], [0, 0, 1])); // within 3 of the axis, or z <= 10
+return intersectSharp(envelope, narrowAbove);

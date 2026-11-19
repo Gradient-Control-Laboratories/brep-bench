@@ -1,3 +1,7 @@
 // Two cubes of side 10 side by side, (0, 0, 0) to (10, 10, 10) and (10, 0, 0) to (20, 10, 10),
-// joined into one solid.
-return unionSharp(box([0, 0, 0], [10, 10, 10]), box([10, 0, 0], [20, 10, 10]));
+// joined into one solid. As half-spaces, the first cube is 0 <= x <= 10 and the second 10 <= x <= 20,
+// both within 0 <= y <= 10 and 0 <= z <= 10. The two slabs in x meet at x = 10 and make the one slab
+// 0 <= x <= 20, so the solid is the intersection of six half-spaces: the face they share is no
+// face of the result, and no field is zero across it. (A union of the two boxes would be zero all
+// over that face, and the mesh would keep it as two coincident sheets.)
+return box([0, 0, 0], [20, 10, 10]);

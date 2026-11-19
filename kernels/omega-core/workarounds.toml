@@ -2,3 +2,6 @@
 # (SPEC.md, "A workaround is flagged").
 
 "primitives/revolved-sector" = "no revolve through part of a turn"
+"boolean/boxes-sharing-a-face" = "a union of solids that share a face leaves the face in the mesh"
+"boolean/boxes-sharing-part-of-a-face" = "a union of solids that share a face leaves the face in the mesh"
+"boolean/stepped-shaft" = "a union of solids that share a face leaves the face in the mesh"
