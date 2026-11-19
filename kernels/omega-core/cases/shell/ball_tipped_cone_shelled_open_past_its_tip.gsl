@@ -1,0 +1,10 @@
+// A cone on the z axis, base radius 6 at z = 0 and apex at z = 12, its tip rounded by the ball of
+// radius 1 that touches the side along the circle at z = 12 - 4/sqrt(5). Shelled to a wall 1.5 thick,
+// open at its base. The walls are the side and the tip; the tip's face moved 1.5 inward drops, and the
+// side moved 1.5 inward is the cone run on, down through the plane of the base, which is the opening.
+side = cone([0, 0, 12], [0, 0, -1], atan(0.5));
+base = plane([0, 0, 0], [0, 0, -1]);
+tipBall = sphere([0, 0, 12 - sqrt(5)], 1);
+belowTangent = plane([0, 0, 12 - 4 / sqrt(5)], [0, 0, 1]);
+rounded = unionSharp(intersectSharp(side, base, belowTangent), tipBall);
+return differenceSharp(rounded, side + 1.5);

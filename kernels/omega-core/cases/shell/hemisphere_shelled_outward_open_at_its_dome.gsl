@@ -1,0 +1,5 @@
+// The upper half of the ball of radius 5 on the origin, shelled outward to a wall 1 thick, open at
+// its dome. The inside of the wall is the flat face; the outside is that face moved 1 outward, run
+// on to the sphere, which is the rim.
+flat = plane([0, 0, 0], [0, 0, -1]);
+return differenceSharp(intersectSharp(sphere(5), flat - 1), flat);

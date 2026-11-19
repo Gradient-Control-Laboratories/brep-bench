@@ -1,0 +1,13 @@
+// A puck: the cylinder of radius 6 on the z axis from z = 0 to z = 10, its bottom edge rounded to
+// radius 2 and its top edge sharp, shelled to walls 3 thick, open at its top. The walls are the side,
+// the round and the bottom. Moved 3 inward the round, of radius 2, turns inside out and drops; the
+// cavity is bounded by the side and the bottom, each moved 3 inward, run on through the top. The
+// bottom edge is rounded by moving the two faces 2 inward, taking the exact distance to their
+// intersection, and moving it 2 back out.
+side = cylinderZ([0, 0, 0], 6);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+top = plane([0, 0, 10], [0, 0, 1]);
+sideIn() { return side + 2; }
+bottomIn() { return bottom + 2; }
+puck = intersectSharp(intersectRoundExact(sideIn, bottomIn) - 2, top);
+return differenceSharp(puck, intersectSharp(side + 3, bottom + 3));

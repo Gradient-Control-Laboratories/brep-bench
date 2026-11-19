@@ -1,0 +1,9 @@
+// An L-shaped block, its outline the polygon through (0, 0), (20, 0), (20, 20), (15, 20), (15, 5)
+// and (0, 5), extruded 20 along +z, shelled outward to a wall 1 thick, open at the face y = 5, with
+// its edges kept sharp. The faces other than the opening are the inside of the wall; the outside is
+// each moved 1 outward, extended until they meet and cut off by the plane of the opening only where
+// the opening is: the outline of the moved faces is the polygon through (-1, -1), (21, -1), (21, 21),
+// (14, 21), (14, 5) and (-1, 5), from z = -1 to z = 21.
+block = extrude(profileXY([[0, 0], [20, 0], [20, 20], [15, 20], [15, 5], [0, 5]]), 0, 20);
+outside = extrude(profileXY([[-1, -1], [21, -1], [21, 21], [14, 21], [14, 5], [-1, 5]]), -1, 21);
+return differenceSharp(outside, block);

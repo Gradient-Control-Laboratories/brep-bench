@@ -1,0 +1,7 @@
+// An L-shaped plate, its outline the polygon through (0, 0), (20, 0), (20, 5), (5, 5), (5, 15) and
+// (0, 15), extruded 8 along +z, shelled inward to a wall 1 thick, open at its top, with every pair of
+// moved faces extended until they meet, the concave edge included. The cavity is the polygon through
+// (1, 1), (19, 1), (19, 4), (4, 4), (4, 14) and (1, 14), from z = 1 up through the top.
+plate = extrude(profileXY([[0, 0], [20, 0], [20, 5], [5, 5], [5, 15], [0, 15]]), 0, 8);
+cavity = extrude(profileXY([[1, 1], [19, 1], [19, 4], [4, 4], [4, 14], [1, 14]]), 1, 12);
+return differenceSharp(plate, cavity);

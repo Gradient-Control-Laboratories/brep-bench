@@ -1,0 +1,5 @@
+// The half with y >= 0 of the solid torus about the z axis, middle circle radius 6 and tube radius 2,
+// shelled inward to a wall 0.5 thick, open at both flat faces. The wall is the torus face moved
+// 0.5 inward, the torus of tube radius 1.5, run on through the openings.
+half = intersectSharp(torus(6, 2), plane([0, 0, 0], [0, -1, 0]));
+return differenceSharp(half, torus(6, 2) + 0.5);

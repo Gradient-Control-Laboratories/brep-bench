@@ -1,0 +1,5 @@
+// The lower half of the ball of radius 5 on the origin, shelled inward to a wall 1 thick, open at
+// its flat face. The wall is the sphere moved 1 inward, the sphere of radius 4, run on through
+// the opening.
+half = intersectSharp(sphere(5), plane([0, 0, 0], [0, 0, 1]));
+return differenceSharp(half, sphere(5) + 1);

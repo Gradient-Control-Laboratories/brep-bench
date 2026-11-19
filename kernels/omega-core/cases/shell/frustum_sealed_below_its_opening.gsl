@@ -1,0 +1,7 @@
+// A solid cone frustum on the z axis, base radius 6 at z = 0, top radius 3 at z = 4, shelled inward
+// to a wall 2.7 thick, open at its top. The walls are the side and the base, each moved 2.7
+// inward; the moved side closes to its apex below the top, so the cavity never reaches the opening.
+side = cone([0, 0, 8], [0, 0, -1], asin(0.6));
+base = plane([0, 0, 0], [0, 0, -1]);
+frustum = coneCapped([0, 0, 0], [0, 0, 4], 6, 3);
+return differenceSharp(frustum, intersectSharp(side + 2.7, base + 2.7));

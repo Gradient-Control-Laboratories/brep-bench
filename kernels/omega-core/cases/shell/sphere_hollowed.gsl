@@ -1,0 +1,3 @@
+// A ball of radius 5 on the origin, hollowed to a wall 1 thick with no opening: the sphere moved 1
+// inward is the sphere of radius 4.
+return shell(sphere(5), 1, -1);

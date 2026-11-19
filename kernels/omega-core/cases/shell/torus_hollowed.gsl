@@ -1,0 +1,3 @@
+// A solid torus about the z axis, middle circle radius 6 and tube radius 2, hollowed to a wall 0.5
+// thick with no opening: the torus moved 0.5 inward is the torus whose tube has radius 1.5.
+return shell(torus(6, 2), 0.5, -1);

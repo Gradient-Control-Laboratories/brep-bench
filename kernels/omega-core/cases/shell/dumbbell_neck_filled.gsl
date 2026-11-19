@@ -1,0 +1,8 @@
+// A dumbbell-shaped plate, two 10 by 10 squares joined by a neck 4 long and 2 wide, extruded 6 along
+// +z, shelled inward to a wall 1.5 thick, open at its top: the wall is every point within 1.5 of the
+// faces other than the top. The outline is an exact distance, so moved 1.5 inward it is the outline
+// shrunk by 1.5, which loses the neck, and the bottom moved up is z = 1.5.
+outline = profileXY([[0, 0], [10, 0], [10, 4], [14, 4], [14, 0], [24, 0], [24, 10], [14, 10], [14, 6], [10, 6], [10, 10], [0, 10]]);
+plate = extrude(outline, 0, 6);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+return differenceSharp(plate, intersectSharp(outline + 1.5, bottom + 1.5));

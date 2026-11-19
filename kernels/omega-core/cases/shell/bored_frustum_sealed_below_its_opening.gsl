@@ -1,0 +1,12 @@
+// A cone frustum, base radius 6 at z = 0, top radius 3 at z = 4, bored along its axis by a hole of
+// radius 1, shelled inward to a wall 1 thick, open at its top. The walls are the side, the base and
+// the bore, each moved 1 inward (the bore's face looks toward the axis, so inward is away from it).
+// The moved side meets the moved bore below the top, so the cavity closes before it reaches the
+// opening: nothing is cut through the top.
+side = cone([0, 0, 8], [0, 0, -1], asin(0.6));
+base = plane([0, 0, 0], [0, 0, -1]);
+top = plane([0, 0, 4], [0, 0, 1]);
+bore = cylinderZ([0, 0, 0], 1);
+block = differenceSharp(intersectSharp(side, base, top), bore);
+cavity = intersectSharp(side + 1, base + 1, -bore + 1);
+return differenceSharp(block, cavity);

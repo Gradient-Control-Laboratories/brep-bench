@@ -1,0 +1,12 @@
+// The box from the origin to (10, 8, 6), shelled outward to a wall 1 thick, open at its top, with
+// its edges kept sharp. The box's five other faces are the inside of the wall; the outside is each
+// moved 1 outward, extended until they meet, and cut off by the plane of the top, the rim.
+rim = plane([0, 0, 6], [0, 0, 1]);
+walls = [
+  plane([0, 0, 0], [-1, 0, 0]), plane([10, 0, 0], [1, 0, 0]),
+  plane([0, 0, 0], [0, -1, 0]), plane([0, 8, 0], [0, 1, 0]),
+  plane([0, 0, 0], [0, 0, -1]),
+];
+outside = intersectSharp(intersectSharp(walls - 1), rim);
+inside = intersectSharp(walls);
+return differenceSharp(outside, inside);

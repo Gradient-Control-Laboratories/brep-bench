@@ -1,0 +1,5 @@
+// The part of the ball of radius 5 on the origin below the plane z = 3, shelled inward to a wall 1
+// thick, open at its flat face. The wall is the sphere moved 1 inward, the sphere of radius 4, run on
+// until it meets the plane of the opening.
+cap = intersectSharp(sphere(5), plane([0, 0, 3], [0, 0, 1]));
+return differenceSharp(cap, sphere(5) + 1);

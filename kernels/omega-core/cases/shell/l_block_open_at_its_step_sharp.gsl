@@ -1,0 +1,8 @@
+// An L-shaped block, its outline the polygon through (0, 0), (20, 0), (20, 20), (15, 20), (15, 5)
+// and (0, 5), extruded 20 along +z, shelled inward to a wall 1 thick, open at the face y = 5, with
+// the walls' corners kept sharp. The wall of the face x = 15, moved 1 inward to x = 16, runs down to
+// the plane of the opening, where its foot is a face of the cavity: the cavity is the polygon
+// through (1, 1), (19, 1), (19, 19), (16, 19), (16, 5) and (1, 5), from z = 1 to z = 19.
+block = extrude(profileXY([[0, 0], [20, 0], [20, 20], [15, 20], [15, 5], [0, 5]]), 0, 20);
+cavity = extrude(profileXY([[1, 1], [19, 1], [19, 19], [16, 19], [16, 5], [1, 5]]), 1, 19);
+return differenceSharp(block, cavity);

@@ -1,0 +1,13 @@
+// A cone frustum on the z axis, radius 6 at z = 0 to radius 3 at z = 6, its bottom rim rounded to
+// radius 1.5 and its top left sharp, shelled to walls 2 thick, open at its top. The walls are the
+// side, the round and the bottom. Moved 2 inward the round, of radius 1.5, turns inside out and
+// drops; the cavity is bounded by the side and the bottom, each moved 2 inward, run on through
+// the top. The bottom rim is rounded by moving the two faces 1.5 inward, taking the exact distance
+// to their intersection, and moving it 1.5 back out.
+side = cone([0, 0, 12], [0, 0, -1], atan(0.5));
+bottom = plane([0, 0, 0], [0, 0, -1]);
+top = plane([0, 0, 6], [0, 0, 1]);
+sideIn() { return side + 1.5; }
+bottomIn() { return bottom + 1.5; }
+frustum = intersectSharp(intersectRoundExact(sideIn, bottomIn) - 1.5, top);
+return differenceSharp(frustum, intersectSharp(side + 2, bottom + 2));

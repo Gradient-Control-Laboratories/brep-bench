@@ -1,0 +1,13 @@
+// The block from the origin to (20, 20, 10) with a hole of radius 3 bored through it along z at
+// x = 10, y = 10, shelled inward to a wall 1 thick, open at its top. The walls are the five other flat
+// faces and the bore, each moved 1 inward; the bore's face looks toward the axis, so moved inward it
+// is the cylinder of radius 4.
+bore = cylinderZ([10, 10, 0], 3);
+block = differenceSharp(box([0, 0, 0], [20, 20, 10]), bore);
+walls = [
+  plane([0, 0, 0], [-1, 0, 0]), plane([20, 0, 0], [1, 0, 0]),
+  plane([0, 0, 0], [0, -1, 0]), plane([0, 20, 0], [0, 1, 0]),
+  plane([0, 0, 0], [0, 0, -1]),
+];
+cavity = intersectSharp(intersectSharp(walls + 1), -bore + 1);
+return differenceSharp(block, cavity);

@@ -1,0 +1,6 @@
+// A solid cone on the z axis, its base the disk of radius 6 at z = 0 and its apex at (0, 0, 8),
+// shelled inward to a wall 1 thick, open at its base. The wall is the side moved 1 inward: the
+// cone run on, down through the opening.
+side = cone([0, 0, 8], [0, 0, -1], asin(0.6));
+base = plane([0, 0, 0], [0, 0, -1]);
+return differenceSharp(intersectSharp(side, base), side + 1);

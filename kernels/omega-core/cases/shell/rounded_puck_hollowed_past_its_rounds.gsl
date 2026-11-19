@@ -1,0 +1,6 @@
+// A puck: the cylinder of radius 6 on the z axis from z = 0 to z = 10 with both its circular edges
+// rounded to radius 2, hollowed to walls 3 thick with no opening. The cylinder takes the round as
+// the blend of its radial and axial fields. shell with a bias of -1 keeps the wall within 3 inside
+// the surface; the rounds moved 3 inward turn inside out and drop.
+puck = cylinderCapped([0, 0, 0], [0, 0, 10], 6, intersectRound(2));
+return shell(puck, 3, -1);

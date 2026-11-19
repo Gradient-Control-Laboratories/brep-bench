@@ -1,0 +1,7 @@
+// A cylinder of radius 5 on the z axis from z = 0 to z = 10, shelled inward to a wall 1 thick, open
+// at its top. The walls are the side and the bottom, each moved 1 inward; the cavity runs on through
+// the top.
+side = cylinderZ([0, 0, 0], 5);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+block = cylinderCapped([0, 0, 0], [0, 0, 10], 5);
+return differenceSharp(block, intersectSharp(side + 1, bottom + 1));

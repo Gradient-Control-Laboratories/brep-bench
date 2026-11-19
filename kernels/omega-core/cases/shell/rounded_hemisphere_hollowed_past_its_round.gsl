@@ -1,0 +1,12 @@
+// The half of the ball of radius 5 on the origin above the plane z = 0, its rim rounded to radius 1,
+// hollowed to walls 2 thick with no opening. The rounded rim is a torus tangent to the flat and the
+// ball, so the solid is the cap that the ball moved 1 inward (radius 4) cuts above the flat moved 1
+// up (z = 1), grown by 1. The cap is drawn as a section, a circular segment of radius 4 whose chord,
+// at z = 1, is 2 sqrt(15) across, and revolved; its distance is exact, so growing it by 1 makes the
+// round exactly. (A blend of the sphere and the plane would not: it is exact only for straight
+// faces.) shell with a bias of -1 keeps the wall within 2 inside the surface; the round moved 2
+// inward turns inside out and drops.
+section = profileXY([[-sqrt(16 - 1), 1], [sqrt(16 - 1), 1]], [0, 1 / 4]);
+cap = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+hemisphere = cap - 1;
+return shell(hemisphere, 2, -1);

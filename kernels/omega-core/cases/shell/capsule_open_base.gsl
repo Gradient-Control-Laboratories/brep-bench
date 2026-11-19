@@ -1,0 +1,12 @@
+// A cylinder of radius 5 on the z axis from z = 0 to z = 10, capped by the half ball of radius 5 on
+// (0, 0, 10), tangent to the side. Shelled inward to a wall 1 thick, open at its base. The walls are
+// the side and the hemisphere, each moved 1 inward, tangent still: the capsule of radius 4, run on
+// down through the opening. The capsule is the cylinder above z = 0, cut by the plane z = 10 or
+// inside the ball, so no disk where cylinder and hemisphere meet is a face of either.
+side = cylinderZ([0, 0, 0], 5);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+belowEquator = plane([0, 0, 10], [0, 0, 1]);
+ball = sphere([0, 0, 10], 5);
+capsule = intersectSharp(side, bottom, unionSharp(belowEquator, ball));
+cavity = intersectSharp(side + 1, unionSharp(belowEquator, ball + 1));
+return differenceSharp(capsule, cavity);

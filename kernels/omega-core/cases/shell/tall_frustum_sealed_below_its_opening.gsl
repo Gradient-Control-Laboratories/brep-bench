@@ -1,0 +1,8 @@
+// A solid cone frustum on the z axis, base radius 7 at z = 0, top radius 1 at z = 8, its side
+// running on to an apex at (0, 0, 28/3), shelled inward to a wall 2 thick, open at its top. The walls
+// are the side and the base, each moved 2 inward; the moved side closes to its apex 2 below the top,
+// so the cavity never reaches the opening.
+side = cone([0, 0, 28 / 3], [0, 0, -1], asin(0.6));
+base = plane([0, 0, 0], [0, 0, -1]);
+frustum = coneCapped([0, 0, 0], [0, 0, 8], 7, 1);
+return differenceSharp(frustum, intersectSharp(side + 2, base + 2));

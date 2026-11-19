@@ -5,3 +5,4 @@
 "boolean/boxes-sharing-a-face" = "a union of solids that share a face leaves the face in the mesh"
 "boolean/boxes-sharing-part-of-a-face" = "a union of solids that share a face leaves the face in the mesh"
 "boolean/stepped-shaft" = "a union of solids that share a face leaves the face in the mesh"
+"shell/rounded-hemisphere-hollowed-past-its-round" = "no exact round between a sphere and a plane (the blends are exact only for straight faces)"

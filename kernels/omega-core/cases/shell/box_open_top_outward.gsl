@@ -1,0 +1,12 @@
+// The box from the origin to (10, 8, 6), shelled outward to a wall 1 thick, open at its top: the wall
+// is every point outside the box within 1 of its faces other than the top, up to the plane of the
+// top. The box with the exact distance outside its edges (a blend of radius 0), grown by 1, rounds
+// its edges and corners; cut at the plane of the top and less the box.
+rim = plane([0, 0, 6], [0, 0, 1]);
+walls = [
+  plane([0, 0, 0], [-1, 0, 0]), plane([10, 0, 0], [1, 0, 0]),
+  plane([0, 0, 0], [0, -1, 0]), plane([0, 8, 0], [0, 1, 0]),
+  plane([0, 0, 0], [0, 0, -1]),
+];
+grown = box([0, 0, 0], [10, 8, 6], intersectRound(0)) - 1;
+return differenceSharp(intersectSharp(grown, rim), intersectSharp(walls));

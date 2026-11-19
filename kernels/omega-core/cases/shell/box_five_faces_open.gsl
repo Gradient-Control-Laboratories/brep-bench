@@ -1,0 +1,5 @@
+// The box from the origin to (10, 8, 6), shelled inward to a wall 1 thick, open at every face but
+// its bottom. The one wall, the bottom, moved 1 up, is the plane z = 1 and runs on to the sides.
+block = box([0, 0, 0], [10, 8, 6]);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+return differenceSharp(block, bottom + 1);

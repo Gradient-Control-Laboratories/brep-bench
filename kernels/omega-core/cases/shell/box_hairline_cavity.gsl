@@ -1,0 +1,11 @@
+// The box from the origin to (10, 8, 6), shelled inward to a wall 3.99 thick, open at its top. The
+// walls are the other five faces, each moved 3.99 inward: the two at y = 0 and y = 8 come within
+// 0.02 of each other.
+block = box([0, 0, 0], [10, 8, 6]);
+walls = [
+  plane([0, 0, 0], [-1, 0, 0]), plane([10, 0, 0], [1, 0, 0]),
+  plane([0, 0, 0], [0, -1, 0]), plane([0, 8, 0], [0, 1, 0]),
+  plane([0, 0, 0], [0, 0, -1]),
+];
+cavity = intersectSharp(walls + 3.99);
+return differenceSharp(block, cavity);

@@ -1,0 +1,8 @@
+// An L-shaped plate, its outline the polygon through (0, 0), (20, 0), (20, 5), (5, 5), (5, 15) and
+// (0, 15), extruded 8 along +z, shelled inward to a wall 1 thick, open at its top: the wall is every
+// point within 1 of the faces other than the top. The outline is an exact distance, so moved 1
+// inward it is the outline shrunk by 1, its concave corner a round; the bottom moved up is z = 1.
+outline = profileXY([[0, 0], [20, 0], [20, 5], [5, 5], [5, 15], [0, 15]]);
+plate = extrude(outline, 0, 8);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+return differenceSharp(plate, intersectSharp(outline + 1, bottom + 1));

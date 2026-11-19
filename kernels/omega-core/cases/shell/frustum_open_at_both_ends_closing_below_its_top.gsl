@@ -1,0 +1,7 @@
+// A solid cone frustum on the z axis, base radius 6 at z = 0, top radius 3 at z = 4, shelled inward
+// to a wall 2.7 thick, open at its base and its top. The wall is the side moved 2.7 inward: the cone
+// whose apex is 4.5 lower, run on down through the base. It closes to its apex below the top, so
+// the top is never reached.
+side = cone([0, 0, 8], [0, 0, -1], asin(0.6));
+frustum = coneCapped([0, 0, 0], [0, 0, 4], 6, 3);
+return differenceSharp(frustum, side + 2.7);

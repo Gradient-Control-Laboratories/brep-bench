@@ -1,0 +1,8 @@
+// The box from the origin to (20, 14, 10) with its four vertical edges rounded to radius 2, shelled
+// inward to a wall 1 thick, open at its top. The outline is a rounded rectangle with an exact
+// distance, so moved 1 inward it is the 18 by 12 rectangle with corners of radius 1; the bottom
+// moved up is z = 1.
+outline = rectangleXY([0, 0], [20, 14], intersectRound(2));
+plate = extrude(outline, 0, 10);
+bottom = plane([0, 0, 0], [0, 0, -1]);
+return differenceSharp(plate, intersectSharp(outline + 1, bottom + 1));

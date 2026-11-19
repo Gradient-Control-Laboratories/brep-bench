@@ -1,0 +1,9 @@
+// The box from the origin to (10, 8, 6), shelled inward to a wall 1 thick, open at its top: the other
+// five faces, each moved 1 inward, bound the cavity, which runs on through the top.
+block = box([0, 0, 0], [10, 8, 6]);
+walls = [
+  plane([0, 0, 0], [-1, 0, 0]), plane([10, 0, 0], [1, 0, 0]),
+  plane([0, 0, 0], [0, -1, 0]), plane([0, 8, 0], [0, 1, 0]),
+  plane([0, 0, 0], [0, 0, -1]),
+];
+return differenceSharp(block, intersectSharp(walls + 1));
