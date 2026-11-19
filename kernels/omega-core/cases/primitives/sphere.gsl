@@ -1,0 +1,2 @@
+// A ball of radius 5 centred on the origin.
+return sphere(5);

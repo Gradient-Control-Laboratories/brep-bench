@@ -1,0 +1,3 @@
+// The ball, with a hole of radius 3 bored right through it along the z axis: the cylinder is a
+// field with no ends, so it runs past both faces.
+return differenceSharp(sphere(5), cylinderZ([0, 0, 0], 3));

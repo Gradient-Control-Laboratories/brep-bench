@@ -59,8 +59,8 @@ changes locally. See [running the bench](docs/running.md) for more.
 ## Kernels
 
 Open CASCADE (through Python), arris, cad-kernel, vcad, popkern, SolidCraft, Aetheris, next.BREP,
-kentron, brepkit, geop, cadrs, SMLib, springrep, AnvilCAD, Workpiece and geomsolver (in its own language, Solvent);
-monstertruck is listed but has no runner yet. See [the kernels](docs/kernels.md) for links and
+kentron, brepkit, geop, cadrs, SMLib, springrep, AnvilCAD, Workpiece, geomsolver (in its own language,
+Solvent) and omega-core; monstertruck is listed but has no runner yet. See [the kernels](docs/kernels.md) for links and
 details.
 
 ## Contributing

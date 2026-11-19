@@ -1,0 +1,3 @@
+// A cube of side 10, every edge rounded to radius 1: the box takes the round as its blend, so the
+// three rounds at each corner meet in a sphere.
+return boxCentered([0, 0, 0], [10, 10, 10], intersectRound(1));
