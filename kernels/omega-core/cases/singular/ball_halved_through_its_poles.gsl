@@ -1,0 +1,3 @@
+// A ball of radius 5 on the origin with everything where x < 0 cut away: the half-space x < 0 is a
+// plane whose normal points to +x. The cut runs along a meridian from pole to pole.
+return differenceSharp(sphere(5), plane([0, 0, 0], [1, 0, 0]));

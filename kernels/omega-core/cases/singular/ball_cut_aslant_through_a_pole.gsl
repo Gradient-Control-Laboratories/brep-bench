@@ -1,0 +1,4 @@
+// A ball of radius 5 on the origin, cut by the plane x + z = 5 (through (0, 0, 5) and (5, 0, 0)),
+// the cap where x + z > 5 cut away. The half-space x + z > 5 is a plane whose normal points to
+// (-1, 0, -1).
+return differenceSharp(sphere(5), plane([5, 0, 0], [-1, 0, -1]));

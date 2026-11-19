@@ -1,0 +1,7 @@
+// A solid cone on the z axis, its base the disk of radius 5 in the xy plane and its apex at
+// (0, 0, 10), with everything where x < 0 cut away: the half-space x < 0 is a plane whose normal
+// points to +x. The cone is the half-angle atan(5/10) about the axis from the apex down; the base is
+// the half-space z >= 0.
+apex = [0, 0, 10];
+solid = intersectSharp(cone(apex, [0, 0, -1], atan(5 / 10)), plane([0, 0, 0], [0, 0, -1]));
+return differenceSharp(solid, plane([0, 0, 0], [1, 0, 0]));

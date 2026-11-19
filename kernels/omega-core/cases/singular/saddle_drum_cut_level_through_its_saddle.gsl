@@ -1,0 +1,8 @@
+// The drum of geometry/saddle-drum: its floor flat at z = 0, its side the cylinder of radius 8 about
+// the z axis, its top the saddle z = 10 + xy/8 (the bilinear patch on the corners of the square
+// -10 <= x, y <= 10 is exactly that surface), with everything above the plane z = 10 cut away.
+// GSL has no B-spline surface; the saddle is its implicit equation, z - 10 - xy/8, which is
+// negative below it, divided by the length of its own gradient so that it reads as a distance.
+saddleBelow = normalizeField(p.z - 10 - p.x * p.y / 8);
+drum = intersectSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 8), saddleBelow);
+return differenceSharp(drum, plane([0, 0, 10], [0, 0, -1]));

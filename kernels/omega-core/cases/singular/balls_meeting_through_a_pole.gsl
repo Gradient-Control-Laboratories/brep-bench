@@ -1,0 +1,3 @@
+// Two balls of radius 5, one on the origin and one on (4.8, 0, 3.6): their union. A ball's poles
+// are on the vertical through its center, which is the default.
+return unionSharp(sphere(5), sphere([4.8, 0, 3.6], 5));

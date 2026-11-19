@@ -1,0 +1,7 @@
+// A cylinder of radius 5 on the z axis from z = -1 to z = 10, cut by two planes: keep the part above
+// z = 0 and below z = x tan 30 degrees. Each half-space is a plane, its normal pointing out of the
+// half-space it bounds.
+cylinder = cylinderCapped([0, 0, -1], [0, 0, 10], 5);
+aboveBase = plane([0, 0, 0], [0, 0, -1]);
+belowSlope = plane([0, 0, 0], [-tan(pi / 6), 0, 1]);
+return intersectSharp(cylinder, aboveBase, belowSlope);

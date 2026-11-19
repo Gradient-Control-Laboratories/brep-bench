@@ -1,0 +1,6 @@
+// A ball of radius 5 on the origin with a hole of radius 3 bored through it along the z axis. The
+// ball's poles are put on the line through the origin along (3.1, 0, 4), a hair outside the rims;
+// they set the ball's surface frame only, not its shape. The hole's cylinder is a field with no
+// ends, so it runs past both ends of the ball.
+ball = sphere([0, 0, 0], 5, [3.1, 0, 4], [0, 1, 0]);
+return differenceSharp(ball, cylinderZ([0, 0, 0], 3));

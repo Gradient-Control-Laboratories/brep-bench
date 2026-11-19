@@ -19,3 +19,4 @@
 "tangent/ball-in-a-paraboloid-cup" = "no paraboloid (written as an implicit surface, normalized by its gradient)"
 "tangent/paraboloid-tip-on-face" = "no paraboloid (written as an implicit surface, normalized by its gradient)"
 "tangent/paraboloid-tip-a-ten-thousandth-high" = "no paraboloid (written as an implicit surface, normalized by its gradient)"
+"singular/saddle-drum-cut-level-through-its-saddle" = "no B-spline surface (the saddle is written as its implicit equation)"
