@@ -1,0 +1,7 @@
+// A dumbbell plate: the outline (0, 0), (10, 0), (10, 4), (14, 4), (14, 0), (24, 0), (24, 10),
+// (14, 10), (14, 6), (10, 6), (10, 10), (0, 10), extruded 6 along +z, shrunk inward by 1.5. Inside,
+// the exact distance to the boundary is the field, so adding 1.5 keeps every point at least 1.5
+// from it: the neck goes, leaving two bodies, each with the bulge toward it rounded.
+outline = profileXY([[0, 0], [10, 0], [10, 4], [14, 4], [14, 0], [24, 0], [24, 10], [14, 10], [14, 6], [10, 6], [10, 10], [0, 10]]);
+plate = extrude(outline, 0, 6, intersectRound(0));
+return plate + 1.5;

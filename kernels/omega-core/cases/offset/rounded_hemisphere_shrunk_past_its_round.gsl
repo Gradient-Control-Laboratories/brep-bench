@@ -1,0 +1,12 @@
+// The half of the ball of radius 5 on the origin above the plane z = 0, its rim rounded to radius 1
+// by a piece of a torus tangent to the flat and the ball, shrunk by 3/2. The round's center is
+// (sqrt(15), 1), 1 above the flat and 5 - 1 from the ball's center; it touches the ball along the
+// line from the ball's center through it. The half section is drawn across the axis as lines and
+// arcs (a positive curvature turns left, bulging out of the loop) and revolved about the z axis;
+// adding 3/2 to its exact distance takes the round away.
+center = [sqrt(15), 1];
+onBall = 5 * center / 4;
+section = profileXY([[-center.x, 0], [center.x, 0], onBall, [0, 5], [-onBall.x, onBall.y]],
+                    [0, 1, 0.2, 0.2, 1]);
+dome = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return dome + 1.5;

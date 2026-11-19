@@ -1,0 +1,11 @@
+// A cone on the z axis, base of radius 6 at z = 0 and apex at z = 12 (its side 2r + z = 12), its tip
+// rounded by a ball of radius 1 about (0, 0, 12 - sqrt(5)) tangent to the side, shrunk by 2. The
+// half section is drawn across the axis as lines and arcs (a positive curvature turns left,
+// bulging out of the loop) and revolved about the z axis; adding 2 to its exact distance takes the
+// ball's face away and moves the side in along its normal, leaving a plain cone.
+s5 = sqrt(5);
+touch = [2 / s5, 12 - 4 / s5];
+top = [0, 13 - s5];
+section = profileXY([[-6, 0], [6, 0], touch, top, [-touch.x, touch.y]], [0, 0, 1, 1, 0]);
+tipped = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return tipped + 2;

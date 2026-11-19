@@ -1,0 +1,9 @@
+// The L-shaped plate with outline (0, 0), (20, 0), (20, 5), (5, 5), (5, 15), (0, 15), extruded 8
+// along +z, grown by 1 with its edges kept sharp: each face moves 1 outward and the moved faces
+// are extended until they meet. The plate is the union of two overlapping boxes. With intersectSharp
+// as its blend a box's field is the greatest of its six face distances, and subtracting 1 from a
+// maximum or a minimum of those moves every face 1 out without rounding any edge.
+arm = box([0, 0, 0], [20, 5, 8], intersectSharp);
+upright = box([0, 0, 0], [5, 15, 8], intersectSharp);
+plate = unionSharp(arm, upright);
+return plate - 1;

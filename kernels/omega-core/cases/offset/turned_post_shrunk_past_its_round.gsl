@@ -1,0 +1,13 @@
+// A turned post on the z axis: the cylinder of radius 5 from z = 0 to 6, topped by the cone frustum
+// from radius 5 at z = 6 to radius 2 at z = 10 (its side 4r + 3z = 38), the convex edge between
+// them rounded to radius 1; shrunk by 1.5. The half section is drawn across the axis as lines and
+// arcs (a positive curvature turns left, bulging out of the loop) and revolved about the z axis;
+// the round's center is 1 inside the cylinder, at radius 4, and 1 inside the cone, which puts it at
+// z = 17 / 3; it touches the cylinder at that height and the cone along the cone's normal (4, 3) / 5.
+// Adding 1.5 to the exact distance takes the round away and leaves the sharp post shrunk.
+zc = 17 / 3;
+joint = [4.8, zc + 0.6];
+section = profileXY([[-5, 0], [5, 0], [5, zc], joint, [2, 10], [-2, 10], [-joint.x, joint.y], [-5, zc]],
+                    [0, 0, 1, 0, 0, 0, 1, 0]);
+post = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return post + 1.5;

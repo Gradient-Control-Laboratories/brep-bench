@@ -1,0 +1,7 @@
+// A ball of radius 5 on the origin whose whole surface is one rational B-spline face, the standard
+// biquadratic sphere of geometry/nurbs-sphere, grown by 2 by offsetting that face outward along its
+// normal, through the poles where its parameters pinch.
+//
+// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. The
+// ball could be written only as sphere(5), which the case forbids, and a field has no face to
+// offset along a normal.

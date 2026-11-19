@@ -1,0 +1,5 @@
+// A torus about the z axis, tube radius 2 about a middle circle of radius 4, grown by 3: every
+// point within 3 of it, which is every point within 5 of the middle circle, so it closes over its
+// hole. The torus's field is the distance to its middle circle less 2, exact everywhere, so
+// subtracting 3 gives the whole grown solid with no trimming.
+return torus(4, 2) - 3;

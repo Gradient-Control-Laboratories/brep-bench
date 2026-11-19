@@ -1,0 +1,29 @@
+// The regular tetrahedron with corners (3, 3, 3), (3, -3, -3), (-3, 3, -3) and (-3, -3, 3), grown by
+// 1: every point within 1 of it. Grown, it is the tetrahedron, with a slab on each face (the face
+// moved out 1: its triangle times [0, 1] along its normal), a cylinder of radius 1 about each edge
+// and a ball of radius 1 at each corner, all united. The tetrahedron and the slabs are
+// polyhedra, each the intersection of a list of planes.
+va = [3, 3, 3];
+vb = [3, -3, -3];
+vc = [-3, 3, -3];
+vd = [-3, -3, 3];
+
+// the plane through the edge a-b that holds the direction u, with the triangle's third corner c on its inside
+side(a, b, c, u) {
+  m = normalize(cross(b - a, u));
+  return plane(a, -sign(dot(m, c - a)) * m);
+}
+
+// the triangle a, b, c times [0, 1] along its outward axis n: five planes
+slab(a, b, c, n) {
+  u = normalize(n);
+  return intersectSharp([plane(a, -u), plane(a + u, u), side(a, b, c, u), side(b, c, a, u), side(c, a, b, u)]);
+}
+
+tetrahedron = intersectSharp([plane([-1, -1, -1], [-1, -1, -1]), plane([-1, 1, 1], [-1, 1, 1]), plane([1, -1, 1], [1, -1, 1]), plane([1, 1, -1], [1, 1, -1])]);
+slabs = [slab(vb, vc, vd, [-1, -1, -1]), slab(va, vc, vd, [-1, 1, 1]), slab(va, vb, vd, [1, -1, 1]), slab(va, vb, vc, [1, 1, -1])];
+edges = [cylinderRounded(va, vb, 1), cylinderRounded(va, vc, 1), cylinderRounded(va, vd, 1), cylinderRounded(vb, vc, 1), cylinderRounded(vb, vd, 1), cylinderRounded(vc, vd, 1)];
+corners = [sphere(va, 1), sphere(vb, 1), sphere(vc, 1), sphere(vd, 1)];
+solid = unionSharp([tetrahedron, unionSharp(slabs), unionSharp(edges), unionSharp(corners)]);
+solid.box = [[-4, -4, -4], [4, 4, 4]];
+return solid;

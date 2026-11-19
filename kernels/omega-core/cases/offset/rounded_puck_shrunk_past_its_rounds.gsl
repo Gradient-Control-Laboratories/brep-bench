@@ -1,0 +1,9 @@
+// A puck, the cylinder of radius 6 on the z axis from z = 0 to 10, with both circular edges rounded
+// to radius 2, each a quarter of a torus whose tube has radius 2 about the circle of radius 4 at
+// z = 2 or z = 8; shrunk by 3. The half section is drawn across the axis as lines and arcs (a
+// positive curvature turns left, bulging out of the loop), revolved about the z axis, and adding 3
+// to its exact distance takes the rounds away and leaves sharp edges.
+section = profileXY([[-4, 0], [4, 0], [6, 2], [6, 8], [4, 10], [-4, 10], [-6, 8], [-6, 2]],
+                    [0, 0.5, 0, 0.5, 0, 0.5, 0, 0.5]);
+puck = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return puck + 3;

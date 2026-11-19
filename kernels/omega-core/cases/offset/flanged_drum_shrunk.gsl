@@ -1,0 +1,7 @@
+// A drum, the cylinder of radius 8 on the z axis from z = 0 to 6, with a flange around its side
+// from radius 8 out to 11 and from z = 2.2 to 3.8, shrunk by 1. The solid of revolution's field
+// is the exact distance to its half section, drawn across the axis; adding 1 takes the flange away
+// and leaves a ridge where it met the drum.
+section = profileXY([[-8, 0], [8, 0], [8, 2.2], [11, 2.2], [11, 3.8], [8, 3.8], [8, 6], [-8, 6], [-8, 3.8], [-11, 3.8], [-11, 2.2], [-8, 2.2]]);
+drum = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return drum + 1;

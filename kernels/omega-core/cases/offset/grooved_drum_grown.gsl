@@ -1,0 +1,7 @@
+// A drum, the cylinder of radius 10 on the z axis from z = 0 to 10, with a groove around its side
+// from z = 4.2 to 5.8 cut to radius 7, grown by 1. The solid of revolution's field is the exact
+// distance to its half section, drawn across the axis; subtracting 1 fills the groove and leaves a
+// shallow notch.
+section = profileXY([[-10, 0], [10, 0], [10, 4.2], [7, 4.2], [7, 5.8], [10, 5.8], [10, 10], [-10, 10], [-10, 5.8], [-7, 5.8], [-7, 4.2], [-10, 4.2]]);
+drum = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return drum - 1;

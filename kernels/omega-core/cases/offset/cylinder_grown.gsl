@@ -1,0 +1,6 @@
+// A cylinder of radius 5 on the z axis from z = 0 to 10, grown by 1: every point within 1 of it.
+// It is the disk of radius 5 extruded 10, the round of radius 0 as the extrusion's blend making its
+// field the Euclidean distance outside the rims too, so subtracting 1 rounds each rim to a quarter
+// torus.
+solid = extrude(circleXY([0, 0], 5), 0, 10, intersectRound(0));
+return solid - 1;

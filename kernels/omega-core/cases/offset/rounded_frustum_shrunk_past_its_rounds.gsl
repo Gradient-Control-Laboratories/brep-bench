@@ -1,0 +1,16 @@
+// A cone frustum on the z axis from the disk of radius 6 at z = 0 to the disk of radius 3 at z = 6
+// (its side 2r + z = 12), both circular edges rounded to radius 1.5 by pieces of tori tangent to the
+// cone and to the top or the bottom; shrunk by 2. A round's center is 1.5 in from the flat and 1.5
+// inside the side, which fixes where it touches each; the half section is drawn across the axis as
+// lines and arcs (a positive curvature turns left, bulging out of the loop) and revolved about the z
+// axis. Adding 2 to its exact distance takes the rounds away.
+s5 = sqrt(5);
+centerLow = (10.5 - 1.5 * s5) / 2;
+centerHigh = (7.5 - 1.5 * s5) / 2;
+onConeLow = [centerLow + 3 / s5, 1.5 + 1.5 / s5];
+onConeHigh = [centerHigh + 3 / s5, 4.5 + 1.5 / s5];
+section = profileXY([[-centerLow, 0], [centerLow, 0], onConeLow, onConeHigh, [centerHigh, 6],
+                     [-centerHigh, 6], [-onConeHigh.x, onConeHigh.y], [-onConeLow.x, onConeLow.y]],
+                    [0, 1 / 1.5, 0, 1 / 1.5, 0, 1 / 1.5, 0, 1 / 1.5]);
+frustum = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return frustum + 2;

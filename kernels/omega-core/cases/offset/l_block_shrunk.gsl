@@ -1,0 +1,6 @@
+// The L-shaped plate with outline (0, 0), (20, 0), (20, 5), (5, 5), (5, 15), (0, 15), extruded 8
+// along +z, shrunk by 1: every point at least 1 from its outside. Inside, the field is the exact
+// distance to the boundary, so adding 1 keeps the convex edges sharp and rounds the concave one.
+outline = profileXY([[0, 0], [20, 0], [20, 5], [5, 5], [5, 15], [0, 15]]);
+plate = extrude(outline, 0, 8, intersectRound(0));
+return plate + 1;

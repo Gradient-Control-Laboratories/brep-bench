@@ -1,0 +1,4 @@
+// A cone on the z axis, base of radius 3 at z = 0 and apex at (0, 0, 4), grown by 1: every point
+// within 1 of it. The capped cone's field is the distance to the solid, so subtracting 1 grows it.
+solid = coneCapped([0, 0, 0], [0, 0, 4], 3, 0);
+return solid - 1;

@@ -1,0 +1,8 @@
+// A napkin ring, a ball of radius 5 on the origin with a hole of radius 3 bored along the z axis,
+// grown by 1: every point within 1 of the ring. The ring is a solid of revolution, so its field is
+// the exact distance to its section on one side of the axis: the line x = 3 from z = -4 to 4 and
+// the arc of radius 5 (curvature 1/5, turning left) back round through x = 5. That section is
+// revolved about the z axis and 1 is subtracted, which narrows the bore and rounds each rim.
+section = profileXY([[3, -4], [3, 4]], [0.2, 0]);
+ring = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return ring - 1;

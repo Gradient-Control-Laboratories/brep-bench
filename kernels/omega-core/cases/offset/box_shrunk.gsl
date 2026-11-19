@@ -1,0 +1,4 @@
+// The box from the origin to (10, 8, 6), shrunk by 1: every point at least 1 from its outside.
+// Inside, the box's field is the distance to the nearest face, so adding 1 moves each face in 1
+// and the edges stay sharp.
+return box([0, 0, 0], [10, 8, 6]) + 1;

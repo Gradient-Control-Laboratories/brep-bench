@@ -1,0 +1,9 @@
+// The plate from (-10, -10, 0) to (10, 10, 4) with a hole of radius 3 drilled through it along z,
+// grown by 1: every point within 1 of it. The outline is the square less the disk. The hole lies far
+// inside the square, so their two exact distances never interact and a sharp difference of them is
+// the exact distance to the outline. Extruded with a round of radius 0 as its blend the field stays
+// Euclidean past the rims, and subtracting 1 rounds the outer edges and flares the hole.
+slab = rectangleXY([-10, -10], [10, 10]);
+outline = differenceSharp(slab, circleXY([0, 0], 3));
+plate = extrude(outline, 0, 4, intersectRound(0));
+return plate - 1;

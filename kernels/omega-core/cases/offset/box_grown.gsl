@@ -1,0 +1,6 @@
+// The box from the origin to (10, 8, 6), grown by 1: every point within 1 of it. The box is given
+// the round of radius 0 as its blend, which makes its field the Euclidean distance outside its
+// edges and corners as well as beside its faces, so subtracting 1 moves each face out 1, rounds
+// each edge to a quarter cylinder and each corner to an eighth of a ball.
+block = box([0, 0, 0], [10, 8, 6], intersectRound(0));
+return block - 1;

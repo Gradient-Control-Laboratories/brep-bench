@@ -1,0 +1,11 @@
+// A block, the cylinder of radius 10 on the z axis from z = 0 to 8, with a blind bore in its top: the
+// cylinder of radius 5 from z = 2 up through the top is cut away, leaving a floor at z = 2. The
+// concave edge where the bore's side meets its floor is filleted to radius 2, a quarter of a torus
+// whose tube has radius 2 about the circle of radius 3 at z = 4, tangent to the floor at radius 3 and
+// to the side at z = 4; grown by 3. The half section is drawn across the axis as lines and arcs (a
+// negative curvature dents in) and revolved about the z axis; subtracting 3 from its exact distance
+// grows the solid, narrowing the bore.
+section = profileXY([[-10, 0], [10, 0], [10, 8], [5, 8], [5, 4], [3, 2], [-3, 2], [-5, 4], [-5, 8], [-10, 8]],
+                    [0, 0, 0, 0, -0.5, 0, -0.5, 0, 0, 0]);
+solid = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return solid - 3;

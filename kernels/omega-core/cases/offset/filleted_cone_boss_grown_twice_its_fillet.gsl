@@ -1,0 +1,16 @@
+// A plate, the cylinder of radius 8 about the z axis from z = -2 to 0, and on it a boss, the cone
+// frustum from radius 4 at z = 0 to radius 1 at z = 6, joined; the concave edge where the boss's
+// cone meets the plate's top is filleted to radius 1.5, a piece of a torus tangent to the top and the
+// cone; grown by 3. The cone's side leans along (-1, 2), its outward normal is (2, 1) / sqrt(5), and
+// the fillet's tube center is 1.5 above the top and 1.5 out from the side, which fixes where it
+// touches each. The half section is drawn across the axis as lines and arcs (a negative curvature
+// dents in) and revolved about the z axis; subtracting 3 from its exact distance grows the solid.
+s5 = sqrt(5);
+filletRadius = 1.5;
+tubeX = 4 + filletRadius * (s5 - 1) / 2;
+onCone = [tubeX - 2 * filletRadius / s5, filletRadius - filletRadius / s5];
+section = profileXY([[-8, -2], [8, -2], [8, 0], [tubeX, 0], onCone, [1, 6], [-1, 6],
+                     [-onCone.x, onCone.y], [-tubeX, 0], [-8, 0]],
+                    [0, 0, 0, -1 / filletRadius, 0, 0, 0, -1 / filletRadius, 0, 0]);
+solid = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
+return solid - 3;
