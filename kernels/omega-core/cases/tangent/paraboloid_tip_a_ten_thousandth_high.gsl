@@ -1,0 +1,6 @@
+// The solid paraboloid x^2 + y^2 <= 8 z, z <= 8, common with the half-space z <= 0.0001: the
+// paraboloid's tip. GSL has no paraboloid: it is the implicit surface x^2 + y^2 - 8 z = 0, divided by
+// the length of its own gradient so that it reads as a distance near its surface.
+tip = intersectSharp(normalizeField(p.x * p.x + p.y * p.y - 8 * p.z), plane([0, 0, 0.0001], [0, 0, 1]));
+tip.box = [[-0.03, -0.03, 0], [0.03, 0.03, 0.0001]];
+return tip;

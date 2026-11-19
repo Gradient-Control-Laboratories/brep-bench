@@ -1,0 +1,6 @@
+// Two halves of the solid torus about the z axis (middle circle radius 10, tube radius 3), the half
+// with z >= 0 and the half with x >= 0, united.
+ring = torus(10, 3);
+upper = intersectSharp(ring, plane([0, 0, 0], [0, 0, -1]));
+front = intersectSharp(ring, plane([0, 0, 0], [-1, 0, 0]));
+return unionSharp(upper, front);

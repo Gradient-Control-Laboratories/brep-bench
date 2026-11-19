@@ -1,0 +1,5 @@
+// A cone with its base of radius 5 at z = 0 and its apex 10 above on the z axis, less a cone of base
+// radius 4.999 with the same base plane and the same apex.
+outer = coneCapped([0, 0, 0], [0, 0, 10], 5, 0);
+inner = coneCapped([0, 0, 0], [0, 0, 10], 4.999, 0);
+return differenceSharp(outer, inner);

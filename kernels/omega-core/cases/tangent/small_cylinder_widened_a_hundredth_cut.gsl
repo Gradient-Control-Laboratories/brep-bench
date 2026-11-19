@@ -1,0 +1,5 @@
+// A cylinder of radius 0.00075 and height 0.0015 about the z axis from z = 0, and a copy of radius
+// 0.0007575 on the same axis between the same two planes: the copy less the cylinder.
+inner = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
+wider = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.0007575);
+return differenceSharp(wider, inner);

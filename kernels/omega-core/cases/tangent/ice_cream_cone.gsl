@@ -1,0 +1,3 @@
+// A ball of radius 15 on the origin, united with a cone on the z axis whose apex is at (0, 0, -25)
+// and whose flat base is the disk of radius 12 in the plane z = -9.
+return unionSharp(sphere(15), coneCapped([0, 0, -25], [0, 0, -9], 0, 12));

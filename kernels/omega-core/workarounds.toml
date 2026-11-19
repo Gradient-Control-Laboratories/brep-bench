@@ -16,3 +16,6 @@
 "offset/slant-cut-cylinder-grown-by-one-and-a-half" = "no ellipse (its exact distance is written in GSL)"
 "offset/slant-cut-cylinder-grown-by-two" = "no ellipse (its exact distance is written in GSL)"
 "offset/slant-cut-cylinder-grown-past-its-ellipse-curvature" = "no ellipse (its exact distance is written in GSL)"
+"tangent/ball-in-a-paraboloid-cup" = "no paraboloid (written as an implicit surface, normalized by its gradient)"
+"tangent/paraboloid-tip-on-face" = "no paraboloid (written as an implicit surface, normalized by its gradient)"
+"tangent/paraboloid-tip-a-ten-thousandth-high" = "no paraboloid (written as an implicit surface, normalized by its gradient)"

@@ -1,0 +1,2 @@
+// A cube of side 10 from the origin to (10, 10, 10), united with the ball of radius 5 about (5, 5, 5).
+return unionSharp(box([0, 0, 0], [10, 10, 10]), sphere([5, 5, 5], 5));

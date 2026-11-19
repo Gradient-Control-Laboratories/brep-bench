@@ -1,0 +1,3 @@
+// A ball of radius 10 on the origin and a cylinder of radius 5 whose axis is the line x = 5, y = 0,
+// from z = -12 to z = 12: the solid common to both.
+return intersectSharp(sphere(10), cylinderCapped([5, 0, -12], [5, 0, 12], 5));

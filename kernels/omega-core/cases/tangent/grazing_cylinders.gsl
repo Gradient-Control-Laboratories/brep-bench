@@ -1,0 +1,6 @@
+// Two cylinders of radius 5 and length 30 that cross at right angles and barely overlap: the first
+// along the x axis from x = -15 to 15, the second parallel to y from y = -15 to 15 with its axis on
+// the line x = 0, z = 9.99. The solid common to both.
+alongX = cylinderCapped([-15, 0, 0], [15, 0, 0], 5);
+alongY = cylinderCapped([0, -15, 9.99], [0, 15, 9.99], 5);
+return intersectSharp(alongX, alongY);

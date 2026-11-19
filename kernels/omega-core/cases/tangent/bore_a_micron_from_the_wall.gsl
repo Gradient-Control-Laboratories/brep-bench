@@ -1,0 +1,4 @@
+// A cylinder of radius 5 on the z axis from z = 0 to 10, with a hole of radius 4 bored along the line
+// x = 0.999999, y = 0, the cutting cylinder running from z = -1 to z = 11.
+body = cylinderCapped([0, 0, 0], [0, 0, 10], 5);
+return differenceSharp(body, cylinderCapped([0.999999, 0, -1], [0.999999, 0, 11], 4));

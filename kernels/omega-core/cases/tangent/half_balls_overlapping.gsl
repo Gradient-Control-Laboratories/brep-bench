@@ -1,0 +1,6 @@
+// Two halves of the ball of radius 5 on the origin, the half with z >= 0 and the half with x >= 0,
+// united. The half-space z >= 0 is a plane whose normal points to -z; x >= 0 one pointing to -x.
+ball = sphere(5);
+upper = intersectSharp(ball, plane([0, 0, 0], [0, 0, -1]));
+front = intersectSharp(ball, plane([0, 0, 0], [-1, 0, 0]));
+return unionSharp(upper, front);

@@ -1,0 +1,4 @@
+// A cube of side 10 from (-5, -5, -10) to (5, 5, 0), and the half-space above the plane
+// z = y * 0.000001: the solid common to both. The half-space is the plane through the origin whose
+// normal, (0, 0.000001, -1), points down to the side cut away.
+return intersectSharp(box([-5, -5, -10], [5, 5, 0]), plane([0, 0, 0], [0, 0.000001, -1]));

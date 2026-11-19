@@ -1,0 +1,3 @@
+// A cylinder of radius 5 and height 10 about the z axis from z = 0, less a cylinder of radius 4.9999
+// on the same axis between the same two planes.
+return differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 10], 5), cylinderCapped([0, 0, 0], [0, 0, 10], 4.9999));

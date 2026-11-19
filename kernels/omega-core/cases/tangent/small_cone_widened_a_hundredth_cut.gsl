@@ -1,0 +1,5 @@
+// A cone with its base of radius 0.00075 at z = 0 and its apex 0.0015 above on the z axis, and a copy
+// with its base of radius 0.0007575, the same base plane and apex: the copy less the cone.
+cone = coneCapped([0, 0, 0], [0, 0, 0.0015], 0.00075, 0);
+wider = coneCapped([0, 0, 0], [0, 0, 0.0015], 0.0007575, 0);
+return differenceSharp(wider, cone);

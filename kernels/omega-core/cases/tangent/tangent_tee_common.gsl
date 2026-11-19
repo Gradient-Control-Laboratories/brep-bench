@@ -1,0 +1,5 @@
+// Two cylinders crossing at right angles: radius 5 along the x axis from x = -15 to 15, and radius 3
+// parallel to y from y = -15 to 15 with its axis on the line x = 0, z = 2. The solid common to both.
+main = cylinderCapped([-15, 0, 0], [15, 0, 0], 5);
+branch = cylinderCapped([0, -15, 2], [0, 15, 2], 3);
+return intersectSharp(main, branch);

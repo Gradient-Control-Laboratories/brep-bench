@@ -1,0 +1,4 @@
+// A solid torus about the z axis (middle circle radius 5, tube radius 3), cut by the plane 3x - 4z = 0,
+// keeping the points with z <= 3x/4: the half-space is the plane through the origin whose normal,
+// (-3, 0, 4), points to the side cut away.
+return intersectSharp(torus(5, 3), plane([0, 0, 0], [-3, 0, 4]));

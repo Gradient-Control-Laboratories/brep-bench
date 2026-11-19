@@ -1,0 +1,4 @@
+// A cylinder of radius 0.00075 and height 0.0015 about the z axis from z = 0, united with a copy of
+// it slid 0.000015 along x.
+body = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
+return unionSharp(body, transform.translate(body, [0.000015, 0, 0]));

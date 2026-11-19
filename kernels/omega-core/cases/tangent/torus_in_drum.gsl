@@ -1,0 +1,3 @@
+// A solid torus about the z axis (middle circle radius 10, tube radius 3), united with a cylinder
+// of radius 13 on the z axis from z = -1 to z = 1.
+return unionSharp(torus(10, 3), cylinderCapped([0, 0, -1], [0, 0, 1], 13));

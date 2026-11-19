@@ -1,0 +1,4 @@
+// A cylinder of radius 0.00075 and height 0.0015 about the z axis from z = 0, less a copy of it
+// raised by 0.000015 along z.
+body = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
+return differenceSharp(body, transform.translate(body, [0, 0, 0.000015]));
