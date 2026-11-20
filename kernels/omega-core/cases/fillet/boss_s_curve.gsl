@@ -1,0 +1,7 @@
+// A plate from (-20, -20, 0) to (20, 20, 4) and a boss of radius 5 on it up to z = 8, the boss's rim rounded
+// to radius 2 (convex) and its root to radius 2 (concave): the two rounds meet at z = 6 and the boss's side
+// vanishes. The boss starts inside the plate, at z = 2.5, so it shares no face with it, and more than the
+// round's radius above the plate's bottom, so the root's round does not also join the boss's bottom to it.
+plate = box([-20, -20, 0], [20, 20, 4]);
+boss = max(intersectRound(length(p.xy) - 5, p.z - 8, 2), 2.5 - p.z);
+return unionRound(boss, plate, 2);

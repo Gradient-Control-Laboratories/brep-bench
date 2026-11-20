@@ -1,0 +1,6 @@
+// A block 20 by 12 by 5 from (-10, -6, 0), its upright edges rounded to radius 3, then the rim of its top
+// rounded to radius 1. The rounded rectangle's field is exact on both sides of its outline, so the rim's round
+// with the top runs unbroken round the straight edges and the corners.
+outline = rectangleXYCentered([0, 0], [20, 12], intersectRound(3));
+rim = intersectRound(outline, p.z - 5, 1);
+return max(rim, neg(p.z));

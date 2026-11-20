@@ -1,0 +1,10 @@
+// An L-block: its foot from the origin to (20, 10, 6) and its upright from the origin to (6, 10, 20). Its
+// concave inside edge is rounded to radius 2, then the chain of edges that makes on the end y = 0 (up the
+// upright, round the concave round, along the foot) is rounded to radius 2.
+//
+// In xz the L's inside is the region x <= 6 or z <= 6, its corner rounded: the union's round of two square
+// lines, exact on both sides. Rounding that against the end y = 0 rounds exactly the chain, and the block's
+// own box cuts it, so the chain runs out square onto the upright's top and the foot's end.
+inside = unionRound(p.x - 6, p.z - 6, 2);
+chain = intersectRound(inside, neg(p.y), 2);
+return intersectSharp([chain, box([0, 0, 0], [20, 10, 20])]);

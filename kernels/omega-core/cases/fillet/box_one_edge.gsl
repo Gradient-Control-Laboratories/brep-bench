@@ -1,0 +1,4 @@
+// A cube of side 10 between the origin and (10, 10, 10), the edge where its faces x = 10 and y = 10 meet
+// rounded to radius 2: the two faces' round, exact where they meet square, cut to the cube by its other four.
+edge = intersectRound(p.x - 10, p.y - 10, 2);
+return intersectSharp([edge, neg(p.x), neg(p.y), abs(p.z - 5) - 5]);

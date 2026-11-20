@@ -1,0 +1,8 @@
+// A plate from the origin to (40, 30, 5) with a square boss from (12, 7, 5) to (28, 23, 15), the boss's
+// upright edges rounded to radius 3 and its root to radius 2, its top left sharp. The boss's outline is the
+// rounded square, exact outside it, so its root's round runs round the corners as a torus. The boss starts
+// inside the plate, at z = 2.5, so it shares no face with it, and more than the round's radius above the
+// plate's bottom, so the root's round does not also join the boss's bottom to it.
+outline = rectangleXY([12, 7], [28, 23], intersectRound(3));
+boss = max(outline, 2.5 - p.z, p.z - 15);
+return unionRound(boss, box([0, 0, 0], [40, 30, 5]), 2);

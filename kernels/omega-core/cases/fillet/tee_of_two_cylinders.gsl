@@ -1,0 +1,6 @@
+// A tee: a bar of radius 6 on the x axis from x = -20 to 20 and a stem of radius 3 on the z axis from z = 0
+// to 15, joined, the junction rounded to radius 1. The round is the union's: exact where the cylinders meet
+// square (over x = +-3) and only near exact where they meet at 60 degrees (over y = +-3).
+bar = max(length(p.yz) - 6, abs(p.x) - 20);
+stem = max(length(p.xy) - 3, abs(p.z - 7.5) - 7.5);
+return unionRound(bar, stem, 1);

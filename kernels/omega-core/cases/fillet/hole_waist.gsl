@@ -1,0 +1,4 @@
+// A plate from (-10, -10, 0) to (10, 10, 2) with a hole of radius 3 on the z axis, both rims of the hole
+// rounded to radius 1, half the plate's thickness: the two rounds meet at the hole's waist, z = 1.
+plate = box([-10, -10, 0], [10, 10, 2]);
+return intersectRound(plate, 3 - length(p.xy), 1);

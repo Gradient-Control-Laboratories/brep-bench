@@ -1,0 +1,5 @@
+// A cube from the origin to (20, 20, 20) with the cube from (10, 10, 10) to (20, 20, 20) cut from its corner,
+// the notch's three concave edges rounded to radius 3. The rounds are the cutter's own: a box with every edge
+// rounded, whose corner is a sphere, and which runs past the cube so that only its inside corner shows.
+notch = box([10, 10, 10], [25, 25, 25], intersectRound(3));
+return differenceSharp(box([0, 0, 0], [20, 20, 20]), notch);

@@ -1,0 +1,4 @@
+// A cylinder of radius 5 on the z axis from z = 0 to z = 10, the rim of its top rounded to radius 5, its own
+// radius: the round reaches the axis, so the top is a hemisphere of radius 5 centred at (0, 0, 5).
+rim = intersectRound(length(p.xy) - 5, p.z - 10, 5);
+return max(rim, neg(p.z));

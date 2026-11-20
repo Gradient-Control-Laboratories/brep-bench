@@ -49,6 +49,10 @@ normal, and the case forbids the plain sphere. Two shells of a rounded-tip cone
 (`shell/ball-tipped-cone-hollowed-past-its-tip`, `...-shelled-open-past-its-tip`) are a truncated
 cone united with a ball, built from the tangent circle the description gives; they are not flagged.
 
+`fillet/tee-of-two-cylinders` passes by tolerance, not by exactness: it is the natural `unionRound` of the two
+cylinders, which is exact where they meet square and only close to the rolling ball's round where they meet at
+60 degrees. Its round is graded against the consensus of two kernels at 1e-3.
+
 ## What fails, and why
 
 Evidence is marked *tested* where a probe isolated it and *inferred* where it is the likely reading.
