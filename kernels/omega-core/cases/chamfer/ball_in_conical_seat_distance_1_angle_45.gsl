@@ -1,0 +1,5 @@
+// A ball of radius 5 about the origin in a conical seat: the cylinder of radius 8 from z = -6 to 5 less everything
+// above the cone z = 1 + rho/2. The concave edge where the seat meets the ball is chamfered 1 up the seat at 45° to
+// it, filling the groove: a flat union chamfer by distance and angle.
+seat = max(length(p.xy) - 8, abs(p.z + 0.5) - 5.5, (2 * (p.z - 1) - length(p.xy)) / sqrt(5));
+return unionChamferAngleSteps(seat, length(p) - 5, 1, radians(45), 5);

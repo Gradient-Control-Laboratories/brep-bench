@@ -1,0 +1,3 @@
+// A ball of radius 5 about the origin below the plane z = 3, its rim chamfered 4 on the flat face, to its center,
+// and 1 on the ball: a flat chamfer by two setbacks, the first reaching the face's center.
+return intersectChamferSetbacksSteps(p.z - 3, length(p) - 5, 4, 1, 5);

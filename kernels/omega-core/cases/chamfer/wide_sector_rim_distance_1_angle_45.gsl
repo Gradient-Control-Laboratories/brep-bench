@@ -1,0 +1,4 @@
+// The part of a ball of radius 5 about the origin inside the cone from the origin about +z of half angle α,
+// cos α = 5/13, its rim chamfered 1 down the cone at 45° to the cone's side: a flat chamfer by distance and angle.
+cone = length(p.xy) * 5 / 13 - p.z * 12 / 13;
+return intersectChamferAngleSteps(cone, length(p) - 5, 1, radians(45), 5);

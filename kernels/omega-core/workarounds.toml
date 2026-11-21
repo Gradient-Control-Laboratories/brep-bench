@@ -22,3 +22,4 @@
 "singular/saddle-drum-cut-level-through-its-saddle" = "no B-spline surface (the saddle is written as its implicit equation)"
 "fillet/conic-edge" = "no conic blend (the parabola's section is written as a quadratic Bézier's distance)"
 "fillet/bezier-dome-one-edge" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
+"chamfer/octahedron-all-edges" = "no chamfer for a corner of four faces (its squares are written as planes)"

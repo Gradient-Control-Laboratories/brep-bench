@@ -1,0 +1,8 @@
+// A block from the origin to (10, 4, 6), the two edges of its top along x chamfered 2 on both faces, by the
+// depth that setback gives: the two chamfers meet in a ridge at y = 2, z = 6, and the top is gone.
+up = [0, 0, 1];
+front = [0, -1, 0];
+back = [0, 1, 0];
+frontEdge = intersectChamferNormalized(p.z - 6, neg(p.y), chamferDepthFromSetback(2, up, front), up, front);
+backEdge = intersectChamferNormalized(p.z - 6, p.y - 4, chamferDepthFromSetback(2, up, back), up, back);
+return intersectSharp([frontEdge, backEdge, abs(p.x - 5) - 5, neg(p.z)]);

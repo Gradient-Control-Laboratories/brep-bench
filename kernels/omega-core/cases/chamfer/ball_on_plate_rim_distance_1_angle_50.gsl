@@ -1,0 +1,4 @@
+// A plate of radius 8 from z = -6 to 0 and a ball of radius 5 about the origin standing in it, the concave edge
+// between them chamfered 1 out on the plate at 50° to it, filling the groove: a flat union chamfer by distance and angle.
+plate = max(length(p.xy) - 8, abs(p.z + 3) - 3);
+return unionChamferAngleSteps(plate, length(p) - 5, 1, radians(50), 5);

@@ -1,0 +1,4 @@
+// A cube of side 10 from the origin, all twelve edges chamfered 2 on both faces, the three at each corner
+// meeting in a point: the edges' chamfer planes over the six faces, at a square edge offset 2, with no corner plane.
+faces = [neg(p.x), p.x - 10, neg(p.y), p.y - 10, neg(p.z), p.z - 10];
+return max(intersectSharp(faces), intersectChamferEdges(faces, 2));

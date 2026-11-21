@@ -1,0 +1,25 @@
+// A ball of radius 5 about the origin bored along z by a hole of radius 2, its upper rim chamfered the bore's whole
+// length, 2·√21, and 1 on the ball: the cone from the lower rim up to the ball's circle a chord 1 from the upper
+// rim, a conical hole in place of the bore, cuts the rest away.
+// Section points are (rho, z), rho = length(p.xy).
+// The half-space bounded by the cone that the section line through `hinge` along `along` sweeps about the
+// z axis, negative on the side of the section point `inside`: the draft of the circle through `hinge`, leaning
+// from the z axis as the line does. A hinge on the axis gives the cone with its apex there.
+halfSpace(hinge, along, inside) {
+  lean = atan(neg(along.x), along.y);
+  cone = draft.horizontalCurve(length(p.xy) - hinge.x, p.z - hinge.y, lean);
+  return cone * neg(sign(draft.horizontalCurve(inside.x - hinge.x, inside.y - hinge.y, lean)));
+}
+
+// The point of the ball about `center` of radius `radius` whose straight-line distance from `edge` is `chord`,
+// turned counterclockwise in (rho, z) for `turn` 1 and clockwise for -1.
+chordPoint(center, radius, edge, chord, turn) {
+  a = atan(edge.y - center.y, edge.x - center.x) + turn * 2 * asin(chord / (2 * radius));
+  return center + [cos(a), sin(a)] * radius;
+}
+
+boredBall = differenceSharp(length(p) - 5, length(p.xy) - 2);
+rim = [2, sqrt(21)];
+onBall = chordPoint([0, 0], 5, rim, 1, -1);
+start = [2, neg(sqrt(21))];
+return differenceSharp(boredBall, halfSpace(start, onBall - start, rim));

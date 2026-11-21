@@ -1,0 +1,4 @@
+// The part of a ball of radius 5 about the origin inside the cone from the origin about +z of half angle α,
+// cos α = 3/5, its rim chamfered 2 down the cone and 1 on the ball: a flat chamfer by two setbacks.
+cone = length(p.xy) * 3 / 5 - p.z * 4 / 5;
+return intersectChamferSetbacksSteps(cone, length(p) - 5, 2, 1, 5);

@@ -1,0 +1,7 @@
+// A box from the origin to (20, 10, 6), the four edges of its top chamfered 1 across the top and 2 down the side.
+up = [0, 0, 1];
+edge(side, normal) {
+  return intersectChamferSetbacks(p.z - 6, side, 1, 2, up, normal);
+}
+return intersectSharp([edge(p.x - 20, [1, 0, 0]), edge(neg(p.x), [-1, 0, 0]),
+                       edge(p.y - 10, [0, 1, 0]), edge(neg(p.y), [0, -1, 0]), neg(p.z)]);

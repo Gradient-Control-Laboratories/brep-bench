@@ -1,0 +1,30 @@
+// A plate of radius 8 from z = -6 to 0 and a ball of radius 5 about the origin standing in it, the concave edge
+// between them chamfered 1 out on the plate at 50° to it, filling the groove: the ring whose section is the
+// triangle of the edge, the chamfer's start and where it meets the ball, its bevel the draft of the start's circle.
+// The triangle's third side is a chord of the ball, inside it.
+// Section points are (rho, z), rho = length(p.xy).
+// The half-space bounded by the cone that the section line through `hinge` along `along` sweeps about the
+// z axis, negative on the side of the section point `inside`: the draft of the circle through `hinge`, leaning
+// from the z axis as the line does. A hinge on the axis gives the cone with its apex there.
+halfSpace(hinge, along, inside) {
+  lean = atan(neg(along.x), along.y);
+  cone = draft.horizontalCurve(length(p.xy) - hinge.x, p.z - hinge.y, lean);
+  return cone * neg(sign(draft.horizontalCurve(inside.x - hinge.x, inside.y - hinge.y, lean)));
+}
+
+// Where the section ray from `start` along the unit `along` first meets the ball about `center` of radius `radius`.
+rayToBall(start, along, center, radius) {
+  w = start - center;
+  b = dot(w, along);
+  return start + along * (neg(b) - sqrt(b * b - dot(w, w) + radius * radius));
+}
+
+body = unionSharp(max(length(p.xy) - 8, abs(p.z + 3) - 3), length(p) - 5);
+edge = [5, 0];
+start = [6, 0];
+along = [neg(cos(radians(50))), sin(radians(50))];
+onBall = rayToBall(start, along, [0, 0], 5);
+// The triangle's side along the face is run 1 into the body, so that the groove shares no face with it, and kept
+// within the body's radius of 8, where that band is still inside the body.
+groove = max(length(p.xy) - 8, halfSpace(edge, start - edge, onBall) - 1, halfSpace(start, along, edge), halfSpace(edge, onBall - edge, start));
+return unionSharp(body, groove);

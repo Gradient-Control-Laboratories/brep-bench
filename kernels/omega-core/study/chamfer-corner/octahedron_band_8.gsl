@@ -1,0 +1,21 @@
+// Against chamfer/octahedron-all-edges: edge depth sqrt(2), corner depth 4, band 8.
+// Study, not graded: one chamfer operator for edges and corners, from the active set. Faces are a list of fields
+// with their outward unit normals. Every pair gives its Normalized edge chamfer plane, at `edgeDepth`. Where three or
+// more faces are active (within `band` of the largest value at p), the sum of the active faces over the length of
+// their normals' sum, at `cornerDepth`, is the corner plane: the whole corner's faces, found without topology.
+activeChamfer(faces, normals, edgeDepth, cornerDepth, band) {
+  sharp = intersectSharp(faces);
+  edges = intersectSharp(map((di, i) {
+    return intersectSharp(map((dj, j) {
+      return (j > i) ? (di + dj) / max(length(normals[i] + normals[j]), 0.000001) + edgeDepth : sharp;
+    }, faces));
+  }, faces));
+  active = map((d) { return d >= sharp - band ? 1 : 0; }, faces);
+  count = reduce(0, (total, a) { return total + a; }, active);
+  sum = reduce(0, (total, d) { return total + (d >= sharp - band ? d : 0); }, faces);
+  normalSum = reduce([0, 0, 0], (total, n) { return total + n; }, map((d, i) { return normals[i] * (d >= sharp - band ? 1 : 0); }, faces));
+  corner = count >= 3 ? sum / max(length(normalSum), 0.000001) + cornerDepth : sharp;
+  return max(sharp, edges, corner);
+}
+
+return activeChamfer([(p.x + p.y + p.z - 10) / sqrt(3), (p.x + p.y + neg(p.z) - 10) / sqrt(3), (p.x + neg(p.y) + p.z - 10) / sqrt(3), (p.x + neg(p.y) + neg(p.z) - 10) / sqrt(3), (neg(p.x) + p.y + p.z - 10) / sqrt(3), (neg(p.x) + p.y + neg(p.z) - 10) / sqrt(3), (neg(p.x) + neg(p.y) + p.z - 10) / sqrt(3), (neg(p.x) + neg(p.y) + neg(p.z) - 10) / sqrt(3)], [[1, 1, 1] / sqrt(3), [1, 1, -1] / sqrt(3), [1, -1, 1] / sqrt(3), [1, -1, -1] / sqrt(3), [-1, 1, 1] / sqrt(3), [-1, 1, -1] / sqrt(3), [-1, -1, 1] / sqrt(3), [-1, -1, -1] / sqrt(3)], sqrt(2), 4, 8);

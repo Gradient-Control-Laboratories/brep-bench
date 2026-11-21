@@ -1,0 +1,8 @@
+// An L-block, the section (0, 0), (10, 0), (10, 3), (3, 3), (3, 10), (0, 10) in xz extruded from y = 0 to 10, its
+// inside edge chamfered 7 on both faces, adding material: the L is its 10 by 10 square less the quadrant x > 3,
+// z > 3, and the union chamfer of the two faces bounding that quadrant, by the depth that setback gives, fills the
+// corner up to the plane through their far edges, x + z = 13.
+up = [0, 0, 1];
+outward = [1, 0, 0];
+corner = unionChamferNormalized(p.z - 3, p.x - 3, chamferDepthFromSetback(7, up, outward), up, outward);
+return max(corner, abs(p.x - 5) - 5, abs(p.z - 5) - 5, abs(p.y - 5) - 5);

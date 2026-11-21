@@ -1,0 +1,6 @@
+// Study variant, not graded: omega-core's chamfer called directly on the two faces, with their normals at the
+// edge in the section (rho, z). On a ball the bevel comes out curved, so its sizes hold only at the edge.
+
+upper = length(p + [0, 0, 3]) - 5;
+lower = length(p - [0, 0, 3]) - 5;
+return intersectChamferSetbacks(upper, lower, 2, 1, [4, 3] / 5, [4, -3] / 5);

@@ -1,0 +1,25 @@
+// The upper half of a ball of radius 5 about the origin, its rim chamfered 2 on the flat face and 1 on the ball,
+// each a straight line from the edge: the cone through the circle of radius 3 on the flat and the ball's circle a
+// chord 1 from the rim cuts the rim away.
+// Section points are (rho, z), rho = length(p.xy).
+// The half-space bounded by the cone that the section line through `hinge` along `along` sweeps about the
+// z axis, negative on the side of the section point `inside`: the draft of the circle through `hinge`, leaning
+// from the z axis as the line does. A hinge on the axis gives the cone with its apex there.
+halfSpace(hinge, along, inside) {
+  lean = atan(neg(along.x), along.y);
+  cone = draft.horizontalCurve(length(p.xy) - hinge.x, p.z - hinge.y, lean);
+  return cone * neg(sign(draft.horizontalCurve(inside.x - hinge.x, inside.y - hinge.y, lean)));
+}
+
+// The point of the ball about `center` of radius `radius` whose straight-line distance from `edge` is `chord`,
+// turned counterclockwise in (rho, z) for `turn` 1 and clockwise for -1.
+chordPoint(center, radius, edge, chord, turn) {
+  a = atan(edge.y - center.y, edge.x - center.x) + turn * 2 * asin(chord / (2 * radius));
+  return center + [cos(a), sin(a)] * radius;
+}
+
+hemisphere = max(length(p) - 5, neg(p.z));
+rim = [5, 0];
+onBall = chordPoint([0, 0], 5, rim, 1, 1);
+start = [3, 0];
+return differenceSharp(hemisphere, halfSpace(start, onBall - start, rim));

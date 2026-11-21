@@ -1,0 +1,17 @@
+// The octahedron |x| + |y| + |z| <= 10, all twelve edges chamfered √6 on both faces, by the depth that setback
+// gives, the four chamfers at each corner meeting in a point.
+// The octahedron folded into one octant by its symmetry: there its face is the plane through (10, 0, 0), (0, 10, 0)
+// and (0, 0, 10), and each of its three edges is with that face's mirror across a coordinate plane.
+q = abs(p);
+face(v) {
+  return (v.x + v.y + v.z - 10) / sqrt(3);
+}
+normal = normalize([1, 1, 1]);
+edge(mirror) {
+  mirrored = q * mirror;
+  mirrorNormal = normal * mirror;
+  return intersectChamferNormalized(face(q), face(mirrored), chamferDepthFromSetback(sqrt(6), normal, mirrorNormal),
+                                    normal, mirrorNormal);
+}
+mitered = max(edge([-1, 1, 1]), edge([1, -1, 1]), edge([1, 1, -1]));
+return mitered;

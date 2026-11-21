@@ -1,0 +1,4 @@
+// A ball of radius 5 about the origin bored along z by a hole of radius 2, its upper rim chamfered the bore's whole
+// length, 2·√21, and 1 on the ball: a flat chamfer by two setbacks, the first reaching the lower rim. Starting the
+// steps from p reflected into z >= 0 selects the upper rim of the two.
+return intersectChamferSetbacksSteps(2 - length(p.xy), length(p) - 5, 2 * sqrt(21), 1, 5, [p.x, p.y, abs(p.z)]);

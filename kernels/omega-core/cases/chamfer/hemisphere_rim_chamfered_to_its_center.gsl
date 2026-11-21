@@ -1,0 +1,3 @@
+// The upper half of a ball of radius 5 about the origin, its rim chamfered 5 on the flat face, to its center, and
+// 1 on the ball: a flat chamfer by two setbacks, the first reaching the face's center.
+return intersectChamferSetbacksSteps(neg(p.z), length(p) - 5, 5, 1, 5);

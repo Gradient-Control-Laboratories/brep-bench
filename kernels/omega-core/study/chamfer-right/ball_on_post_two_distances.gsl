@@ -1,0 +1,28 @@
+// A post of radius 3 from z = 0 to 10 joined to a ball of radius 5 about (0, 0, 10), the concave edge between them,
+// the circle of radius 3 at z = 6, chamfered 2 down the post and 1 on the ball, each a straight line from the edge,
+// filling the groove: the ring whose section is the triangle of the edge and the two circles. Its third side is
+// a chord of the ball.
+// Section points are (rho, z), rho = length(p.xy).
+// The half-space bounded by the cone that the section line through `hinge` along `along` sweeps about the
+// z axis, negative on the side of the section point `inside`: the draft of the circle through `hinge`, leaning
+// from the z axis as the line does. A hinge on the axis gives the cone with its apex there.
+halfSpace(hinge, along, inside) {
+  lean = atan(neg(along.x), along.y);
+  cone = draft.horizontalCurve(length(p.xy) - hinge.x, p.z - hinge.y, lean);
+  return cone * neg(sign(draft.horizontalCurve(inside.x - hinge.x, inside.y - hinge.y, lean)));
+}
+
+// The point of the ball about `center` of radius `radius` whose straight-line distance from `edge` is `chord`,
+// turned counterclockwise in (rho, z) for `turn` 1 and clockwise for -1.
+chordPoint(center, radius, edge, chord, turn) {
+  a = atan(edge.y - center.y, edge.x - center.x) + turn * 2 * asin(chord / (2 * radius));
+  return center + [cos(a), sin(a)] * radius;
+}
+
+body = unionSharp(max(length(p.xy) - 3, abs(p.z - 5) - 5), length(p - [0, 0, 10]) - 5);
+edge = [3, 6];
+start = [3, 4];
+onBall = chordPoint([0, 10], 5, edge, 1, 1);
+// The triangle's side along the face is run 1 into the body, so that the groove shares no face with it.
+groove = max(halfSpace(edge, start - edge, onBall) - 1, halfSpace(start, onBall - start, edge), halfSpace(edge, onBall - edge, start));
+return unionSharp(body, groove);

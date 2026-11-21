@@ -1,0 +1,7 @@
+// A cylinder of radius 5 from z = 0 to 10, its top rim chamfered 5 on both faces, by the depth that setback gives:
+// the cone from the circle of radius 5 at z = 5 up to its apex at (0, 0, 10). Only the angle between the normals
+// counts, square here, so the side's is given as any horizontal one.
+up = [0, 0, 1];
+outward = [1, 0, 0];
+rim = intersectChamferNormalized(p.z - 10, length(p.xy) - 5, chamferDepthFromSetback(5, up, outward), up, outward);
+return max(rim, neg(p.z));
