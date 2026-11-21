@@ -1,0 +1,14 @@
+// The box from the origin to (20, 10, 10), the edge where its top z = 10 meets its end x = 20 blended by
+// a parabola tangent to the top and to the end each 3 from the edge: in every plane y = c, the quadratic
+// Bézier curve through (17, 10) and (20, 7) whose control point is the edge's point (20, 10).
+//
+// GSL has no conic blend, so the section is written: bezierQuadRound is the exact distance to the arc in
+// the xz plane, signed positive in the corner it cuts off, which inside the 3 by 3 square at the corner is
+// where sqrt(u / 3) + sqrt(w / 3) < 1, u and w the distances in from the end and the top (the parabola
+// tangent to both at 3 from the corner); outside that square the arc's distance is taken as inside, where
+// the box's own faces govern.
+arc = remap(bezierQuadRound([17, 0, 10], [20, 0, 10], [20, 0, 7]), [p.x, 0, p.z]);
+u = max(20 - p.x, 0);
+w = max(10 - p.z, 0);
+cut = p.x > 17 && p.z > 7 && sqrt(u / 3) + sqrt(w / 3) < 1 ? arc : neg(arc);
+return max(box([0, 0, 0], [20, 10, 10]), cut);

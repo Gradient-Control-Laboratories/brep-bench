@@ -1,0 +1,9 @@
+// A ball of radius 10 on the origin and a post of radius 4 on the z axis from z = 0 to z = 15, united, the
+// circle where the post leaves the ball rounded to radius 2, adding material. unionRoundExact's field is the
+// sharp union's exact distance near the seam, so, as its documentation says, offsetting it rounds the seam:
+// both solids are grown by the radius, united, and the union shrunk back by it. Its one step is exact where
+// the faces are flat, and close to the rolling ball's round where a sphere meets a cylinder.
+ball = length(p) - 10;
+post = extrude(circleXY([0, 0], 4), 0, 15, intersectRound(0));
+rounded = unionRoundExact(() { return ball - 2; }, () { return post - 2; }) + 2;
+return rounded;

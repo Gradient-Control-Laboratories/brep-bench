@@ -1,0 +1,22 @@
+// The block on the square 0 <= x, y <= 20 under the bicubic Bézier dome of nurbs/bezier-dome (x = 20u,
+// y = 20v), the edge where the dome meets the side y = 0 rounded to radius 1.
+//
+// GSL has no B-spline surface, so the dome is its height field z = h(x, y), the bicubic in Bernstein form,
+// divided by the length of its gradient: a distance at the surface and to first order off it. The round is
+// intersectRound's, exact where the faces meet square and close to the rolling ball's elsewhere; the angle
+// between the dome and the side changes along the edge, and the round has no closed form. (intersectRoundExact,
+// shrunk and grown by the radius, leaves the mesh open here: its one step's region test is discontinuous
+// where the dome is curved.)
+b0(t) { return (1 - t) * (1 - t) * (1 - t); }
+b1(t) { return 3 * t * (1 - t) * (1 - t); }
+b2(t) { return 3 * t * t * (1 - t); }
+b3(t) { return t * t * t; }
+row(z0, z1, z2, z3, v) { return z0 * b0(v) + z1 * b1(v) + z2 * b2(v) + z3 * b3(v); }
+u = p.x / 20;
+v = p.y / 20;
+h = b0(u) * row(4, 6, 7, 5, v) + b1(u) * row(6, 14, 12, 7, v)
+  + b2(u) * row(5, 13, 16, 8, v) + b3(u) * row(3, 6, 8, 6, v);
+height = p.z - h;
+dome = height / length(height.dp);
+edge = intersectRound(dome, neg(p.y), 1);
+return intersectSharp([edge, neg(p.x), p.x - 20, p.y - 20, neg(p.z)]);

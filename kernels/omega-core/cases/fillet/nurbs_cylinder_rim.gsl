@@ -1,0 +1,6 @@
+// A cylinder of radius 5 on the z axis from z = 0 to z = 10 whose side is one rational B-spline surface,
+// the tensor product of the standard nine-point rational quadratic circle and a line, its top rim rounded
+// to radius 1.
+//
+// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. The side
+// could be written only as a cylinder, which the case forbids.

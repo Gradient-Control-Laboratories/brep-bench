@@ -51,7 +51,11 @@ cone united with a ball, built from the tangent circle the description gives; th
 
 `fillet/tee-of-two-cylinders` passes by tolerance, not by exactness: it is the natural `unionRound` of the two
 cylinders, which is exact where they meet square and only close to the rolling ball's round where they meet at
-60 degrees. Its round is graded against the consensus of two kernels at 1e-3.
+60 degrees. Its round is graded against the consensus of two kernels at 1e-3. `fillet/ball-and-post` passes the
+same way: it is `unionRoundExact` of the ball and the post grown by the radius, shrunk back by it, as that function's
+documentation gives the round; its one step is exact for flat faces and close where a sphere meets a cylinder.
+`fillet/bezier-dome-one-edge` uses `intersectRound` instead: the same construction with `intersectRoundExact`
+leaves the mesh open (1887 unmatched edges), its one step's region test being discontinuous where a face is curved.
 
 ## What fails, and why
 
