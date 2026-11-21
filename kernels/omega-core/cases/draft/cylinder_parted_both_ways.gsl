@@ -1,0 +1,6 @@
+// A cylinder of radius 10 about the z axis from z = 0 to 20, parted at its circle at z = 10 and each half drafted
+// 3° away from it: the upper with pull +z, the lower with pull -z, each the circle drafted into a cone.
+radial = length(p.xy) - 10;
+upper = draft.horizontalCurve(radial, p.z - 10, radians(3));
+lower = draft.horizontalCurve(radial, 10 - p.z, radians(3));
+return max(upper, lower, abs(p.z - 10) - 10);

@@ -1,0 +1,6 @@
+// The box from the origin to (30, 20, 10), its vertical edges rounded to radius 4, its eight sides drafted 5°
+// inward, pull +z, neutral plane z = 0. The rounded rectangle has no sharp corners, so its Euclidean distance
+// drafts as the B-rep does: its rounds become cones about the same axes, of radius 4 - z·tan 5°.
+q = [abs(p.x - 15) - 11, abs(p.y - 10) - 6];
+roundedRectangle = length([max(q.x, 0), max(q.y, 0)]) + min(max(q.x, q.y), 0) - 4;
+return max(draft.horizontalCurve(roundedRectangle, p.z, radians(5)), abs(p.z - 5) - 5);

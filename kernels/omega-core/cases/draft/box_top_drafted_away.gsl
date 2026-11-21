@@ -1,0 +1,4 @@
+// The box from the origin to (30, 10, 10), its four sides drafted 30° inward, pull +z, neutral plane z = 0: the
+// floor's rectangle drafted, its long sides meeting in a ridge at 5·√3, under the top, which cuts nothing off.
+rectangle = max(abs(p.x - 15) - 15, abs(p.y - 5) - 5);
+return max(draft.horizontalCurve(rectangle, p.z, radians(30)), abs(p.z - 5) - 5);

@@ -1,0 +1,5 @@
+// An L-block, the outline (0, 0), (30, 0), (30, 10), (10, 10), (10, 25), (0, 25) extruded to z = 12, its six
+// sides drafted 6° inward, pull +z, neutral plane z = 0. The L is the union of its two arms' rectangles, each the
+// max of its sides' half-planes, so its convex corners and its concave one stay sharp as it is drafted.
+outline = min(max(abs(p.x - 15) - 15, abs(p.y - 5) - 5), max(abs(p.x - 5) - 5, abs(p.y - 12.5) - 12.5));
+return max(draft.horizontalCurve(outline, p.z, radians(6)), abs(p.z - 6) - 6);

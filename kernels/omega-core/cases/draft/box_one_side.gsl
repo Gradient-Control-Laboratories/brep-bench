@@ -1,0 +1,4 @@
+// The box from the origin to (20, 12, 10), its side x = 20 drafted 10° inward about its bottom edge, pull +z,
+// neutral plane z = 0: the side turned about the line x = 20, z = 0, cut to the box by its other five faces.
+side = draft.horizontalCurve(p.x - 20, p.z, radians(10));
+return intersectSharp([side, neg(p.x), abs(p.y - 6) - 6, abs(p.z - 5) - 5]);

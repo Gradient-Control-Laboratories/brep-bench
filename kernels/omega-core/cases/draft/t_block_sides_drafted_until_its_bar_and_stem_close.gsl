@@ -1,0 +1,5 @@
+// A T-block, its bar from (0, 0) to (20, 4) and its stem from (7, 0) to (13, 16), extruded to z = 8, its eight
+// sides drafted 45° inward, pull +z, neutral plane z = 0: the T, the union of the two rectangles, drafted, the
+// bar closing in a ridge at height 2 and the stem at 3, under the top, which cuts nothing off.
+outline = min(max(abs(p.x - 10) - 10, abs(p.y - 2) - 2), max(abs(p.x - 10) - 3, abs(p.y - 8) - 8));
+return max(draft.horizontalCurve(outline, p.z, radians(45)), abs(p.z - 4) - 4);

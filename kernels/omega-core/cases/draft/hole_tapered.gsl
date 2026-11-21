@@ -1,0 +1,4 @@
+// The block from (-15, -15, 0) to (15, 15, 20) bored along the z axis by a hole of radius 6, its wall drafted 3°,
+// pull +z, neutral plane z = 0, widening as it rises: the hole's circle drafted outward (-3°) into a cone.
+block = box([-15, -15, 0], [15, 15, 20]);
+return differenceSharp(block, draft.horizontalCurve(length(p.xy) - 6, p.z, radians(-3)));

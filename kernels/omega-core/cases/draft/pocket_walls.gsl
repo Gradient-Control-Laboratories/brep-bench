@@ -1,0 +1,7 @@
+// The block from the origin to (40, 30, 15) with a pocket from (8, 8, 5) to (32, 22, 15) open at its top, the
+// pocket's walls drafted 5°, pull +z, neutral plane z = 5, widening as they rise: the pocket's rectangle drafted
+// outward (-5°) above its floor, cut from the block.
+block = box([0, 0, 0], [40, 30, 15]);
+rectangle = max(abs(p.x - 20) - 12, abs(p.y - 15) - 7);
+pocket = max(draft.horizontalCurve(rectangle, p.z - 5, radians(-5)), 5 - p.z);
+return differenceSharp(block, pocket);

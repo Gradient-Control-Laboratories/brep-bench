@@ -112,6 +112,12 @@ Evidence is marked *tested* where a probe isolated it and *inferred* where it is
 8. **`shell/sphere-pinhole-opening` passes on its measures only.** Tested: its hole is open but
    has a radius of about 0.13, not the 0.028 described, with no vertex nearer the axis on that
    plane; the grade cannot tell.
+9. **A knife-edge ridge is left open.** `draft/l-block-sides-drafted-until-its-arms-close`, run with
+   an omega-core build that has the `draft` package, not yet released. Tested: its volume and area
+   are within 8e-4, and its 327 unmatched edges all lie along one ridge, x = 2.5 at z = 4.33, where
+   the mesh leaves a strip 0.017 wide open; the other arm's ridge, the hip roof's in
+   `draft/box-top-drafted-away` and the T-block's ridges close. Inferred: as in failure 4, exact
+   zeros where the ridge lies on a grid plane.
 
 ## Follow-up for omega-core
 

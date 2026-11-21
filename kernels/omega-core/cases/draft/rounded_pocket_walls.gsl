@@ -1,0 +1,8 @@
+// The block from the origin to (40, 30, 15) with a pocket from (8, 8, 5) to (32, 22, 15), its vertical edges
+// rounded to radius 4, open at its top, the pocket's walls drafted 5°, pull +z, neutral plane z = 5, widening as
+// they rise: the rounded rectangle drafted outward (-5°), its rounds cones of radius 4 + (z - 5)·tan 5°.
+block = box([0, 0, 0], [40, 30, 15]);
+q = [abs(p.x - 20) - 8, abs(p.y - 15) - 3];
+roundedRectangle = length([max(q.x, 0), max(q.y, 0)]) + min(max(q.x, q.y), 0) - 4;
+pocket = max(draft.horizontalCurve(roundedRectangle, p.z - 5, radians(-5)), 5 - p.z);
+return differenceSharp(block, pocket);

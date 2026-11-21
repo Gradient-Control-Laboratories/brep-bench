@@ -1,0 +1,4 @@
+// The box from the origin to (20, 12, 10), its four sides drafted 5° inward, pull +z, about the neutral plane
+// z = 5: the box's rectangle, as the max of its sides' half-planes, drafted from height 5, between floor and top.
+rectangle = max(abs(p.x - 10) - 10, abs(p.y - 6) - 6);
+return max(draft.horizontalCurve(rectangle, p.z - 5, radians(5)), abs(p.z - 5) - 5);

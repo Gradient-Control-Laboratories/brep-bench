@@ -1,0 +1,5 @@
+// The box from the origin to (30, 20, 20) drilled along x by a hole of radius 4 about y = 10, z = 10, its faces
+// x = 0 and x = 30 drafted 8° inward about their bottom edges, pull +z: the drafted prism less the hole.
+ends = draft.horizontalCurve(abs(p.x - 15) - 15, p.z, radians(8));
+prism = max(ends, abs(p.y - 10) - 10, abs(p.z - 10) - 10);
+return differenceSharp(prism, length([p.y - 10, p.z - 10]) - 4);

@@ -1,0 +1,5 @@
+// An L-block, the outline (0, 0), (20, 0), (20, 5), (5, 5), (5, 15), (0, 15) extruded to z = 8, its six sides
+// drafted 30° inward, pull +z, neutral plane z = 0: the L, the union of its arms' rectangles, drafted, each arm
+// closing in a ridge at 2.5 / tan 30°, under the top, which cuts nothing off.
+outline = min(max(abs(p.x - 10) - 10, abs(p.y - 2.5) - 2.5), max(abs(p.x - 2.5) - 2.5, abs(p.y - 7.5) - 7.5));
+return max(draft.horizontalCurve(outline, p.z, radians(30)), abs(p.z - 4) - 4);
