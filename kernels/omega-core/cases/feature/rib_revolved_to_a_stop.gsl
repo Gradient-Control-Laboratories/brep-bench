@@ -1,0 +1,14 @@
+// A hub, the cylinder of radius 10 on the z axis from z = 0 to z = 10; a stop, everything within 25 of the axis
+// between the half planes at 120 and 135 degrees from +x, z from 0 to 10; and a rib, the rectangle 5 <= x <= 20,
+// 0 <= z <= 4 turned about the axis from 0 degrees until it meets the stop at 120. GSL has no revolve up to a
+// face, so the rib is the sector of the annulus from 5 to 20 out turned to 125 degrees, its end inside the stop.
+// A sector less than half a turn is the half-planes on the inner side of its two edges. Its box is declared on
+// the returned value, so the mesh covers exactly the part.
+halfPlane(angle) { return dot(p.xy, [neg(sin(angle)), cos(angle)]); }
+deg = pi / 180;
+hub = cylinderCapped([0, 0, 0], [0, 0, 10], 10);
+stop = intersectSharp([length(p.xy) - 25, neg(halfPlane(120 * deg)), halfPlane(135 * deg), neg(p.z), p.z - 10]);
+rib = intersectSharp([length(p.xy) - 20, 5 - length(p.xy), neg(halfPlane(0)), halfPlane(125 * deg), neg(p.z), p.z - 4]);
+whole = unionSharp([hub, stop, rib]);
+whole.box = [[-20, -10, 0], [20, 25, 10]];
+return whole;

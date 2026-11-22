@@ -46,3 +46,7 @@
 "loft/square-to-round" = "no loft (the solid is written from its sections at each height)"
 "loft/twisted-tapering-square" = "no loft (the solid is written from its sections at each height)"
 "parts/star-handle" = "no draft (the outline is moved inward by h tan 2 degrees, added to its distance; omega-core's draft package is on an unreleased branch)"
+"feature/hole-through-the-upper-arm" = "no hole to the next face (the cylinder starts inside the gap)"
+"feature/pad-down-to-cylinder" = "no extrusion up to a face (the pad runs on into the cylinder)"
+"feature/post-up-to-dome" = "no extrusion up to a face (the cavity is cut around the post's cylinder)"
+"feature/rib-revolved-to-a-stop" = "no revolve up to a face (the rib turns on into the stop)"

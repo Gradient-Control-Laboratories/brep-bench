@@ -1,0 +1,10 @@
+// A closed hollow dome, a plate of radius 20 from z = -2 to z = 0 and a hemispherical shell between 18 and 20 from
+// the origin above it, with a post of radius 3 on the cavity's floor extruded up until it meets the inside of the
+// dome, the sphere of radius 18. GSL has no extrusion up to a face, so the solid is the plate and the ball of
+// radius 20 above z = -1, less the cavity: the half ball of radius 18 above z = 0 less the post's cylinder.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+outer = unionSharp(cylinderCapped([0, 0, -2], [0, 0, 0], 20), intersectSharp(sphere(20), plane([0, 0, -1], [0, 0, -1])));
+cavity = intersectSharp([sphere(18), plane([0, 0, 0], [0, 0, -1]), neg(length(p.xy) - 3)]);
+dome = differenceSharp(outer, cavity);
+dome.box = [[-20, -20, -2], [20, 20, 20]];
+return dome;

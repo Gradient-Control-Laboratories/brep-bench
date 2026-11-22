@@ -1,0 +1,9 @@
+// A cylinder of radius 10 along the x axis from x = -20 to x = 20, with a square pad, |x| <= 3, |y| <= 3 at z = 15,
+// extruded down until it meets the cylinder's side and joined to it. GSL has no extrusion up to a face, so the pad
+// is the box from z = 0 to z = 15, its lower part inside the cylinder. Its box is declared on the returned value,
+// so the mesh covers exactly the part.
+cylinder = intersectSharp(length(p.yz) - 10, abs(p.x) - 20);
+pad = box([-3, -3, 0], [3, 3, 15]);
+joined = unionSharp(cylinder, pad);
+joined.box = [[-20, -10, -10], [20, 10, 15]];
+return joined;

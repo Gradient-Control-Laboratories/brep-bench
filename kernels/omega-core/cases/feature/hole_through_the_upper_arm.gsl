@@ -1,0 +1,9 @@
+// A C-shaped bracket, the polygon (0, 0), (40, 0), (40, 6), (6, 6), (6, 24), (40, 24), (40, 30), (0, 30) in the
+// xz plane extruded from y = -10 to y = 10, with a hole of radius 4 on the vertical axis through (28, 0) drilled
+// down through the upper arm only, from z = 30 to where it comes out into the gap at z = 24. GSL has no hole that
+// stops at the next face, so the hole is a cylinder from inside the gap, z = 20, to past the top. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+bracket = differenceSharp(box([0, -10, 0], [40, 10, 30]), box([6, -11, 6], [41, 11, 24]));
+drilled = differenceSharp(bracket, cylinderCapped([28, 0, 20], [28, 0, 31], 4));
+drilled.box = [[0, -10, 0], [40, 10, 30]];
+return drilled;
