@@ -1,0 +1,9 @@
+// The region over the square 0 <= x, y <= 10 from z = 0 up to the bilinearly blended Coons patch of the four
+// straight edges (0, 0, 5) to (10, 0, 5) to (10, 10, 15) to (0, 10, 5): the saddle z = 5 + xy/10. GSL has no
+// surface fill, so the patch is written as that equation, negative below it, divided by the length of its own
+// gradient so that it reads as a distance. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+saddle = normalizeField(p.z - 5 - p.x * p.y / 10);
+filled = intersectSharp(box([0, 0, 0], [10, 10, 16]), saddle);
+filled.box = [[0, 0, 0], [10, 10, 15]];
+return filled;

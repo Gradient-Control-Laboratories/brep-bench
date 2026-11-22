@@ -50,3 +50,5 @@
 "feature/pad-down-to-cylinder" = "no extrusion up to a face (the pad runs on into the cylinder)"
 "feature/post-up-to-dome" = "no extrusion up to a face (the cavity is cut around the post's cylinder)"
 "feature/rib-revolved-to-a-stop" = "no revolve up to a face (the rib turns on into the stop)"
+"fill/coons-patch-of-four-lines" = "no surface fill (the Coons patch is written as its equation, the saddle z = 5 + xy/10)"
+"fill/coons-patch-of-four-parabolas" = "no surface fill (the Coons patch is written as its height field)"

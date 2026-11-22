@@ -1,0 +1,10 @@
+// The region over the square 0 <= x, y <= 10 from z = 0 up to the bilinearly blended Coons patch of the four
+// parabolic arcs on its sides: the saddle whose height at (10u, 10v) is 10 + 8u(1 - u)(1 - 2v) + 8v(1 - v)(1 - 2u).
+// GSL has no surface fill, so the patch is written as that height, its field z - h divided by the length of its
+// own gradient. Its box is declared on the returned value, so the mesh covers exactly the part.
+u = p.x / 10;
+v = p.y / 10;
+h = 10 + 8 * u * (1 - u) * (1 - 2 * v) + 8 * v * (1 - v) * (1 - 2 * u);
+filled = intersectSharp(box([0, 0, 0], [10, 10, 13]), normalizeField(p.z - h));
+filled.box = [[0, 0, 0], [10, 10, 12]];
+return filled;
