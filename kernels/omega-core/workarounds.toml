@@ -11,3 +11,5 @@
 "fillet/bezier-dome-one-edge" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
 "chamfer/octahedron-all-edges" = "no chamfer for a corner of four faces (its squares are written as planes)"
 "thicken/parabolic-trough" = "no B-spline surface (the parabola's exact distance is written in GSL)"
+"geometry/hyperboloid-ruled" = "no ruled surface (the side is written as the hyperboloid it sweeps, a quadric)"
+"geometry/high-degree-bezier-dome" = "no B-spline surface (the patch is written as its height field, normalized by its gradient)"

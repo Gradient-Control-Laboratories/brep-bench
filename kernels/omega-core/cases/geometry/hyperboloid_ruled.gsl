@@ -1,0 +1,9 @@
+// Two disks of radius 5 about the z axis, at z = -5 and z = 5, and the side the straight lines from
+// (5 cos t, 5 sin t, -5) to (5 cos(t + 90 deg), 5 sin(t + 90 deg), 5) sweep: the hyperboloid of one sheet
+// x^2 + y^2 = 25/2 + z^2/2. GSL has no ruled surface, so the side is written as that quadric, omega-core's
+// quadricDistance, the exact distance to x^2 (2/25) + y^2 (2/25) - z^2/25 - 1 = 0, negative on the axis.
+// Its box is declared on the returned value, so the mesh covers exactly the part, its ends on the box's faces.
+side = quadricDistance(p, [2 / 25, 2 / 25, -1 / 25], [0, 0, 0], -1);
+solid = intersectSharp([side, plane([0, 0, 5], [0, 0, 1]), plane([0, 0, -5], [0, 0, -1])]);
+solid.box = [[-5, -5, -5], [5, 5, 5]];
+return solid;
