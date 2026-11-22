@@ -85,3 +85,4 @@
 "swept/v-wheel-screwed-through-rod" = "no sweep of a solid (the least distance to the wheel over the screw, by ternary search)"
 "swept/cone-point-screwed-through-rod" = "no sweep of a solid (the least distance to the cone over the screw, by ternary search)"
 "swept/drum-end-screwed-through-rod" = "no sweep of a solid (the least distance to the mill over the screw, by ternary search)"
+"swept/square-bar-screwed-through-rod" = "no sweep of a solid (the groove carried by the screw, its width at each radius from the tip edges' turn)"
