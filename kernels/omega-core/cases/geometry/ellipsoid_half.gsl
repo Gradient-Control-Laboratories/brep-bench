@@ -1,0 +1,6 @@
+// The upper half of the ellipsoid x^2/36 + y^2/16 + z^2/9 <= 1 (semi-axes 6, 4 and 3 along x, y and z):
+// omega-core's exact ellipsoid, common with the half-space z >= 0. Its box is declared on the returned
+// value, so the mesh covers exactly the part, its flat floor on the box's bottom face.
+dome = intersectSharp(ellipsoid([0, 0, 0], [6, 4, 3]), plane([0, 0, 0], [0, 0, -1]));
+dome.box = [[-6, -4, 0], [6, 4, 3]];
+return dome;
