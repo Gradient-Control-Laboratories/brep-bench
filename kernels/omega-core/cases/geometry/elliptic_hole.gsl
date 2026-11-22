@@ -1,0 +1,7 @@
+// A block -12 <= x <= 12, -8 <= y <= 8, 0 <= z <= 8 with the elliptic hole x^2/36 + y^2/9 < 1 (semi-axes
+// 6 along x and 3 along y) bored straight through along z. The ellipse's exact signed distance is
+// omega-core's ellipseXY, which does not depend on z, so the hole runs past both faces. Its box is
+// declared on the returned value, so the mesh covers exactly the part, its faces on the box's.
+block = differenceSharp(box([-12, -8, 0], [12, 8, 8]), ellipseXY([0, 0], [6, 3]));
+block.box = [[-12, -8, 0], [12, 8, 8]];
+return block;
