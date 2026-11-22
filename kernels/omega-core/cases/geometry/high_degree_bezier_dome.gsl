@@ -1,0 +1,55 @@
+// A block on the square 0 <= x, y <= 20, its floor at z = 0, its sides upright, and its top the
+// non-rational Bezier patch of degree 15 each way over the 16 x 16 control net (20i/15, 20j/15, z_ij),
+// z_ij = 4 + ((3i + 5j) mod 7). The net's x and y lie on an even grid, so x = 20u and y = 20v and the
+// patch is the height h(u, v) = sum_i sum_j B_i(u) B_j(v) z_ij over the square, B the Bernstein
+// polynomials of degree 15. The block is everything in the square between the floor and that height;
+// the height's field, z - h, is made a first-order distance by normalizeField. Its box is declared on
+// the returned value, so the mesh covers exactly the part, its floor and sides on the box's faces.
+
+// The Bernstein polynomial of degree 15, B_k(t) = C(15, k) t^k (1 - t)^(15 - k), its binomial c.
+bern(t, k, c) {
+  return c * pow(t, k) * pow(1 - t, 15 - k);
+}
+
+// Row i of the patch at v: sum_j B_j(v) z_ij.
+row(i, v) {
+  return bern(v, 0, 1) * (4 + mod(3 * i + 5 * 0, 7)) +
+         bern(v, 1, 15) * (4 + mod(3 * i + 5 * 1, 7)) +
+         bern(v, 2, 105) * (4 + mod(3 * i + 5 * 2, 7)) +
+         bern(v, 3, 455) * (4 + mod(3 * i + 5 * 3, 7)) +
+         bern(v, 4, 1365) * (4 + mod(3 * i + 5 * 4, 7)) +
+         bern(v, 5, 3003) * (4 + mod(3 * i + 5 * 5, 7)) +
+         bern(v, 6, 5005) * (4 + mod(3 * i + 5 * 6, 7)) +
+         bern(v, 7, 6435) * (4 + mod(3 * i + 5 * 7, 7)) +
+         bern(v, 8, 6435) * (4 + mod(3 * i + 5 * 8, 7)) +
+         bern(v, 9, 5005) * (4 + mod(3 * i + 5 * 9, 7)) +
+         bern(v, 10, 3003) * (4 + mod(3 * i + 5 * 10, 7)) +
+         bern(v, 11, 1365) * (4 + mod(3 * i + 5 * 11, 7)) +
+         bern(v, 12, 455) * (4 + mod(3 * i + 5 * 12, 7)) +
+         bern(v, 13, 105) * (4 + mod(3 * i + 5 * 13, 7)) +
+         bern(v, 14, 15) * (4 + mod(3 * i + 5 * 14, 7)) +
+         bern(v, 15, 1) * (4 + mod(3 * i + 5 * 15, 7));
+}
+
+u = p.x / 20;
+v = p.y / 20;
+height = bern(u, 0, 1) * row(0, v) +
+         bern(u, 1, 15) * row(1, v) +
+         bern(u, 2, 105) * row(2, v) +
+         bern(u, 3, 455) * row(3, v) +
+         bern(u, 4, 1365) * row(4, v) +
+         bern(u, 5, 3003) * row(5, v) +
+         bern(u, 6, 5005) * row(6, v) +
+         bern(u, 7, 6435) * row(7, v) +
+         bern(u, 8, 6435) * row(8, v) +
+         bern(u, 9, 5005) * row(9, v) +
+         bern(u, 10, 3003) * row(10, v) +
+         bern(u, 11, 1365) * row(11, v) +
+         bern(u, 12, 455) * row(12, v) +
+         bern(u, 13, 105) * row(13, v) +
+         bern(u, 14, 15) * row(14, v) +
+         bern(u, 15, 1) * row(15, v);
+top = normalizeField(p.z - height);
+block = intersectSharp(box([0, 0, 0], [20, 20, 11]), top);
+block.box = [[0, 0, 0], [20, 20, 10]];
+return block;
