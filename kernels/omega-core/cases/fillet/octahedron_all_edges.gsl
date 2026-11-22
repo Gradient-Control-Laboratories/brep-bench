@@ -1,0 +1,8 @@
+// The octahedron |x| + |y| + |z| <= 10, all twelve edges rounded to radius 2: the union of every ball of radius 2
+// inside it, the exact round of a list of fields, here its four slabs |x ± y ± z| <= 10, each two opposite faces.
+s = sqrt(3);
+slabs = [(abs(p.x + p.y + p.z) - 10) / s, (abs(p.x + p.y - p.z) - 10) / s,
+         (abs(p.x - p.y + p.z) - 10) / s, (abs(p.x - p.y - p.z) - 10) / s];
+// Its faces are planes, on which one Newton step finds an edge or a corner exactly; the default four take 13 times
+// as long (93 s against 7 s).
+return intersectRoundExactSteps(slabs, 2, 1);

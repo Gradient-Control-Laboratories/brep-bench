@@ -1,0 +1,9 @@
+// A pyramid on the rectangle from (-10, -6, 0) to (10, 6, 0), apex (0, 0, 12), all eight edges rounded to radius 3/2:
+// the union of every ball of radius 3/2 inside it, the exact round of its five faces. No ball touches all four
+// faces at the apex, so the round there splits along a short ridge, as the list form allows.
+faces = [neg(p.z),
+         (2 * p.y + p.z - 12) / sqrt(5), (neg(2 * p.y) + p.z - 12) / sqrt(5),
+         (6 * p.x + 5 * p.z - 60) / sqrt(61), (neg(6 * p.x) + 5 * p.z - 60) / sqrt(61)];
+// Its faces are planes, on which one Newton step finds an edge or a corner exactly; the default four take 9 times as
+// long (31 s against 3.3 s).
+return intersectRoundExactSteps(faces, 1.5, 1);
