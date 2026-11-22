@@ -1,7 +1,6 @@
 // A block from (-10, -10, 0) to (10, 10, 10), united with the solid paraboloid of revolution about
-// the z axis with its vertex at the origin, x^2 + y^2 <= 8 z, z <= 12.5. GSL has no paraboloid: it is
-// the implicit surface x^2 + y^2 - 8 z = 0, divided by the length of its own gradient so that it
-// reads as a distance near its surface, and cut by the plane z = 12.5.
-cup = intersectSharp(normalizeField(p.x * p.x + p.y * p.y - 8 * p.z), plane([0, 0, 12.5], [0, 0, 1]));
+// the z axis with its vertex at the origin, x^2 + y^2 <= 8 z, z <= 12.5: omega-core's paraboloid, its
+// focal length 2 (x^2 + y^2 = 4 f z), cut by the plane z = 12.5.
+cup = intersectSharp(paraboloid([0, 0, 0], 2), plane([0, 0, 12.5], [0, 0, 1]));
 cup.box = [[-10, -10, 0], [10, 10, 12.5]];
 return unionSharp(box([-10, -10, 0], [10, 10, 10]), cup);

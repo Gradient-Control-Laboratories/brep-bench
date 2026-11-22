@@ -1,7 +1,6 @@
 // A solid paraboloid of revolution about the z axis, a cup with its vertex at the origin, filled up
-// to z = 5 (x^2 + y^2 <= 10 z, z <= 5), united with a ball of radius 5 centered at (0, 0, 5). GSL has
-// no paraboloid: the cup is the implicit surface x^2 + y^2 - 10 z = 0, divided by the length of its
-// own gradient so that it reads as a distance near its surface, and cut by the plane z = 5.
-cup = intersectSharp(normalizeField(p.x * p.x + p.y * p.y - 10 * p.z), plane([0, 0, 5], [0, 0, 1]));
+// to z = 5 (x^2 + y^2 <= 10 z, z <= 5), united with a ball of radius 5 centered at (0, 0, 5). The cup
+// is omega-core's paraboloid, its focal length 2.5 (x^2 + y^2 = 4 f z), cut by the plane z = 5.
+cup = intersectSharp(paraboloid([0, 0, 0], 2.5), plane([0, 0, 5], [0, 0, 1]));
 cup.box = [[-7.08, -7.08, 0], [7.08, 7.08, 5]];
 return unionSharp(cup, sphere([0, 0, 5], 5));
