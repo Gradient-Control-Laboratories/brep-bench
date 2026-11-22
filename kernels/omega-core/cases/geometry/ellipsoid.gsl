@@ -1,0 +1,6 @@
+// A solid ellipsoid centered on the origin, its semi-axes 6 along x, 4 along y and 3 along z:
+// x^2/36 + y^2/16 + z^2/9 <= 1. The ellipsoid is omega-core's, its field the exact distance to the
+// surface. Its box is declared on the returned value, so the mesh covers exactly the part.
+solid = ellipsoid([0, 0, 0], [6, 4, 3]);
+solid.box = [[-6, -4, -3], [6, 4, 3]];
+return solid;
