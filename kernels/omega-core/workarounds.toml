@@ -39,3 +39,4 @@
 "spline/pipe-on-twisted-cubic" = "no sweep along a curve (the points within 8 of the Bézier curve, its nearest point by Newton steps)"
 "spline/square-on-planar-cubic" = "no sweep along a curve (in plan the points within 10 of the Bézier curve, its nearest point by Newton steps)"
 "spline/revolved-cubic-dome" = "no curve or revolve of one (the Bézier curve's signed distance in each half plane through the axis)"
+"spline/peanut-prism" = "no B-spline curve (the section is the signed distance to its spans, folded to one quadrant, by Newton steps)"

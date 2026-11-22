@@ -1,0 +1,37 @@
+// A prism from z = 0 to z = 10 whose section is the region inside the closed, uniform, periodic cubic B-spline on
+// the twelve control points (14, 0), (12, 8), (4, 6), (0, -21/8), (-4, 6), (-12, 8), (-14, 0), (-12, -8), (-4, -6),
+// (0, 21/8), (4, -6), (12, -8), counterclockwise: a peanut whose waist is 0.5 wide.
+//
+// GSL has no B-spline curve, so the section is written from the curve's spans: the span on P_k .. P_k+3 is
+// ((1 - t)^3 P_k + (3t^3 - 6t^2 + 4) P_k+1 + (-3t^3 + 3t^2 + 3t + 1) P_k+2 + t^3 P_k+3) / 6. The control points are
+// symmetric about both axes, so the curve is, and a point folded into the first quadrant is nearest that
+// quadrant's arc: the spans on P11 .. P2, P0 .. P3 and P1 .. P4, from (40/3, 0) to the waist at (0, 1/4). Each
+// span's nearest point is found by Newton steps on t from three starting points, keeping the nearest, and the
+// distance is signed by the side of the curve the point lies on (the curve runs counterclockwise, the peanut on
+// its left). The prism is that section between the planes z = 0 and z = 10. Its box is declared on the returned
+// value, so the mesh covers the part.
+span(t, a, b, c, d) { s = 1 - t; return (a * (s * s * s) + b * (3 * t * t * t - 6 * t * t + 4) + c * (-3 * t * t * t + 3 * t * t + 3 * t + 1) + d * (t * t * t)) / 6; }
+spanSpeed(t, a, b, c, d) { s = 1 - t; return (a * (-3 * s * s) + b * (9 * t * t - 12 * t) + c * (-9 * t * t + 6 * t + 3) + d * (3 * t * t)) / 6; }
+spanBend(t, a, b, c, d) { return (a * (6 * (1 - t)) + b * (18 * t - 12) + c * (6 - 18 * t) + d * (6 * t)) / 6; }
+q = [abs(p.x), abs(p.y)];
+step(t, a, b, c, d) {
+  g = dot(span(t, a, b, c, d) - q, spanSpeed(t, a, b, c, d));
+  slope = dot(spanSpeed(t, a, b, c, d), spanSpeed(t, a, b, c, d)) + dot(span(t, a, b, c, d) - q, spanBend(t, a, b, c, d));
+  return clamp(t - g / max(slope, 0.000001), 0, 1);
+}
+newton(t, a, b, c, d) { return step(step(step(step(t, a, b, c, d), a, b, c, d), a, b, c, d), a, b, c, d); }
+far(t, a, b, c, d) { return length(q - span(t, a, b, c, d)); }
+// The signed distance to one span: its nearest point from three starts, signed by the side it lies on.
+signedTo(a, b, c, d) {
+  t0 = newton(0, a, b, c, d); t1 = newton(0.5, a, b, c, d); t2 = newton(1, a, b, c, d);
+  t01 = far(t1, a, b, c, d) < far(t0, a, b, c, d) ? t1 : t0;
+  t = far(t2, a, b, c, d) < far(t01, a, b, c, d) ? t2 : t01;
+  tangent = spanSpeed(t, a, b, c, d);
+  return far(t, a, b, c, d) * sign(dot(q - span(t, a, b, c, d), [tangent.y, neg(tangent.x)]));
+}
+nearer(x, y) { return abs(y) < abs(x) ? y : x; }
+p0 = [14, 0]; p1 = [12, 8]; p2 = [4, 6]; p3 = [0, -21 / 8]; p4 = [-4, 6]; p11 = [12, -8];
+section = nearer(nearer(signedTo(p11, p0, p1, p2), signedTo(p0, p1, p2, p3)), signedTo(p1, p2, p3, p4));
+prism = max(section, neg(p.z), p.z - 10);
+prism.box = [[-13.334, -6.8, 0], [13.334, 6.8, 10]];
+return prism;
