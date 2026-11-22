@@ -1,0 +1,6 @@
+// The ellipse x^2/25 + y^2/9 <= 1 (semi-axes 5 along x and 3 along y) in the plane z = 0, extruded
+// straight up to z = 10. The ellipse's exact signed distance is omega-core's ellipseXY. Its box is
+// declared on the returned value, so the mesh covers exactly the part, its ends on the box's faces.
+solid = extrude(ellipseXY([0, 0], [5, 3]), 0, 10, intersectRound(0));
+solid.box = [[-5, -3, 0], [5, 3, 10]];
+return solid;
