@@ -1,0 +1,9 @@
+// The region of the xz plane between the z axis from (0, 0, -10) to (0, 0, 10) and the rational quadratic B-spline
+// on (0, 0, -10), (6, 0, -10), (6, 0, 0), (6, 0, 10), (0, 0, 10) with weights 1, sqrt(2)/2, 1, sqrt(2)/2, 1, turned
+// a full turn about the z axis. Each of its two segments is a quarter of the ellipse x^2/36 + z^2/100 = 1, so the
+// solid is the spheroid (x^2 + y^2)/36 + z^2/100 <= 1. GSL has no rational curve, so the curve is written as that
+// ellipse turned: omega-core's ellipsoid, the exact distance to it. Its box is declared on the returned value, so
+// the mesh covers exactly the part.
+spheroid = ellipsoid([0, 0, 0], [6, 6, 10]);
+spheroid.box = [[-6, -6, -10], [6, 6, 10]];
+return spheroid;

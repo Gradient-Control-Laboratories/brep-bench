@@ -1,0 +1,25 @@
+// A pipe of radius 8 swept along the cubic Bezier curve on (0, 0, 0), (12, 16, 0), (26, 8, 0), (24, 0, 16), which
+// does not lie in a plane, its section the disk square to the curve, its ends flat and square to the curve. GSL
+// has no curve sweep, so the pipe is the points within 8 of the curve. The curve's nearest point is found by
+// Newton steps on t where (B(t) - p) . B'(t) = 0, from five starting points along it, keeping the nearest; where
+// it lies past an end, the plane square to the curve there cuts the pipe flat. Its box is declared on the
+// returned value (the curve's box grown by the radius), so the mesh covers the part.
+c0 = [0, 0, 0]; c1 = [12, 16, 0]; c2 = [26, 8, 0]; c3 = [24, 0, 16];
+curve(t) { s = 1 - t; return c0 * (s * s * s) + c1 * (3 * t * s * s) + c2 * (3 * t * t * s) + c3 * (t * t * t); }
+speed(t) { s = 1 - t; return (c1 - c0) * (3 * s * s) + (c2 - c1) * (6 * t * s) + (c3 - c2) * (3 * t * t); }
+bend(t) { return (c2 - c1 * 2 + c0) * (6 * (1 - t)) + (c3 - c2 * 2 + c1) * (6 * t); }
+step(t) {
+  g = dot(curve(t) - p, speed(t));
+  slope = dot(speed(t), speed(t)) + dot(curve(t) - p, bend(t));
+  return clamp(t - g / max(slope, 0.000001), -0.25, 1.25);
+}
+newton(t) { return step(step(step(step(t)))); }
+far(t) { return length(p - curve(clamp(t, 0, 1))); }
+better(a, b) { return far(b) < far(a) ? b : a; }
+t = better(better(better(better(newton(0), newton(0.25)), newton(0.5)), newton(0.75)), newton(1));
+tube = far(t) - 8;
+start = dot(p - c0, neg(normalize(speed(0))));
+finish = dot(p - c3, normalize(speed(1)));
+pipe = t < 0 ? max(tube, start) : (t > 1 ? max(tube, finish) : tube);
+pipe.box = [[-8, -8, -8], [32.2, 17.3, 24]];
+return pipe;

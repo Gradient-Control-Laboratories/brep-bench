@@ -1,0 +1,9 @@
+// The region of the xz plane bounded by the z axis from (0, 0, -5) to (0, 0, 10), the segment from (0, 0, -5) to
+// (5 sqrt(3), 0, -5) and the rational quadratic Bezier arc on P0 = (5 sqrt(3), 0, -5), P1 = (10 sqrt(3), 0, 10),
+// P2 = (0, 0, 10) with weights 1, 1/2, 1, turned a full turn about the z axis. With those weights the arc is
+// exactly the circle of radius 10 about the origin, so the solid is the ball of radius 10 with everything below
+// z = -5 cut away. GSL has no rational curve, so the arc is written as that circle. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+cap = intersectSharp(sphere(10), plane([0, 0, -5], [0, 0, -1]));
+cap.box = [[-10, -10, -5], [10, 10, 10]];
+return cap;

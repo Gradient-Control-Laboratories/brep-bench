@@ -1,0 +1,27 @@
+// The region of the xz plane bounded by the z axis from (0, 0, 0) to (0, 0, 10), the x axis from (0, 0, 0) to
+// (9, 0, 0) and the cubic Bezier curve on (9, 0, 0), (12, 0, 4), (9, 0, 10), (0, 0, 10), turned a full turn
+// about the z axis. GSL has no curve or revolve of one, so the dome is written in each half plane through the
+// axis, in its coordinates (rho, z): the distance to the curve, its nearest point found by Newton steps on t
+// where (B(t) - q) . B'(t) = 0 from five starting points along it, keeping the nearest, signed by the side of
+// the curve the point lies on (the region on its left as it runs from the rim to the top), cut by the base's
+// plane z = 0. Its box is declared on the returned value, so the mesh covers the part.
+c0 = [9, 0]; c1 = [12, 4]; c2 = [9, 10]; c3 = [0, 10];
+q = [length(p.xy), p.z];
+curve(t) { s = 1 - t; return c0 * (s * s * s) + c1 * (3 * t * s * s) + c2 * (3 * t * t * s) + c3 * (t * t * t); }
+speed(t) { s = 1 - t; return (c1 - c0) * (3 * s * s) + (c2 - c1) * (6 * t * s) + (c3 - c2) * (3 * t * t); }
+bend(t) { return (c2 - c1 * 2 + c0) * (6 * (1 - t)) + (c3 - c2 * 2 + c1) * (6 * t); }
+step(t) {
+  g = dot(curve(t) - q, speed(t));
+  slope = dot(speed(t), speed(t)) + dot(curve(t) - q, bend(t));
+  return clamp(t - g / max(slope, 0.000001), 0, 1);
+}
+newton(t) { return step(step(step(step(t)))); }
+far(t) { return length(q - curve(t)); }
+better(a, b) { return far(b) < far(a) ? b : a; }
+t = better(better(better(better(newton(0), newton(0.25)), newton(0.5)), newton(0.75)), newton(1));
+tangent = speed(t);
+outward = [tangent.y, neg(tangent.x)];
+shell = far(t) * sign(dot(q - curve(t), outward));
+dome = max(shell, neg(p.z));
+dome.box = [[-10.13, -10.13, 0], [10.13, 10.13, 10]];
+return dome;
