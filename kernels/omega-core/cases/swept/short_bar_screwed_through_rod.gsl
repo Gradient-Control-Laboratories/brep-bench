@@ -1,0 +1,20 @@
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a short bar passes through, screwed about
+// the z axis, right-handed, rising 6 a turn, from wholly below the rod to wholly above it: the box 4 <= x <= 12,
+// -1.5 <= y <= 1.5, -1 <= z <= 1.
+//
+// The bar passes wholly through, so what it cuts is carried along by the screw. At distance rho from the axis, from
+// the root rho = 4, the bar covers the angles within alpha of its own plane: acos(4 / rho) where its tip limits it
+// (out to sqrt(4^2 + 1.5^2)), asin(1.5 / rho) where its sides do. The screw spreads that turn along the axis, so the
+// groove there is 2 + (6 / pi) alpha wide, about the tip's helical path: a point's height from that path is
+// zeta = z - 6 phi / (2 pi), taken to the nearest turn.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
+// rod. Its box is declared on the returned value, so the mesh covers exactly the part.
+rho = length(p.xy);
+r = max(rho, 4);
+alpha = r < sqrt(18.25) ? acos(min(4 / r, 1)) : asin(min(1.5 / r, 1));
+zeta = p.z - 6 * atan(p.y, p.x) / (2 * pi);
+zeta0 = zeta - 6 * floor(zeta / 6 + 0.5);
+groove = max(4 - rho, abs(zeta0) - (2 + (6 / pi) * alpha) / 2);
+threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), groove);
+threaded.box = [[-5, -5, 0], [5, 5, 20]];
+return threaded;

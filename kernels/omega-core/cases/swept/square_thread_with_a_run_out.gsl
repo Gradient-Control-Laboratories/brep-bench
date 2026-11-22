@@ -1,0 +1,29 @@
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a bar passes through: the box 4 <= x <= 12,
+// -8 <= y <= 8, -1 <= z <= 1, first screwed about the z axis, right-handed, rising 6 a turn, from a turn of -90 degrees
+// (wholly below the rod) to +900 degrees, where it points along -x with its tip at (-4, 0, 15), then slid along -x
+// by 3, straight out of its groove.
+//
+// At distance rho from the axis, from the root rho = 4, the bar covers the angles within alpha = acos(4 / rho) of
+// its own plane. So it covers a point (rho, phi, z) at the turns t within alpha of phi, give or take a whole turn,
+// that also put its tip within 1 of z, and within the program's turns: the point is cut where those three
+// intervals of t overlap, for the whole turn nearest. The overlap, as an arc at radius rho, is the field.
+// The slide out carries the bar, as it lies at the screw's end, along its own length: the box -15 <= x <= -4,
+// |y| <= 8, 14 <= z <= 16.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
+// rod. Its box is declared on the returned value, so the mesh covers exactly the part.
+rho = length(p.xy);
+alpha = acos(min(4 / max(rho, 4), 1));
+phi = atan(p.y, p.x);
+heightLo = 2 * pi * (p.z - 1) / 6;
+heightHi = 2 * pi * (p.z + 1) / 6;
+covered(k) {
+  a = phi + 2 * pi * k;
+  return min(min(a + alpha, heightHi), 900 * pi / 180) - max(max(a - alpha, heightLo), -90 * pi / 180);
+}
+k0 = floor((2 * pi * p.z / 6 - phi) / (2 * pi) + 0.5);
+overlap = max(covered(k0 - 1), max(covered(k0), covered(k0 + 1)));
+screwed = max(4 - rho, neg(overlap) * rho);
+runOut = box([-15, -8, 14], [-4, 8, 16]);
+threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), unionSharp(screwed, runOut));
+threaded.box = [[-5, -5, 0], [5, 5, 20]];
+return threaded;
