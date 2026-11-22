@@ -1,0 +1,31 @@
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything an end mill passes through, screwed about the z
+// axis, right-handed, rising 6 a turn, from wholly below the rod to wholly above it: the solid cylinder of radius 1.2 on the x axis from x = 4 to x = 12.
+// What the tool passes through, screwed about the z axis (turning by t and rising 6 t / 2 pi), is the points it
+// reaches at some turn t: the least, over t, of its distance with the point screwed back by t. The tool passes
+// wholly through the rod, so within the rod only the turns near a point matter: from the turn that brings the
+// point round to the tool's plane at the tool's height, t is found by ternary search over a turn about it. GSL
+// has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
+// rod. Its box is declared on the returned value, so the mesh covers exactly the part.
+lead = 6;
+tool(q) {
+  d = [abs(q.x - 8) - 4, length(q.yz) - 1.2];
+  return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+}
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+along(t) { return tool(back(t)); }
+phi = atan(p.y, p.x);
+seed = phi + 2 * pi * floor((2 * pi * p.z / lead - phi) / (2 * pi) + 0.5);
+third(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
+}
+b0 = [seed - pi, seed + pi];
+b1 = third(b0); b2 = third(b1); b3 = third(b2); b4 = third(b3); b5 = third(b4); b6 = third(b5); b7 = third(b6);
+b8 = third(b7); b9 = third(b8); b10 = third(b9); b11 = third(b10); b12 = third(b11); b13 = third(b12);
+b14 = third(b13); b15 = third(b14); b16 = third(b15); b17 = third(b16); b18 = third(b17); b19 = third(b18);
+b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = third(b23); b25 = third(b24);
+b26 = third(b25); b27 = third(b26); b28 = third(b27); b29 = third(b28); b30 = third(b29);
+threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), along((b30.x + b30.y) / 2));
+threaded.box = [[-5, -5, 0], [5, 5, 20]];
+return threaded;

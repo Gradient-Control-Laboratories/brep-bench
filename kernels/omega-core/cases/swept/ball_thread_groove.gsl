@@ -1,0 +1,20 @@
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a ball of radius 1 passes through as its
+// center runs along the helix of radius 5 about the z axis from (5, 0, -2), right-handed, rising 4 a turn, for six
+// turns: everything within 1 of that helix, clear of the rod at both ends. The helix's nearest point is found by
+// Newton steps on its angle theta where (c(theta) - p) . c'(theta) = 0, from p's own angle on the turn nearest its
+// height. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut
+// from the rod. Its box is declared on the returned value, so the mesh covers exactly the part.
+rise = 4 / (2 * pi);
+helix(t) { return [5 * cos(t), 5 * sin(t), rise * t - 2]; }
+tangent(t) { return [-5 * sin(t), 5 * cos(t), rise]; }
+step(t) {
+  g = dot(helix(t) - p, tangent(t));
+  slope = dot(tangent(t), tangent(t)) + dot(helix(t) - p, [-5 * cos(t), -5 * sin(t), 0]);
+  return t - g / slope;
+}
+phi = atan(p.y, p.x);
+t0 = phi + 2 * pi * floor(((p.z + 2) / rise - phi) / (2 * pi) + 0.5);
+groove = length(p - helix(step(step(step(step(t0)))))) - 1;
+grooved = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), groove);
+grooved.box = [[-5, -5, 0], [5, 5, 20]];
+return grooved;

@@ -80,3 +80,8 @@
 "swept/flat-ring-swung-partway-into-ring-sector" = "no sweep of a solid (the least distance to the tool over the turn, sampled then by ternary search)"
 "swept/half-drum-swung-partway-into-ring-sector" = "no sweep of a solid (the least distance to the tool over the turn, sampled then by ternary search)"
 "swept/ball-on-a-leaning-stem-swung-partway" = "no sweep of a solid (the least distance to the tool over the turn, sampled then by ternary search)"
+"swept/ball-thread-groove" = "no sweep of a solid (everything within 1 of the helix the ball's center runs along)"
+"swept/torus-screwed-through-rod" = "no sweep of a solid (the least distance to the wheel over the screw, by ternary search)"
+"swept/v-wheel-screwed-through-rod" = "no sweep of a solid (the least distance to the wheel over the screw, by ternary search)"
+"swept/cone-point-screwed-through-rod" = "no sweep of a solid (the least distance to the cone over the screw, by ternary search)"
+"swept/drum-end-screwed-through-rod" = "no sweep of a solid (the least distance to the mill over the screw, by ternary search)"
