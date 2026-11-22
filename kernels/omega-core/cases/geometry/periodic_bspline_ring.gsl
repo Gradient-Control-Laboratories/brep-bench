@@ -1,0 +1,19 @@
+// A ring about the z axis whose section, in the xz plane, is the periodic uniform quadratic B-spline on the
+// control square (13, 3), (7, 3), (7, -3), (13, -3): a square of side 6 centered at (10, 0) rounded to the
+// middle of each side, four parabolic arcs, turned a whole turn about the z axis.
+//
+// GSL has no B-spline curve or surface, so the section is written as those arcs: each is the quadratic
+// Bezier from one side's middle through the corner to the next, and bezierQuadRound is its exact distance,
+// in the half plane through the axis, around the section's center (rho, z) = (10, 0). The section is
+// symmetric about both of its axes, so a point folded into the first quadrant is nearest that quadrant's
+// arc. It is inside where it is in the square and sqrt(u / 3) + sqrt(w / 3) > 1, u and w its distances in
+// from the sides (the parabola tangent to both at their middles). Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+folded = [abs(length(p.xy) - 10), abs(p.z), 0];
+arc = remap(bezierQuadRound([3, 0, 0], [3, 3, 0], [0, 3, 0]), folded);
+u = max(3 - folded.x, 0);
+w = max(3 - folded.y, 0);
+inside = folded.x < 3 && folded.y < 3 && sqrt(u / 3) + sqrt(w / 3) > 1;
+ring = inside ? neg(arc) : arc;
+ring.box = [[-13, -13, -3], [13, 13, 3]];
+return ring;

@@ -1,0 +1,19 @@
+// A prism from z = 0 to z = 10 whose section is the periodic uniform quadratic B-spline on the control
+// square (10, 10), (-10, 10), (-10, -10), (10, -10): four parabolic arcs, each from the middle of one side to
+// the middle of the next, tangent to the sides there, with the square's corner as its control point.
+//
+// GSL has no B-spline curve or surface, so the section is written as those arcs: each is the quadratic
+// Bezier from one side's middle through the corner to the next, and bezierQuadRound is its exact distance.
+// The section is symmetric about both axes, so a point folded into the first quadrant is nearest that
+// quadrant's arc. It is inside where it is in the square and sqrt(u / 10) + sqrt(w / 10) > 1, u and w its
+// distances in from the sides x = 10 and y = 10 (the parabola tangent to both at their middles).
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+folded = [abs(p.x), abs(p.y), 0];
+arc = remap(bezierQuadRound([10, 0, 0], [10, 10, 0], [0, 10, 0]), folded);
+u = max(10 - folded.x, 0);
+w = max(10 - folded.y, 0);
+inside = folded.x < 10 && folded.y < 10 && sqrt(u / 10) + sqrt(w / 10) > 1;
+section = inside ? neg(arc) : arc;
+prism = extrude(section, 0, 10, intersectRound(0));
+prism.box = [[-10, -10, 0], [10, 10, 10]];
+return prism;

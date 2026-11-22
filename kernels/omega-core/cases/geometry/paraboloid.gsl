@@ -1,0 +1,7 @@
+// The solid paraboloid of revolution x^2 + y^2 <= 8 z about the z axis, its vertex at the origin, filled up
+// to the plane z = 8. The paraboloid is omega-core's, its field the exact distance to the surface, its focal
+// length 2 (x^2 + y^2 = 4 f z). Its box is declared on the returned value, so the mesh covers exactly the
+// part, its vertex and top on the box's faces.
+solid = intersectSharp(paraboloid([0, 0, 0], 2), plane([0, 0, 8], [0, 0, 1]));
+solid.box = [[-8, -8, 0], [8, 8, 8]];
+return solid;

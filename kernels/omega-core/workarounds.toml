@@ -13,3 +13,5 @@
 "thicken/parabolic-trough" = "no B-spline surface (the parabola's exact distance is written in GSL)"
 "geometry/hyperboloid-ruled" = "no ruled surface (the side is written as the hyperboloid it sweeps, a quadric)"
 "geometry/high-degree-bezier-dome" = "no B-spline surface (the patch is written as its height field, normalized by its gradient)"
+"geometry/periodic-bspline-prism" = "no B-spline curve or surface (the periodic section is written as its four parabolic arcs, quadratic Béziers)"
+"geometry/periodic-bspline-ring" = "no B-spline curve or surface (the periodic section is written as its four parabolic arcs, quadratic Béziers)"
