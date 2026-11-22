@@ -1,0 +1,9 @@
+// The inner part of the spindle torus with middle circle radius 3 and tube radius 5: every point within 5
+// of every point of the circle of radius 3 about the z axis in the plane z = 0, a lemon pointed at
+// (0, 0, -4) and (0, 0, 4) and of radius 2 at z = 0. A point is within 5 of every point of the circle when
+// it is within 5 of the farthest, which in its half plane through the axis is the circle's point on the
+// far side, at distance length([rho + 3, z]). Its box is declared on the returned value, so the mesh
+// covers exactly the part, its points on the box's faces.
+lemon = length([length(p.xy) + 3, p.z]) - 5;
+lemon.box = [[-2, -2, -4], [2, 2, 4]];
+return lemon;

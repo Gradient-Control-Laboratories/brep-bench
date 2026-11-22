@@ -1,0 +1,6 @@
+// A solid cone on the disk of radius 5 in the plane z = 0, its apex at (0, 0, 10), whose side is one
+// rational B-spline surface, rational quadratic around the axis and linear up it, a 9 x 2 net whose top
+// row collapses to the apex, closed by the flat disk at its base.
+//
+// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. The cone
+// could be written only as a cone, which the case forbids.

@@ -1,0 +1,5 @@
+// A ball of radius 5 on the origin whose whole surface is one rational B-spline face, the standard
+// biquadratic sphere: a 9 x 5 net whose first and last rows collapse to the poles, closed on its seam.
+//
+// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. The ball
+// could be written only as sphere(5), which the case forbids.
