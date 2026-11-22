@@ -1,0 +1,21 @@
+// The block from (-6, -6, -8) to (36, 26, 0) less everything a ball of radius 3 passes through as its center runs
+// along the cubic Bezier curve in the top face on (0, 0, 0), (10, 0, 0), (20, 20, 0), (30, 20, 0): everything within 3
+// of that curve. Its nearest point is found by Newton steps on t where (B(t) - p) . B'(t) = 0 from five starts along
+// it, held to it, keeping the nearest. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so and cut from the block. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+c0 = [0, 0, 0]; c1 = [10, 0, 0]; c2 = [20, 20, 0]; c3 = [30, 20, 0];
+q = p;
+curve(t) { s = 1 - t; return c0 * (s * s * s) + c1 * (3 * t * s * s) + c2 * (3 * t * t * s) + c3 * (t * t * t); }
+speed(t) { s = 1 - t; return (c1 - c0) * (3 * s * s) + (c2 - c1) * (6 * t * s) + (c3 - c2) * (3 * t * t); }
+bend(t) { return (c2 - c1 * 2 + c0) * (6 * (1 - t)) + (c3 - c2 * 2 + c1) * (6 * t); }
+step(t) {
+  g = dot(curve(t) - q, speed(t));
+  slope = dot(speed(t), speed(t)) + dot(curve(t) - q, bend(t));
+  return clamp(t - g / max(slope, 0.000001), 0, 1);
+}
+far(t) { return length(q - curve(step(step(step(step(t)))))); }
+groove = min(min(min(far(0), far(0.25)), min(far(0.5), far(0.75))), far(1)) - 3;
+grooved = differenceSharp(box([-6, -6, -8], [36, 26, 0]), groove);
+grooved.box = [[-6, -6, -8], [36, 26, 0]];
+return grooved;

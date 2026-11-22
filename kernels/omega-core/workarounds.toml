@@ -99,3 +99,5 @@
 "swept/ring-lying-flat-turned-whole" = "no sweep of a solid (the stadium section turned)"
 "swept/bar-turned-facing-the-axis" = "no sweep of a solid (the block within the cone the bar's inner face sweeps)"
 "swept/bull-nose-along-line-arc-line" = "no sweep of a solid (the mill's profile at the point's distance to the path and height)"
+"swept/ball-along-spline-groove" = "no sweep of a solid (everything within 3 of the Bézier curve, its nearest point by Newton steps)"
+"swept/bull-nose-along-a-looping-spline" = "no sweep of a solid (the mill's profile at the point's distance to the curve and height)"
