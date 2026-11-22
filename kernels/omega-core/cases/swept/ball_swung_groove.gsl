@@ -1,0 +1,11 @@
+// The block from (-6, -6, -8) to (18, 18, 0) less everything a ball of radius 3 passes through as its center swings a
+// quarter turn about the z axis from (12, 0, 0) to (0, 12, 0), in the top face: everything within 3 of that quarter
+// circle. A point's nearest point on it is the circle's, in its own half plane through the axis, where that lies on
+// the arc, and the nearer end otherwise. GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written so and cut from the block. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+onArc = p.x >= 0 && p.y >= 0;
+toArc = onArc ? length([length(p.xy) - 12, p.z]) : min(length(p - [12, 0, 0]), length(p - [0, 12, 0]));
+grooved = differenceSharp(box([-6, -6, -8], [18, 18, 0]), toArc - 3);
+grooved.box = [[-6, -6, -8], [18, 18, 0]];
+return grooved;

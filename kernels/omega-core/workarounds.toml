@@ -70,3 +70,7 @@
 "swept/bull-nose-pushed-in-at-a-lean" = "no sweep of a solid (the least distance to the mill over the push, by ternary search)"
 "swept/ring-pushed-in-at-a-lean" = "no sweep of a solid (the least distance to the ring over the push, sampled then by ternary search)"
 "swept/ring-pushed-in-past-its-fold" = "no sweep of a solid (the least distance to the ring over the push, sampled then by ternary search)"
+"swept/ball-swung-groove" = "no sweep of a solid (everything within 3 of the arc the ball's center swings)"
+"swept/pin-swung-through-ring-sector" = "no sweep of a solid (the least distance to the pin over the turn, by ternary search)"
+"swept/bar-swung-partway-into-ring-sector" = "no sweep of a solid (the least distance to the bar over the turn, by ternary search)"
+"swept/drum-swung-partway-into-ring-sector" = "no sweep of a solid (the least distance to the drum over the turn, by ternary search)"
