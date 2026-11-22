@@ -67,3 +67,6 @@
 "swept/core-drill-pushed-aslant-through-plate" = "no sweep of a solid (the oblique annular prism on the tube's shadow along the push)"
 "swept/bar-plunged-aslant-into-plate" = "no sweep of a solid (the bar slid is written as its zonotope)"
 "swept/v-bit-engraving-stopped" = "no sweep of a solid (each level of the cone slid is the stadium about the slide)"
+"swept/bull-nose-pushed-in-at-a-lean" = "no sweep of a solid (the least distance to the mill over the push, by ternary search)"
+"swept/ring-pushed-in-at-a-lean" = "no sweep of a solid (the least distance to the ring over the push, sampled then by ternary search)"
+"swept/ring-pushed-in-past-its-fold" = "no sweep of a solid (the least distance to the ring over the push, sampled then by ternary search)"
