@@ -1,55 +1,10 @@
-// The elliptic cylinder of geometry/elliptic-cylinder, the ellipse x^2/25 + y^2/9 <= 1 in the plane
-// z = 0 extruded straight up to z = 10, shrunk by 2.5: every point at least 2.5 from its outside.
-// GSL has no ellipse, so its distance is written here: the exact signed distance from a point to an
-// ellipse with semi-axes a > b along x and y, negative inside, by the closed-form solution of the
-// quartic for the nearest point (Inigo Quilez's) and a Newton step on the nearest point's angle to
-// clear its single-precision error. The ellipse is extruded with a round of radius 0 as its blend,
-// which keeps the solid's field Euclidean past the rims, and adding 2.5 shrinks it past the ellipse's smallest radius of curvature, 1.8, where the moved curve crosses itself and only the points at least 2.5 from the ellipse everywhere remain.
-ellipseDistance(x, y, a, b) {
-  ax = abs(x);
-  ay = abs(y);
-  swap = ax > ay;
-  u = swap ? ay : ax;
-  v = swap ? ax : ay;
-  s = swap ? b : a;
-  t = swap ? a : b;
-  l = t * t - s * s;
-  m = s * u / l;
-  n = t * v / l;
-  m2 = m * m;
-  n2 = n * n;
-  c = (m2 + n2 - 1) / 3;
-  c3 = c * c * c;
-  q = c3 + 2 * m2 * n2;
-  d = c3 + m2 * n2;
-  g = m + m * n2;
-  h1 = acos(clamp(q / min(c3, -1e-12), -1, 1)) / 3;
-  cs = cos(h1);
-  sn = sin(h1) * sqrt(3);
-  rx1 = sqrt(max(-c * (cs + sn + 2) + m2, 1e-30));
-  ry1 = sqrt(max(-c * (cs - sn + 2) + m2, 1e-30));
-  co1 = (ry1 + sign(l) * rx1 + abs(g) / max(rx1 * ry1, 1e-30) - m) / 2;
-  h2 = 2 * m * n * sqrt(max(d, 0));
-  s2 = sign(q + h2) * pow(abs(q + h2) + 1e-30, 1 / 3);
-  u2 = sign(q - h2) * pow(abs(q - h2) + 1e-30, 1 / 3);
-  rx2 = -s2 - u2 - 4 * c + 2 * m2;
-  ry2 = (s2 - u2) * sqrt(3);
-  rm = sqrt(rx2 * rx2 + ry2 * ry2 + 1e-30);
-  co2 = (ry2 / sqrt(max(rm - rx2, 1e-30)) + 2 * g / rm - m) / 2;
-  co = clamp(d < 0 ? co1 : co2, -1, 1);
-  si = sqrt(max(1 - co * co, 0));
-  k = s * s - t * t;
-  slope0 = k * si * co - s * u * si + t * v * co;
-  curve0 = k * (co * co - si * si) - s * u * co - t * v * si;
-  turn0 = clamp(-slope0 / (abs(curve0) < 1e-6 ? 1e-6 : curve0), -0.2, 0.2);
-  cosine = co * cos(turn0) - si * sin(turn0);
-  sine = si * cos(turn0) + co * sin(turn0);
-  nearX = s * cosine;
-  nearY = t * sine;
-  return sqrt((nearX - u) * (nearX - u) + (nearY - v) * (nearY - v)) * sign(v - nearY);
-}
-
-outline = ellipseDistance(p.x, p.y, 5, 3);
+// The elliptic cylinder of geometry/elliptic-cylinder, the ellipse x^2/25 + y^2/9 <= 1 in the plane z = 0 extruded
+// straight up to z = 10, shrunk by 2.5: every point at least 2.5 from its outside. The ellipse's exact signed
+// distance is omega-core's ellipseXY. The ellipse is extruded with a round of radius 0 as its blend, which keeps
+// the solid's field Euclidean past the rims, and adding 2.5 shrinks it past the ellipse's smallest radius of
+// curvature, 1.8, where the moved curve crosses itself and only the points at least 2.5 from the ellipse everywhere
+// remain.
+outline = ellipseXY([0, 0], [5, 3]);
 outline.box = [[-5, -3, -nothing], [5, 3, nothing]];
 solid = extrude(outline, 0, 10, intersectRound(0));
 return solid + 2.5;
