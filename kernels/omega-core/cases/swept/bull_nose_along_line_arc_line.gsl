@@ -1,0 +1,19 @@
+// The block from (-10, -10, -10) to (40, 40, 0) less everything an upright bull-nose mill passes through as its axis
+// runs from (0, 0) along x to (20, 0), round a quarter of the circle of radius 10 about (20, 10) to (30, 10), and along
+// y to (30, 30): a cylinder of radius 2 from z = -1.5 up, its bottom corner rounded to 0.5. Staying upright, at each
+// height z the mill's section is a disc, so it reaches every point within that disc's radius of the path: in
+// coordinates (d, z), d the distance to the path, the mill's own profile, the rectangle d <= 2, z >= -1.5 with its
+// corner at (2, -1.5) rounded. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry,
+// written so and cut from the block. Its box is declared on the returned value, so the mesh covers exactly the part.
+segment(q, a, b) { t = clamp(dot(q - a, b - a) / dot(b - a, b - a), 0, 1); return length(q - a - (b - a) * t); }
+q = p.xy;
+w = q - [20, 10];
+onArc = w.x >= 0 && w.y <= 0;
+arc = onArc ? abs(length(w) - 10) : min(length(q - [20, 0]), length(q - [30, 10]));
+d = min(min(segment(q, [0, 0], [20, 0]), segment(q, [30, 10], [30, 30])), arc);
+r = abs([d, p.z] - [1, 2]) - [1, 3.5];
+rect = length(max(r, [0, 0])) + min(max(r.x, r.y), 0);
+mill = d > 1.5 && p.z < -1 ? length([d - 1.5, p.z + 1]) - 0.5 : rect;
+grooved = differenceSharp(box([-10, -10, -10], [40, 40, 0]), mill);
+grooved.box = [[-10, -10, -10], [40, 40, 0]];
+return grooved;

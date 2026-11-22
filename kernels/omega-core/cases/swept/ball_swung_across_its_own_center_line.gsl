@@ -1,0 +1,12 @@
+// The solid a ball of radius 2 fills as it turns 120 degrees about the z axis, its center from (1, 0, 0) along the arc
+// of radius 1: everything within 2 of that arc, a piece of a spindle torus passing through itself on the axis. A
+// point's nearest point on the arc is the circle's, in its own half plane through the axis, where that lies on the
+// arc, and the nearer end otherwise. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so. Its box is declared on the returned value, so the mesh covers exactly the part.
+phi = atan(p.y, p.x);
+onArc = phi >= 0 && phi <= 2 * pi / 3;
+end = [cos(2 * pi / 3), sin(2 * pi / 3), 0];
+toArc = onArc ? length([length(p.xy) - 1, p.z]) : min(length(p - [1, 0, 0]), length(p - end));
+swept = toArc - 2;
+swept.box = [[-2.5, -2, -2], [3, 3, 2]];
+return swept;

@@ -1,0 +1,9 @@
+// The solid a ring fills turning a whole turn about the z axis: the torus about the vertical line through (8, 0), its
+// tube's centers on the circle of radius 3 in the plane z = 0, its tube of radius 1. Its section in each half plane
+// through the z axis is the stadium within 1 of the segment from 5 to 11 out at z = 0, so the solid is that stadium
+// turned. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so. Its box
+// is declared on the returned value, so the mesh covers exactly the part.
+rho = length(p.xy);
+swept = length([rho - clamp(rho, 5, 11), p.z]) - 1;
+swept.box = [[-12, -12, -1], [12, 12, 1]];
+return swept;

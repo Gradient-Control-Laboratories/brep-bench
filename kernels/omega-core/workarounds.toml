@@ -95,3 +95,7 @@
 "swept/ball-screwed-round-a-tight-helix" = "no sweep of a solid (everything within 2 of the helix arc, its nearest point by Newton steps from nine starts)"
 "swept/drum-screwed-across-ring-sector" = "no sweep of a solid (the least distance to the drum over the screw, sampled then by ternary search)"
 "swept/ball-end-mill-screwed-across-ring-sector" = "no sweep of a solid (the least distance to the mill over the screw, sampled then by ternary search)"
+"swept/ball-swung-across-its-own-center-line" = "no sweep of a solid (everything within 2 of the arc the ball's center swings)"
+"swept/ring-lying-flat-turned-whole" = "no sweep of a solid (the stadium section turned)"
+"swept/bar-turned-facing-the-axis" = "no sweep of a solid (the block within the cone the bar's inner face sweeps)"
+"swept/bull-nose-along-line-arc-line" = "no sweep of a solid (the mill's profile at the point's distance to the path and height)"
