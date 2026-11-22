@@ -91,3 +91,7 @@
 "swept/square-thread-with-a-run-out" = "no sweep of a solid (the screwed part by its covering turns, the run-out as a box)"
 "swept/square-thread-at-a-growing-lead" = "no sweep of a solid (the turns at which the bar covers a point, by angle and by the inverted rise)"
 "swept/spheroid-wheel-screwed-through-rod" = "no sweep of a solid (the least distance to the wheel over the screw, by ternary search)"
+"swept/box-screwed-inside-a-rod" = "no sweep of a solid (the turns at which the box covers a point, by angle and height, overlapped with the program's)"
+"swept/ball-screwed-round-a-tight-helix" = "no sweep of a solid (everything within 2 of the helix arc, its nearest point by Newton steps from nine starts)"
+"swept/drum-screwed-across-ring-sector" = "no sweep of a solid (the least distance to the drum over the screw, sampled then by ternary search)"
+"swept/ball-end-mill-screwed-across-ring-sector" = "no sweep of a solid (the least distance to the mill over the screw, sampled then by ternary search)"
