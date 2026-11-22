@@ -1,0 +1,37 @@
+// A curved block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 to 60 degrees, less everything a leaning torus passes
+// through as it turns about the z axis from -140 to 140 degrees, passing wholly through the block: the torus centered
+// at (5, 0, 0), its axis (0, sin 25, cos 25), its tube's centers on the circle of radius 2.5, its tube of radius 2.
+// What it passes through is the points it reaches at some angle t of the turn: the least, over t, of its distance
+// with the point turned back by t. The torus is smooth; its distance can dip twice over the turn, so it is sampled at
+// eighteen angles and then found by ternary search about the nearest. GSL has no sweep of a solid; the solid follows
+// from the motion by elementary geometry, written so and cut from the block. Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
+                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+axis = [0, sin(25 * pi / 180), cos(25 * pi / 180)];
+tool(q) {
+  w = q - [5, 0, 0];
+  h = dot(w, axis);
+  return length([length(w - axis * h) - 2.5, h]) - 2;
+}
+turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
+along(t) { return tool(turned(t)); }
+lo = -140 * pi / 180;
+hi = 140 * pi / 180;
+gap = (hi - lo) / 17;
+pick(best, k) { return along(lo + gap * k) < along(lo + gap * best) ? k : best; }
+k0 = pick(pick(pick(pick(pick(pick(pick(pick(pick(0, 1), 2), 3), 4), 5), 6), 7), 8), 9);
+k1 = pick(pick(pick(pick(pick(pick(pick(pick(k0, 10), 11), 12), 13), 14), 15), 16), 17);
+third(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
+}
+b0 = [max(lo + gap * (k1 - 1), lo), min(lo + gap * (k1 + 1), hi)];
+b1 = third(b0); b2 = third(b1); b3 = third(b2); b4 = third(b3); b5 = third(b4); b6 = third(b5); b7 = third(b6);
+b8 = third(b7); b9 = third(b8); b10 = third(b9); b11 = third(b10); b12 = third(b11); b13 = third(b12);
+b14 = third(b13); b15 = third(b14); b16 = third(b15); b17 = third(b16); b18 = third(b17); b19 = third(b18);
+b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = third(b23); b25 = third(b24);
+grooved = differenceSharp(sector, along((b25.x + b25.y) / 2));
+grooved.box = [[4, 0, -1], [12, 10.4, 1]];
+return grooved;

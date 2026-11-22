@@ -1,0 +1,14 @@
+// The block from (-10, -10, -5) to (10, 10, 0) less everything an end mill passes through as it turns 120 degrees about
+// the z axis, which passes through its flat end: the solid cylinder of radius 3 about the vertical line through
+// (1.5, 0), from z = -2 up. Its section is the disc of radius 3, whose center runs along the arc of radius 1.5 from
+// 0 to 120 degrees, so in plan it reaches everything within 3 of that arc, from z = -2 up. A point's nearest point
+// on the arc is the circle's in its own direction where that lies on the arc, and the nearer end otherwise.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so.
+// It is cut from the block. Its box is declared on the returned value, so the mesh covers exactly the part.
+phi = atan(p.y, p.x);
+end = [1.5 * cos(2 * pi / 3), 1.5 * sin(2 * pi / 3)];
+toArc = phi >= 0 && phi <= 2 * pi / 3 ? abs(length(p.xy) - 1.5) : min(length(p.xy - [1.5, 0]), length(p.xy - end));
+pocket = max(toArc - 3, -2 - p.z);
+pocketed = differenceSharp(box([-10, -10, -5], [10, 10, 0]), pocket);
+pocketed.box = [[-10, -10, -5], [10, 10, 0]];
+return pocketed;

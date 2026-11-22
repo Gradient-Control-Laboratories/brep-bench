@@ -1,0 +1,23 @@
+// The block from (-3, -3, -3) to (3, 3, 3) less everything a cube passes through turning a whole turn about its own
+// long diagonal: the box from (-1, -1, -1) to (1, 1, 1) about the line through (-1, -1, -1) and (1, 1, 1). A whole turn
+// makes a solid of revolution about the diagonal: at each point a along it, everything out to the cube's farthest
+// point at that a, which lies on one of its twelve edges (each crosses that plane at most once). GSL has no sweep of
+// a solid; the solid follows from the motion by elementary geometry, written as that solid of revolution cut from
+// the block, a sealed cavity. Its box is declared on the returned value, so the mesh covers exactly the part.
+axis = [1, 1, 1] / sqrt(3);
+a = dot(p, axis);
+r = length(p - axis * a);
+// The squared distance from the axis of the edge from v along e where it crosses the plane at a, or -1 where it does
+// not.
+edge(v, e) {
+  s = (a - dot(v, axis)) / dot(e, axis);
+  q = v + e * s;
+  return s >= 0 && s <= 1 ? dot(q, q) - a * a : -1;
+}
+farthest = max(max(max(max(edge([-1, -1, -1], [2, 0, 0]), edge([-1, 1, -1], [2, 0, 0])), max(edge([-1, -1, 1], [2, 0, 0]), edge([-1, 1, 1], [2, 0, 0]))),
+                   max(max(edge([-1, -1, -1], [0, 2, 0]), edge([1, -1, -1], [0, 2, 0])), max(edge([-1, -1, 1], [0, 2, 0]), edge([1, -1, 1], [0, 2, 0])))),
+               max(max(edge([-1, -1, -1], [0, 0, 2]), edge([1, -1, -1], [0, 0, 2])), max(edge([-1, 1, -1], [0, 0, 2]), edge([1, 1, -1], [0, 0, 2]))));
+cavity = max(r - sqrt(max(farthest, 0)), abs(a) - sqrt(3));
+hollow = differenceSharp(box([-3, -3, -3], [3, 3, 3]), cavity);
+hollow.box = [[-3, -3, -3], [3, 3, 3]];
+return hollow;

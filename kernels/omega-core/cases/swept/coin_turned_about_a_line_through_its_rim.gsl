@@ -1,0 +1,16 @@
+// The solid a thick disc fills as it turns 90 degrees about the z axis, which passes through its rim: the solid
+// cylinder of radius 2 about the line through (2, 0, 0) parallel to y, from y = 0 to y = 0.5. A point (rho, phi, z) is
+// reached when, turned back by some angle of the turn, it lies in the disc: at its distance and height the disc
+// covers the angles psi from the xz plane with 0 <= rho sin(psi) <= 0.5 and (rho cos(psi) - 2)^2 + z^2 <= 4, an
+// interval [lo, hi]; the turn carries it to [lo, hi + 90 degrees]. The point is reached where phi lies in that, the
+// least margin, as an arc at radius rho, its field. GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written so. Its box is declared on the returned value, so the mesh covers exactly the part.
+rho = max(length(p.xy), 0.000001);
+w = sqrt(max(4 - p.z * p.z, 0));
+lo = acos(clamp((2 + w) / rho, -0.9999999, 0.9999999));
+hi = min(asin(min(0.5 / rho, 0.9999999)), acos(clamp((2 - w) / rho, -0.9999999, 0.9999999)));
+phi = atan(p.y, p.x);
+margin = min(min(phi - lo, hi + pi / 2 - phi), hi - lo);
+swept = max(neg(margin) * rho, abs(p.z) - 2);
+swept.box = [[-0.5, -0.01, -2], [4.04, 4.04, 2]];
+return swept;

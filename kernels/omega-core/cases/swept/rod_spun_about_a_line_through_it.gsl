@@ -1,0 +1,21 @@
+// The solid a rod fills as it turns 120 degrees about the z axis, which crosses it: the solid cylinder of radius 0.5 on
+// the x axis from x = -3 to x = 5. A point is reached when, turned back by some angle of the turn, it is in the rod:
+// within 0.5 of the x axis between its ends. Away from the crossing that needs the point within the rod's reach of
+// the plane z = 0 and turned onto one of its arms: within the turn's angles of the +x arm, out to the sphere its end's
+// rim sweeps, x^2 + y^2 + z^2 <= 5^2 + 0.5^2; or of the -x arm, out to 3^2 + 0.5^2. Near the crossing every angle
+// reaches it, within 0.5 of the origin; and at the turn's ends the rod itself, where it starts and where it stops.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+rod(q) {
+  d = [abs(q.x - 1) - 4, length(q.yz) - 0.5];
+  return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+}
+turnedBack(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
+// Between the directions at angles a and b (less than half a turn apart, a to b counterclockwise).
+between(a, b) { return max(neg(cos(a) * p.y - sin(a) * p.x), neg(sin(b) * p.x - cos(b) * p.y)); }
+slab = abs(p.z) - 0.5;
+armA = max(max(between(0, 2 * pi / 3), slab), length(p) - sqrt(25.25));
+armB = max(max(between(pi, 5 * pi / 3), slab), length(p) - sqrt(9.25));
+swept = min(min(min(rod(p), rod(turnedBack(2 * pi / 3))), min(armA, armB)), length(p) - 0.5);
+swept.box = [[-3.1, -3.1, -0.5], [5.1, 5.1, 0.5]];
+return swept;

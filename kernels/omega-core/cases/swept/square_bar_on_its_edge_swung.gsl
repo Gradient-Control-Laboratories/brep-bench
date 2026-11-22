@@ -1,0 +1,13 @@
+// The solid a square bar fills as it turns a quarter turn about the z axis: the prism from z = 0 to z = 3 on the square
+// with corners (4, 0), (6, 2), (8, 0), (6, -2). Its edges through (4, 0) and (8, 0) sweep the cylinders of radii 4 and 8,
+// so what it passes through is the quarter of the ring between them, from 0 to 90 degrees, with the bar where it
+// starts and where it stops at its ends.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+diamond(q) { return (abs(q.x - 6) + abs(q.y) - 2) / sqrt(2); }
+turnedBack(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y]; }
+ring = max(max(length(p.xy) - 8, 4 - length(p.xy)), max(neg(p.x), neg(p.y)));
+plan = min(ring, min(diamond(p.xy), diamond(turnedBack(pi / 2))));
+swept = max(plan, max(neg(p.z), p.z - 3));
+swept.box = [[-2, -2, 0], [8, 8, 3]];
+return swept;
