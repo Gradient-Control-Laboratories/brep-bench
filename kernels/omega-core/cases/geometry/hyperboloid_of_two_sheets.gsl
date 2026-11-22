@@ -1,0 +1,9 @@
+// The solid inside the upper sheet of the hyperboloid of two sheets z^2/9 - (x^2 + y^2)/16 = 1, below the
+// plane z = 6: from the sheet's vertex at (0, 0, 3) to a flat disk of radius 4 sqrt(3). The sheets are
+// omega-core's quadricDistance, the exact distance to x^2/16 + y^2/16 - z^2/9 + 1 = 0, negative inside
+// both; the half-space z >= 0 leaves the upper one. Its box is declared on the returned value, so the
+// mesh covers exactly the part, its vertex and top on the box's faces.
+sheets = quadricDistance(p, [1 / 16, 1 / 16, -1 / 9], [0, 0, 0], 1);
+cap = intersectSharp([sheets, plane([0, 0, 0], [0, 0, -1]), plane([0, 0, 6], [0, 0, 1])]);
+cap.box = [[-4 * sqrt(3), -4 * sqrt(3), 3], [4 * sqrt(3), 4 * sqrt(3), 6]];
+return cap;
