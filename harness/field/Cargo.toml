@@ -1,0 +1,18 @@
+[package]
+name = "brep-bench-field"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "The volume and area of the solid a field file describes, measured from the field without meshing it."
+publish = false
+
+[[bin]]
+name = "field"
+path = "src/main.rs"
+
+# No crates: the harness stays free of dependencies.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+debug = 0
