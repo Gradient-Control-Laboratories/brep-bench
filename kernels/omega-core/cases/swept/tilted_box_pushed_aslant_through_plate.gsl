@@ -1,0 +1,22 @@
+// The plate from (-15, -15, 0) to (15, 15, 4) less everything a tilted box passes through as it slides without
+// turning along (4, 2, 18), from wholly below the plate to wholly above it: the box (-2, -1, -8) + a e1 + b e2 + c e3,
+// |a| <= 2, |b| <= 1.5, |c| <= 1, e1 = (2, 1, 2)/3, e2 = (-2, 2, 1)/3, e3 = (1, 2, -2)/3. What it passes through is
+// the zonotope on its three edges and the slide. GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written as that zonotope cut from the plate. Its box is declared on the returned value, so
+// the mesh covers exactly the part.
+// The zonotope c + sum of [-1/2, 1/2] g_k over the generators g1, g2, g3, g4: the intersection of its slabs, one
+// for each face normal n (the cross product of two generators), each |n . (x - c)| <= (1/2) sum |n . g_k|.
+slab(c, g1, g2, g3, g4, a, b) {
+  n = normalize(cross(a, b));
+  return abs(dot(n, p - c)) - (abs(dot(n, g1)) + abs(dot(n, g2)) + abs(dot(n, g3)) + abs(dot(n, g4))) / 2;
+}
+zonotope(c, g1, g2, g3, g4) {
+  return max(slab(c, g1, g2, g3, g4, g1, g2), slab(c, g1, g2, g3, g4, g2, g3), slab(c, g1, g2, g3, g4, g3, g1),
+             slab(c, g1, g2, g3, g4, g1, g4), slab(c, g1, g2, g3, g4, g2, g4), slab(c, g1, g2, g3, g4, g3, g4));
+}
+e1 = [2, 1, 2] / 3; e2 = [-2, 2, 1] / 3; e3 = [1, 2, -2] / 3;
+d = [4, 2, 18];
+swept = zonotope([-2, -1, -8] + d / 2, e1 * 4, e2 * 3, e3 * 2, d);
+plate = differenceSharp(box([-15, -15, 0], [15, 15, 4]), swept);
+plate.box = [[-15, -15, 0], [15, 15, 4]];
+return plate;

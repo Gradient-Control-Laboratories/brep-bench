@@ -1,0 +1,18 @@
+// The solid a box fills sliding without turning: the box from (0, 0, 0) to (10, 6, 4) slid along (8, 5, 3). A box
+// slid along a segment is the zonotope on the box's three edges and the slide, a convex polyhedron of twelve
+// faces in six parallel pairs. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written as that zonotope. Its box is declared on the returned value, so the mesh covers exactly the
+// part.
+// The zonotope c + sum of [-1/2, 1/2] g_k over the generators g1, g2, g3, g4: the intersection of its slabs, one
+// for each face normal n (the cross product of two generators), each |n . (x - c)| <= (1/2) sum |n . g_k|.
+slab(c, g1, g2, g3, g4, a, b) {
+  n = normalize(cross(a, b));
+  return abs(dot(n, p - c)) - (abs(dot(n, g1)) + abs(dot(n, g2)) + abs(dot(n, g3)) + abs(dot(n, g4))) / 2;
+}
+zonotope(c, g1, g2, g3, g4) {
+  return max(slab(c, g1, g2, g3, g4, g1, g2), slab(c, g1, g2, g3, g4, g2, g3), slab(c, g1, g2, g3, g4, g3, g1),
+             slab(c, g1, g2, g3, g4, g1, g4), slab(c, g1, g2, g3, g4, g2, g4), slab(c, g1, g2, g3, g4, g3, g4));
+}
+swept = zonotope([5, 3, 2] + [4, 2.5, 1.5], [10, 0, 0], [0, 6, 0], [0, 0, 4], [8, 5, 3]);
+swept.box = [[0, 0, 0], [18, 11, 7]];
+return swept;

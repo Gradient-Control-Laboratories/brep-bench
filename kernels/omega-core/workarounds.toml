@@ -52,3 +52,7 @@
 "feature/rib-revolved-to-a-stop" = "no revolve up to a face (the rib turns on into the stop)"
 "fill/coons-patch-of-four-lines" = "no surface fill (the Coons patch is written as its equation, the saddle z = 5 + xy/10)"
 "fill/coons-patch-of-four-parabolas" = "no surface fill (the Coons patch is written as its height field)"
+"swept/box-slid-aslant" = "no sweep of a solid (the box slid is written as its zonotope)"
+"swept/tilted-box-pushed-aslant-through-plate" = "no sweep of a solid (the box slid is written as its zonotope)"
+"swept/ellipsoid-pushed-aslant-through-plate" = "no sweep of a solid (the hole is written as the oblique elliptic cylinder the ellipsoid's outline sweeps)"
+"swept/rounded-block-slid-aslant" = "no sweep of a solid (the points within 1 of the inner box's zonotope, its distance by ternary search on the slide)"

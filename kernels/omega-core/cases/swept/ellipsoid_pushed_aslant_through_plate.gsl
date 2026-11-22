@@ -1,0 +1,13 @@
+// The plate from (-15, -15, 0) to (15, 15, 4) less everything an ellipsoid passes through as it slides without
+// turning along (4, 3, 12), from wholly below the plate to wholly above it: the ellipsoid of semi-axes 3, 2, 1.5
+// centered at (-2, -1.5, -4). Within the plate what it passes through is the oblique elliptic cylinder its outline
+// along the push sweeps: scaled by 1/3, 1/2, 1/1.5 about its center, the ellipsoid is the unit ball and the push
+// the direction u, and the cylinder the points within 1 of the line through the center along u. GSL has no sweep
+// of a solid; the solid follows from the motion by elementary geometry, written as that cylinder cut from the
+// plate. Its box is declared on the returned value, so the mesh covers exactly the part.
+w = (p - [-2, -1.5, -4]) / [3, 2, 1.5];
+u = normalize([4, 3, 12] / [3, 2, 1.5]);
+hole = normalizeField(length(w - u * dot(w, u)) - 1);
+plate = differenceSharp(box([-15, -15, 0], [15, 15, 4]), hole);
+plate.box = [[-15, -15, 0], [15, 15, 4]];
+return plate;
