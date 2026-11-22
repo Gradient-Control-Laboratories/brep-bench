@@ -90,3 +90,4 @@
 "swept/square-bar-screwed-partway-up-rod" = "no sweep of a solid (the turns at which the bar covers a point, by angle and height, overlapped with the program's)"
 "swept/square-thread-with-a-run-out" = "no sweep of a solid (the screwed part by its covering turns, the run-out as a box)"
 "swept/square-thread-at-a-growing-lead" = "no sweep of a solid (the turns at which the bar covers a point, by angle and by the inverted rise)"
+"swept/spheroid-wheel-screwed-through-rod" = "no sweep of a solid (the least distance to the wheel over the screw, by ternary search)"
