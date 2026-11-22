@@ -1,0 +1,15 @@
+// A transition piece from the square -20 <= x, y <= 20 at z = 0 to the octagon at z = 30 with corners (6, -14),
+// (14, -6), (14, 6), (6, 14), (-6, 14), (-14, 6), (-14, -6), (-6, -14): each side of the square joined to the
+// octagon's side parallel to it by a flat trapezoid, each corner of the square to the cut side facing it by a flat
+// triangle. Every face is flat, so the solid is the convex hull of the two polygons: the intersection of the
+// half-spaces of its eight side faces and its two ends. GSL has no loft, so it is written as those planes, each
+// through three of its corners. Its box is declared on the returned value, so the mesh covers the part.
+face(a, b, c) { return plane(a, normalize(cross(b - a, c - a))); }
+sides = intersectSharp([
+  face([-20, -20, 0], [20, -20, 0], [6, -14, 30]), face([20, -20, 0], [20, 20, 0], [14, 6, 30]),
+  face([20, 20, 0], [-20, 20, 0], [-6, 14, 30]), face([-20, 20, 0], [-20, -20, 0], [-14, -6, 30]),
+  face([20, -20, 0], [14, -6, 30], [6, -14, 30]), face([20, 20, 0], [6, 14, 30], [14, 6, 30]),
+  face([-20, 20, 0], [-14, 6, 30], [-6, 14, 30]), face([-20, -20, 0], [-6, -14, 30], [-14, -6, 30]),
+  plane([0, 0, 0], [0, 0, -1]), plane([0, 0, 30], [0, 0, 1])]);
+sides.box = [[-20, -20, 0], [20, 20, 30]];
+return sides;

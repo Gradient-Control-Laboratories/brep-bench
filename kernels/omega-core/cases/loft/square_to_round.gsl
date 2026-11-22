@@ -1,0 +1,12 @@
+// A transition piece from the square -20 <= x, y <= 20 at z = 0 to the circle of radius 15 at z = 30: flat
+// triangles from the square's sides to the circle's nearest points, and pieces of oblique cones from its corners
+// to the quarter circles between. That is the convex hull of the square and the circle, whose section at height
+// z = 30 s is (1 - s) times the square plus s times the disk: the square of half-width 20 (1 - s) grown by 15 s, a
+// rounded square. GSL has no loft, so the solid is written as that section's distance at each height, between
+// z = 0 and z = 30. Its box is declared on the returned value, so the mesh covers the part.
+s = clamp(p.z / 30, 0, 1);
+d = abs(p.xy) - [20 * (1 - s), 20 * (1 - s)];
+rounded = length(max(d, [0, 0])) + min(max(d.x, d.y), 0) - 15 * s;
+hood = max(rounded, neg(p.z), p.z - 30);
+hood.box = [[-20, -20, 0], [20, 20, 30]];
+return hood;

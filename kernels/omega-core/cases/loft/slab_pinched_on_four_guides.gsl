@@ -1,0 +1,16 @@
+// A solid lofted through rectangles from z = 0 to z = 24: every section is the rectangle centered on the z axis,
+// its sides parallel to x and y, whose corner with x and y positive lies on the cubic Bezier guide on
+// (12, 3.2, 0), (18, -2.8, 8), (15, 0.2, 19), (3, 12.2, 24), the other three corners on its mirror images.
+// GSL has no loft, so the solid is written from its sections: z rises steadily along the guide, so a height's
+// parameter t is found from z by Newton steps from z / 24, and the section there is the rectangle of half-widths
+// x(t) and y(t), the guide's. Its box is declared on the returned value, so the mesh covers the part.
+bez(t, a, b, c, d) { s = 1 - t; return a * (s * s * s) + b * (3 * t * s * s) + c * (3 * t * t * s) + d * (t * t * t); }
+bezSpeed(t, a, b, c, d) { s = 1 - t; return (b - a) * (3 * s * s) + (c - b) * (6 * t * s) + (d - c) * (3 * t * t); }
+z = clamp(p.z, 0, 24);
+step(t) { return clamp(t - (bez(t, 0, 8, 19, 24) - z) / max(bezSpeed(t, 0, 8, 19, 24), 0.000001), 0, 1); }
+t = step(step(step(step(step(z / 24)))));
+halfX = bez(t, 12, 18, 15, 3);
+halfY = bez(t, 3.2, -2.8, 0.2, 12.2);
+slab = max(abs(p.x) - halfX, abs(p.y) - halfY, neg(p.z), p.z - 24);
+slab.box = [[-16.2, -12.2, 0], [16.2, 12.2, 24]];
+return slab;

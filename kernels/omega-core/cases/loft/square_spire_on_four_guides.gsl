@@ -1,0 +1,15 @@
+// A square spire lofted from z = 0 to a point at z = 24: every section is the square centered on the z axis, its
+// sides parallel to x and y, whose corner with x and y positive lies on the cubic Bezier ridge on (9, 9, 0),
+// (15, 15, 8), (12, 12, 19), (0, 0, 24), the other three corners on its mirror images. GSL has no loft, so the
+// solid is written from its sections: z rises steadily along the ridge, so a height's parameter t is found from z
+// by Newton steps from z / 24, and the section there is the square of half-width x(t), the ridge's. Its box is
+// declared on the returned value, so the mesh covers the part.
+bez(t, a, b, c, d) { s = 1 - t; return a * (s * s * s) + b * (3 * t * s * s) + c * (3 * t * t * s) + d * (t * t * t); }
+bezSpeed(t, a, b, c, d) { s = 1 - t; return (b - a) * (3 * s * s) + (c - b) * (6 * t * s) + (d - c) * (3 * t * t); }
+z = clamp(p.z, 0, 24);
+step(t) { return clamp(t - (bez(t, 0, 8, 19, 24) - z) / max(bezSpeed(t, 0, 8, 19, 24), 0.000001), 0, 1); }
+t = step(step(step(step(step(z / 24)))));
+half = bez(t, 9, 15, 12, 0);
+spire = max(max(abs(p.x), abs(p.y)) - half, neg(p.z), p.z - 24);
+spire.box = [[-12.1, -12.1, 0], [12.1, 12.1, 24]];
+return spire;
