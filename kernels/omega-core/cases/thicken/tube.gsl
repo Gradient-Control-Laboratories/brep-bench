@@ -1,0 +1,3 @@
+// The cylinder of radius 5 about the z axis from z = 0 to 10, thickened 1 away from the axis: the wall shell lays outside
+// the cylinder, cut by the planes its two circles sweep. It has no seam: a field has no parameter to wrap.
+return max(shell(length(p.xy) - 5, 1, 1), abs(p.z - 5) - 5);

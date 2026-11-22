@@ -1,0 +1,3 @@
+// The upper half of the sphere of radius 5 about the origin, thickened 1 to each side: the wall 2 thick centered on the
+// sphere, cut by the plane its equator sweeps along the normals there, which are horizontal.
+return max(shell(length(p) - 5, 2), neg(p.z));

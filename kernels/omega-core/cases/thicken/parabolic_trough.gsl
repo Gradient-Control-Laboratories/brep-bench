@@ -1,0 +1,12 @@
+// The parabolic cylinder z = x²/8, -4 <= x <= 4, 0 <= y <= 10 (a B-spline surface in the spec, which a field has
+// not), thickened 1 to its concave side. The distance to the parabola is exact: the nearest point's x solves the
+// cubic x³ + (32 - 8z)x - 32x0 = 0, one real root below the focus, by Cardano. The side walls are the planes along
+// the parabola's normals at x = ±4, which lean in at 45°.
+k = 32 - 8 * p.z;
+h = 16 * p.x;
+// Above the focus (z > 4) the cubic has three roots and this one is wrong; the solid stays below z = 2.71, so the root
+// is kept finite there and the plane z = 3.5, which cuts nothing of the solid, keeps that region outside.
+root = sqrt(max(h * h + k * k * k / 27, 0));
+nearest = sign(h + root) * pow(abs(h + root), 1 / 3) + sign(h - root) * pow(abs(h - root), 1 / 3);
+toCurve = length([p.x - nearest, p.z - nearest * nearest / 8]) * sign(p.z - p.x * p.x / 8);
+return max(shell(toCurve, 1, 1), (p.x + p.z - 6) / sqrt(2), (neg(p.x) + p.z - 6) / sqrt(2), abs(p.y - 5) - 5, p.z - 3.5);

@@ -1,0 +1,4 @@
+// The square from (-10, -10, 0) to (10, 10, 0) with two holes of radius 3 about (±5, 0, 0), thickened 1 to each side:
+// the wall 2 thick centered on the plane z = 0, cut by the walls the square's edges and the holes' circles sweep.
+sheet = max(abs(p.x) - 10, abs(p.y) - 10, 3 - length(p.xy - [5, 0]), 3 - length(p.xy + [5, 0]));
+return max(shell(p.z, 2), sheet);

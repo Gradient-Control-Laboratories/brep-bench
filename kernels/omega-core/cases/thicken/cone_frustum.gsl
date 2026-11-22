@@ -1,0 +1,7 @@
+// The side of the frustum about the z axis from radius 6 at z = 0 to 3 at z = 4, thickened 1 along its normal away from
+// the axis, (4/5, 3/5) in a section through the axis. In that section the side is a line: `across` is the signed
+// distance from it, `along` the distance along it from the bottom rim, which the rims' circles sweep as cones.
+rho = length(p.xy);
+across = (rho - 6) * 4 / 5 + p.z * 3 / 5;
+along = (rho - 6) * -3 / 5 + p.z * 4 / 5;
+return max(shell(across, 1, 1), neg(along), along - 5);

@@ -1,0 +1,5 @@
+// The open tray of open-box-outward-sharp, thickened 1 out of the cube with its edges rounded: the wall shell lays
+// outside the cube taken as its Euclidean distance, whose offset rounds the edges with quarter cylinders and the floor's
+// corners with eighth balls; cut by the walls the top edges sweep.
+cube = box([0, 0, 0], [10, 10, 10]);
+return max(shell(cube, 1, 1), p.z - 10);

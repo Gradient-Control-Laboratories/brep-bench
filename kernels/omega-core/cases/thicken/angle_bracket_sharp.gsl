@@ -1,0 +1,5 @@
+// The floor (0..10 in x) and the wall (0..10 in z), meeting at a right angle along y from 0 to 8, thickened 1 to the
+// outside of the crease with the corner kept sharp: the wall shell lays outside the quadrant x >= 0, z >= 0, taken as
+// the max of its two planes, whose offsets stay sharp; cut by the walls the sheet's open edges sweep.
+quadrant = max(neg(p.x), neg(p.z));
+return max(shell(quadrant, 1, 1), max(p.x - 10, p.z - 10, abs(p.y - 4) - 4));

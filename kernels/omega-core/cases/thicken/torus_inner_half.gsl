@@ -1,0 +1,5 @@
+// The inner half of the torus about the z axis, tube radius 2 about the circle of radius 6 (the points no farther than
+// 6 from the axis), thickened 1 away from the middle circle: the wall shell lays outside the tube, cut by the cylinder
+// of radius 6 its two boundary circles sweep along their vertical normals.
+rho = length(p.xy);
+return max(shell(length([rho - 6, p.z]) - 2, 1, 1), rho - 6);

@@ -1,0 +1,3 @@
+// The upper half of the sphere of radius 5 about the origin, thickened 5 toward its center: the wall shell lays inside
+// the sphere, the whole radius, cut by the plane the equator sweeps as it closes on the center.
+return max(shell(length(p) - 5, 5, -1), neg(p.z));

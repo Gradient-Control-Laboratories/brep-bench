@@ -1,0 +1,7 @@
+// A cup of revolution about the z axis: the floor disk of radius 4, a bend of radius 2 about the circle of radius 4 at
+// z = 2, and the wall of radius 6 up to z = 10; thickened 3 to the inside, more than its bend. In (rho, z) the region inside
+// the cup is the quadrant rho <= 4, z >= 2 grown by the bend's radius; the wall shell lays inside it, and its inset by 3
+// has a sharp corner, so the floor and the wall moved in meet in a concave edge and the bend's offset drops.
+inner = [max(length(p.xy) - 4, 0), max(2 - p.z, 0)];
+behind = length(inner) + min(max(length(p.xy) - 4, 2 - p.z), 0) - 2;
+return max(shell(behind, 3, -1), p.z - 10);

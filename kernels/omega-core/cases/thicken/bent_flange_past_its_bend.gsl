@@ -1,0 +1,6 @@
+// The bent sheet of bent-flange, thickened 3 to the inside of the bend, more than its radius 2. The wall shell lays
+// inside the region behind the bend; that region's inset by 3 is the quadrant x <= -1, z >= 3, its corner sharp, so the
+// floor and the wall moved in meet in a concave edge and the bend's own offset drops, as the spec says.
+inner = [max(p.x - 0, 0), max(2 - p.z, 0)];
+behind = length(inner) + min(max(p.x - 0, 2 - p.z), 0) - 2;
+return max(shell(behind, 3, -1), neg(p.x) - 10, p.z - 12, abs(p.y - 4) - 4);

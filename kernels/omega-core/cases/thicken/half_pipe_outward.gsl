@@ -1,0 +1,4 @@
+// The half of the cylinder of radius 5 about the z axis where y >= 0, from z = 0 to 10, thickened 1 away from the axis:
+// the wall shell lays outside the cylinder, cut by the walls its edges sweep along its normals (the plane y = 0 and the
+// ends).
+return max(shell(length(p.xy) - 5, 1, 1), neg(p.y), abs(p.z - 5) - 5);

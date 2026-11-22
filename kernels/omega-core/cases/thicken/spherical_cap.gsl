@@ -1,0 +1,4 @@
+// The cap of the sphere of radius 10 about the origin where z >= 6, thickened 2 away from the center: the wall shell lays
+// outside the sphere, cut by the cone its rim sweeps along the radii, apex at the origin, half angle α, cos α = 3/5.
+cone = length(p.xy) * 3 / 5 - p.z * 4 / 5;
+return max(shell(length(p) - 10, 2, 1), cone);

@@ -1,0 +1,3 @@
+// The sphere of radius 5 about the origin as a sheet with no boundary, thickened 1 outward: the wall shell lays outside
+// it, a hollow ball. With no boundary there are no walls to cut it by.
+return shell(length(p) - 5, 1, 1);

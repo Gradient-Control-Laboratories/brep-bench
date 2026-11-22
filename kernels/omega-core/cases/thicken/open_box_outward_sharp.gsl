@@ -1,0 +1,4 @@
+// The cube from the origin to (10, 10, 10) less its top, an open tray, thickened 1 out of the cube with its edges kept
+// sharp: the wall shell lays outside the cube taken as the max of its planes, cut by the walls the top edges sweep.
+cube = max(abs(p.x - 5), abs(p.y - 5), abs(p.z - 5)) - 5;
+return max(shell(cube, 1, 1), p.z - 10);
