@@ -1,0 +1,7 @@
+// A horn torus about the z axis: every point within 5 of the circle of radius 5 in the xy plane, so the
+// tube closes the hole to a single point at the origin. omega-core's torus is the exact distance to the
+// circle less the tube's radius. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+horn = torus(5, 5);
+horn.box = [[-10, -10, -5], [10, 10, 5]];
+return horn;
