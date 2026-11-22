@@ -1,0 +1,10 @@
+// The common part of two blocks on the square -12 <= x, y <= 12 with barrel-vaulted tops, the second the first
+// turned a quarter turn about the z axis: a groin vault. Each vault is a rational B-spline surface whose rows
+// are rational quadratic arcs, exactly part of the circular cylinder y^2 + (z - 1)^2 = 15^2 (and x^2 + ... for
+// the second). GSL has no NURBS surface, so each vault is written as that cylinder, the exact distance to it.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+alongX = length([p.y, p.z - 1]) - 15;
+alongY = length([p.x, p.z - 1]) - 15;
+groin = intersectSharp([box([-12, -12, 0], [12, 12, 20]), alongX, alongY]);
+groin.box = [[-12, -12, 0], [12, 12, 16]];
+return groin;

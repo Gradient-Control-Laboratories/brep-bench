@@ -20,3 +20,7 @@
 "nurbs/bezier-dome" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
 "nurbs/drilled-dome" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
 "nurbs/sliced-dome" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
+"nurbs/groin-vault" = "no NURBS surface (each vault, its rows rational quadratic arcs, is written as the circular cylinder it lies on)"
+"nurbs/vault-tangent-plane" = "no NURBS surface (the vault, its rows rational quadratic arcs, is written as the circular cylinder it lies on)"
+"nurbs/flat-bspline-slabs-united" = "no B-spline surface (the flat patches are written as their plane), a union of solids that share a face leaves the face in the mesh"
+"nurbs/drum-in-a-nurbs-sleeve" = "no NURBS surface (the bore, inside the union, is left out), a union of solids that share a face leaves the face in the mesh"

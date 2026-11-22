@@ -1,0 +1,5 @@
+// The common part of two balls of radius 5, centered at (-3, 0, 0) and (3, 0, 0), each bounded by one rational
+// B-spline surface, the standard biquadratic sphere: a lens.
+//
+// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. Each ball could be
+// written only as a sphere, which the case forbids.

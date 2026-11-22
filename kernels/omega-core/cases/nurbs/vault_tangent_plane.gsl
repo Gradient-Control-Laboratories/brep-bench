@@ -1,0 +1,9 @@
+// A block on the square -12 <= x, y <= 12 with a barrel-vaulted top, everything above the plane z = 16 cut
+// away; the plane touches the vault along its crown, so the cut removes nothing. The vault is a rational
+// B-spline surface whose rows are rational quadratic arcs, exactly part of the circular cylinder
+// y^2 + (z - 1)^2 = 15^2. GSL has no NURBS surface, so the vault is written as that cylinder, the exact
+// distance to it. Its box is declared on the returned value, so the mesh covers exactly the part.
+vault = intersectSharp(box([-12, -12, 0], [12, 12, 20]), length([p.y, p.z - 1]) - 15);
+cut = intersectSharp(vault, plane([0, 0, 16], [0, 0, 1]));
+cut.box = [[-12, -12, 0], [12, 12, 16]];
+return cut;

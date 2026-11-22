@@ -1,0 +1,10 @@
+// A drum, the solid cylinder of radius 5 about the z axis from z = 0 to z = 10, united with a sleeve, everything
+// between 5 and 7 from the axis with 2 <= z <= 8, whose bore is a rational B-spline surface lying exactly on the
+// drum's cylinder. GSL has no NURBS surface, and a union of solids that share a face leaves the face in the mesh;
+// the bore lies inside the union, so the solid is written without it: the drum united with the solid cylinder of
+// radius 7 from z = 2 to z = 8. Its box is declared on the returned value, so the mesh covers exactly the part.
+drum = cylinderCapped([0, 0, 0], [0, 0, 10], 5);
+ring = cylinderCapped([0, 0, 2], [0, 0, 8], 7);
+both = unionSharp(drum, ring);
+both.box = [[-7, -7, 0], [7, 7, 10]];
+return both;

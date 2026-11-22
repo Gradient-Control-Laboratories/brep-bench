@@ -1,0 +1,14 @@
+// The box from (0, 0, 0) to (10, 10, 4) united with the box from (5, 3, 4) to (15, 13, 7), touching on the plane
+// z = 4, where the first's top and the second's bottom are flat B-spline patches overlapping on the rectangle
+// 5 <= x <= 10, 3 <= y <= 10. GSL has no B-spline surface; each patch lies exactly in its square of the plane
+// z = 4, so it is written as that plane. A union of solids that share a face leaves the face in the mesh, so the
+// solid is written as the box 0 <= x <= 15, 0 <= y <= 13, 0 <= z <= 7 with what neither slab covers taken away:
+// below z = 4 it holds x <= 10 and y <= 10, and above it x >= 5 and y >= 3. Where the slabs touch no half-space
+// has its boundary, so the face is no surface. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+envelope = box([0, 0, 0], [15, 13, 7]);
+below = unionSharp(plane([0, 0, 4], [0, 0, -1]), intersectSharp(plane([10, 0, 0], [1, 0, 0]), plane([0, 10, 0], [0, 1, 0])));
+above = unionSharp(plane([0, 0, 4], [0, 0, 1]), intersectSharp(plane([5, 0, 0], [-1, 0, 0]), plane([0, 3, 0], [0, -1, 0])));
+slabs = intersectSharp([envelope, below, above]);
+slabs.box = [[0, 0, 0], [15, 13, 7]];
+return slabs;
