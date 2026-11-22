@@ -1,0 +1,9 @@
+// The solid inside the hyperboloid of one sheet x^2/16 + y^2/16 - z^2/36 <= 1 about the z axis, between
+// the planes z = -6 and z = 6: its waist a circle of radius 4, its flat ends circles of radius 4 sqrt(2).
+// The hyperboloid is omega-core's quadricDistance, the exact distance to the quadric
+// m . (x * x) + 2 b . x + c = 0, negative on the axis. Its box is declared on the returned value, so the
+// mesh covers exactly the part, its ends on the box's faces.
+side = quadricDistance(p, [1 / 16, 1 / 16, -1 / 36], [0, 0, 0], -1);
+solid = intersectSharp([side, plane([0, 0, 6], [0, 0, 1]), plane([0, 0, -6], [0, 0, -1])]);
+solid.box = [[-4 * sqrt(2), -4 * sqrt(2), -6], [4 * sqrt(2), 4 * sqrt(2), 6]];
+return solid;
