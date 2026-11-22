@@ -1,0 +1,6 @@
+// A torus about the z axis whose middle circle has radius 5 and whose tube has radius 4.99: its hole is a
+// circle of radius 0.01 about the axis. omega-core's torus is the exact distance to the circle less the
+// tube's radius. Its box is declared on the returned value, so the mesh covers exactly the part.
+ring = torus(5, 4.99);
+ring.box = [[-9.99, -9.99, -4.99], [9.99, 9.99, 4.99]];
+return ring;

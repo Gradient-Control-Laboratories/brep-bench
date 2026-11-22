@@ -1,0 +1,9 @@
+// A spindle torus about the z axis: every point within 5 of the circle of radius 3 in the xy plane. The
+// tube crosses the axis, and the solid is what the disk (x - 3)^2 + z^2 <= 25 fills as it turns, counted
+// once: bounded only by the tube circle's outer arc, turned, with a dimple at (0, 0, -4) and (0, 0, 4).
+// omega-core's torus is the exact distance to the circle less the tube's radius; in a half plane through
+// the axis its zero set is only that outer arc. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+spindle = torus(3, 5);
+spindle.box = [[-8, -8, -5], [8, 8, 5]];
+return spindle;

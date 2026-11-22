@@ -1,0 +1,10 @@
+// The drum of geometry/saddle-drum, bored through along its axis: every point with 9 <= x^2 + y^2 <= 64 and
+// 0 <= z <= 10 + xy/8. GSL has no B-spline surface; the saddle is its implicit equation, z - 10 - xy/8,
+// which is negative below it, divided by the length of its own gradient so that it reads as a distance.
+// The bore is a cylinder of radius 3 run past the floor and the saddle. Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+saddleBelow = normalizeField(p.z - 10 - p.x * p.y / 8);
+drum = intersectSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 8), saddleBelow);
+bored = differenceSharp(drum, cylinderCapped([0, 0, -1], [0, 0, 21], 3));
+bored.box = [[-8, -8, 0], [8, 8, 14]];
+return bored;
