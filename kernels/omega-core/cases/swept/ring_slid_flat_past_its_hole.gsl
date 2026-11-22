@@ -1,0 +1,18 @@
+// The solid a ring fills sliding across, square to its axis: the torus about the z axis, its tube's centers on the
+// circle of radius 6, its tube of radius 2, slid along the x axis by 15.
+// The ring is the circle of radius 6 in the plane z = 0 grown by 2. Slid in its own plane along the segment from
+// c0 to c1, the circle covers exactly the points whose nearest and farthest distances to the segment bracket 6:
+// within 6 of the segment, but not within 6 of both ends (the lens the hole shares at the start and the stop).
+// The swept solid is everything within 2 of that flat set: its distance in the plane, joined with the height.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+q = p.xy;
+c0 = [0, 0];
+c1 = [15, 0];
+t = clamp(q.x / 15, 0, 1);
+toSegment = length(q - [15 * t, 0]);
+inLens = length(q - c0) < 6 && length(q - c1) < 6;
+flat = toSegment > 6 ? toSegment - 6 : (inLens ? min(6 - length(q - c0), 6 - length(q - c1)) : 0);
+swept = length([flat, p.z]) - 2;
+swept.box = [[-8, -8, -2], [15 + 8, 8, 2]];
+return swept;

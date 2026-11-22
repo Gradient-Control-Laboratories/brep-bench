@@ -1,0 +1,12 @@
+// The block from (0, -5, 0) to (20, 5, 10) less everything a sharp V wheel passes through as it slides along the x
+// axis from clear before the block to clear past it: the wheel, about the line through (-8, 0, 14) parallel to y,
+// has a sharp rim of radius 6 and flanks leaning 30 degrees either side of its mid-plane. Seen along the slide its
+// lowest part is the V z = 8 + sqrt(3) |y|, so across the block it cuts everything above that V: the two
+// half-spaces above its flanks' planes. GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written as that V cut from the block. Its box is declared on the returned value, so the
+// mesh covers exactly the part.
+s3 = sqrt(3);
+groove = intersectSharp(plane([0, 0, 8], normalize([0, s3, -1])), plane([0, 0, 8], normalize([0, neg(s3), -1])));
+grooved = differenceSharp(box([0, -5, 0], [20, 5, 10]), groove);
+grooved.box = [[0, -5, 0], [20, 5, 10]];
+return grooved;

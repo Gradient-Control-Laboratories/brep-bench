@@ -1,0 +1,14 @@
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a wheel passes through as it slides
+// along the z axis from wholly below the rod to wholly above it: the torus with its axis parallel to y through
+// (11.5, 0, -9), its tube's centers on the circle of radius 6, its tube of radius 2. Slid all the way through, it
+// cuts the prism along z on its shadow along z, which for a torus with its axis along y is the points within 2 of
+// the segment its tube's centers span, x from 5.5 to 17.5 at y = 0. GSL has no sweep of a solid; the solid follows
+// from the motion by elementary geometry, written as that prism cut from the rod. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+shadow(cx, cy, r) {
+  t = clamp(p.x, cx - 6, cx + 6);
+  return length([p.x - t, p.y - cy]) - r;
+}
+grooved = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), shadow(11.5, 0, 2));
+grooved.box = [[-5, -5, 0], [5, 5, 20]];
+return grooved;

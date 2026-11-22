@@ -1,0 +1,15 @@
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a wheel of two beads passes through as
+// it slides along the z axis from wholly below the rod to wholly above it: two tori on the axis parallel to y
+// through (11.5, 0, -9), their tubes' centers on circles of radius 6, one centered there with a tube of radius 2,
+// the other 1.5 further along the axis with a tube of radius 1.5. Slid all the way through, the wheel cuts the
+// prism along z on its shadow along z, the union of its beads': for a torus with its axis along y, the points
+// within its tube's radius of the segment its tube's centers span. GSL has no sweep of a solid; the solid follows
+// from the motion by elementary geometry, written as that prism cut from the rod. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+shadow(cx, cy, r) {
+  t = clamp(p.x, cx - 6, cx + 6);
+  return length([p.x - t, p.y - cy]) - r;
+}
+grooved = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), unionSharp(shadow(11.5, 0, 2), shadow(11.5, 1.5, 1.5)));
+grooved.box = [[-5, -5, 0], [5, 5, 20]];
+return grooved;

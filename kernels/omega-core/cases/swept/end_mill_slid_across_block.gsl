@@ -1,0 +1,8 @@
+// The block from (0, -5, 0) to (20, 5, 10) less everything an end mill passes through as it slides along the x axis
+// from clear before the block to clear past it: the mill is the solid cylinder of radius 2 about the vertical line
+// through (-5, 0), from z = 7 to z = 15. Across the block it cuts the slot |y| <= 2, z >= 7 along its whole
+// length. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written as that
+// slot cut from the block. Its box is declared on the returned value, so the mesh covers exactly the part.
+slotted = differenceSharp(box([0, -5, 0], [20, 5, 10]), box([-1, -2, 7], [21, 2, 11]));
+slotted.box = [[0, -5, 0], [20, 5, 10]];
+return slotted;
