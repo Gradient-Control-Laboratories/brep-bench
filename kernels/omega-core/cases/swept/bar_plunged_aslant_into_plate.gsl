@@ -1,0 +1,21 @@
+// The plate from (0, -5, 0) to (20, 5, 4) less everything a square bar passes through as it slides by 8 along
+// (0.3, 0, sqrt(0.91)) from below the plate to halfway through it: the prism 6 <= x <= 14, |y| + |z + 6| <= 1,
+// stood on a corner. The bar is the zonotope on its length (8, 0, 0) and its section's two edges (0, 1, 1) and
+// (0, 1, -1); slid, it is the zonotope on those and the slide. GSL has no sweep of a solid; the solid follows from
+// the motion by elementary geometry, written as that zonotope cut from the plate. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+// The zonotope c + sum of [-1/2, 1/2] g_k over the generators g1, g2, g3, g4: the intersection of its slabs, one
+// for each face normal n (the cross product of two generators), each |n . (x - c)| <= (1/2) sum |n . g_k|.
+slab(c, g1, g2, g3, g4, a, b) {
+  n = normalize(cross(a, b));
+  return abs(dot(n, p - c)) - (abs(dot(n, g1)) + abs(dot(n, g2)) + abs(dot(n, g3)) + abs(dot(n, g4))) / 2;
+}
+zonotope(c, g1, g2, g3, g4) {
+  return max(slab(c, g1, g2, g3, g4, g1, g2), slab(c, g1, g2, g3, g4, g2, g3), slab(c, g1, g2, g3, g4, g3, g1),
+             slab(c, g1, g2, g3, g4, g1, g4), slab(c, g1, g2, g3, g4, g2, g4), slab(c, g1, g2, g3, g4, g3, g4));
+}
+d = [0.3, 0, sqrt(0.91)] * 8;
+swept = zonotope([10, 0, -6] + d / 2, [8, 0, 0], [0, 1, 1], [0, 1, -1], d);
+pocketed = differenceSharp(box([0, -5, 0], [20, 5, 4]), swept);
+pocketed.box = [[0, -5, 0], [20, 5, 4]];
+return pocketed;

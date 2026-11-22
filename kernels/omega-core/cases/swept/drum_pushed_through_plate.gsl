@@ -1,0 +1,8 @@
+// The plate from (0, -5, 0) to (20, 5, 4) less everything a drum passes through as it slides straight up from wholly
+// below the plate to wholly above it: the cylinder of radius 2 on the line y = 0, z = -5, from x = 6 to x = 14. It
+// cuts the prism on its shadow along the push, the rectangle 6 <= x <= 14, |y| <= 2, through the plate. GSL has no
+// sweep of a solid; the solid follows from the motion by elementary geometry, written as that slot cut from the
+// plate. Its box is declared on the returned value, so the mesh covers exactly the part.
+punched = differenceSharp(box([0, -5, 0], [20, 5, 4]), box([6, -2, -1], [14, 2, 5]));
+punched.box = [[0, -5, 0], [20, 5, 4]];
+return punched;

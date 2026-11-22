@@ -1,0 +1,13 @@
+// The plate from (-10, -10, 0) to (10, 10, 4) less everything a core drill passes through as it slides along its
+// own leaning axis, the line through (0, 0, 2) along u = (sin 30, 0, cos 30), from wholly below the plate to wholly
+// above it: the tube between 1.5 and 2.5 from that axis. It cuts the oblique annular prism on its shadow along the
+// push, between 1.5 and 2.5 from the axis, through the plate; the core inside stays, a solid of its own. GSL has
+// no sweep of a solid; the solid follows from the motion by elementary geometry, written as that annulus cut from
+// the plate. Its box is declared on the returned value, so the mesh covers exactly the part.
+u = [sin(pi / 6), 0, cos(pi / 6)];
+w = p - [0, 0, 2];
+fromAxis = length(w - u * dot(w, u));
+annulus = max(fromAxis - 2.5, 1.5 - fromAxis);
+cut = differenceSharp(box([-10, -10, 0], [10, 10, 4]), annulus);
+cut.box = [[-10, -10, 0], [10, 10, 4]];
+return cut;

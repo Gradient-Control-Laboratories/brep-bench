@@ -1,0 +1,12 @@
+// The block from (0, -10, -10) to (30, 10, 0) less everything a V bit passes through as it slides along the x axis
+// by 15: the solid cone about the vertical line through (5, 0), its point at (5, 0, -2), opening upward at 90 degrees
+// to a flat top at z = 3. At each height z its section is the disc of radius z + 2 about its axis; slid, the disc
+// sweeps the points within z + 2 of the segment from (5, 0) to (20, 0). The groove is those points, the V and its
+// two half-cone ends. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry,
+// written so and cut from the block. Its box is declared on the returned value, so the mesh covers exactly the part.
+t = clamp(p.x, 5, 20);
+toSegment = length([p.x - t, p.y]);
+groove = max((toSegment - (p.z + 2)) / sqrt(2), p.z - 3);
+engraved = differenceSharp(box([0, -10, -10], [30, 10, 0]), groove);
+engraved.box = [[0, -10, -10], [30, 10, 0]];
+return engraved;

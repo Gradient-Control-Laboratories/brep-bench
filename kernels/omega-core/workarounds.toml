@@ -62,3 +62,8 @@
 "swept/v-wheel-slid-across-block" = "no sweep of a solid (the V the wheel cuts is written as two half-spaces)"
 "swept/torus-slid-through-rod" = "no sweep of a solid (the prism on the wheel's shadow along the slide)"
 "swept/two-beads-slid-through-rod" = "no sweep of a solid (the prism on the wheel's shadow along the slide)"
+"swept/drill-pushed-through-plate" = "no sweep of a solid (the cylinder the drill bores is cut from the plate)"
+"swept/drum-pushed-through-plate" = "no sweep of a solid (the prism on the drum's shadow along the push)"
+"swept/core-drill-pushed-aslant-through-plate" = "no sweep of a solid (the oblique annular prism on the tube's shadow along the push)"
+"swept/bar-plunged-aslant-into-plate" = "no sweep of a solid (the bar slid is written as its zonotope)"
+"swept/v-bit-engraving-stopped" = "no sweep of a solid (each level of the cone slid is the stadium about the slide)"

@@ -1,0 +1,8 @@
+// The plate from (0, -5, 0) to (20, 5, 4) less everything a drill passes through as it slides straight down its
+// own axis, the vertical line through (10, 0), from above the plate to wholly below it: a cylinder of radius 2
+// ended in a cone. It passes wholly through, so it cuts the cylinder of radius 2 through the plate, whatever its
+// point. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written as that
+// cylinder cut from the plate. Its box is declared on the returned value, so the mesh covers exactly the part.
+bored = differenceSharp(box([0, -5, 0], [20, 5, 4]), cylinderCapped([10, 0, -1], [10, 0, 5], 2));
+bored.box = [[0, -5, 0], [20, 5, 4]];
+return bored;
