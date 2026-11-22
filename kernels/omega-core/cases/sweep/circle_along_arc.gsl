@@ -1,0 +1,6 @@
+// A circle of radius 2 swept square to a quarter turn of the arc of radius 10 about the z axis, from
+// (10, 0, 0) to (0, 10, 0), its ends flat: the quarter of omega-core's torus (exact) with x >= 0 and y >= 0.
+// Its box is declared on the returned value, so the mesh covers exactly the part, its ends on the box's faces.
+bend = intersectSharp([torus(10, 2), plane([0, 0, 0], [-1, 0, 0]), plane([0, 0, 0], [0, -1, 0])]);
+bend.box = [[0, 0, -2], [12, 12, 2]];
+return bend;

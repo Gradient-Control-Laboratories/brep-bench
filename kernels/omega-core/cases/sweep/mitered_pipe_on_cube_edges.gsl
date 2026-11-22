@@ -1,0 +1,14 @@
+// A pipe of radius 2 along three edges of a cube of side 30, (0, 0, 0) to (30, 0, 0) to (30, 30, 0) to
+// (30, 30, 30), mitered at each corner in the plane that bisects it (x + y = 30, then y + z = 30), its ends
+// flat and square to the path. Each run is the infinite cylinder about its edge cut by its end and miters.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+r = 2;
+h = sqrt(2) / 2;
+first = intersectSharp([length(p.yz) - r, plane([0, 0, 0], [-1, 0, 0]), plane([30, 0, 0], [h, h, 0])]);
+second = intersectSharp([length([p.x - 30, p.z]) - r, plane([30, 0, 0], [-h, -h, 0]),
+                         plane([30, 30, 0], [0, h, h])]);
+third = intersectSharp([length([p.x - 30, p.y - 30]) - r, plane([30, 30, 0], [0, -h, -h]),
+                        plane([30, 30, 30], [0, 0, 1])]);
+pipe = unionSharp([first, second, third]);
+pipe.box = [[0, -2, -2], [32, 32, 30]];
+return pipe;

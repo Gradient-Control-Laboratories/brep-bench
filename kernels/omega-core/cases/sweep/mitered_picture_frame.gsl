@@ -1,0 +1,12 @@
+// A picture frame: the molding section swept around the rectangle with corners (+-30, +-20, 0), mitered on
+// the corners' diagonals. Its section, s the distance outward from the path and z the height, is the bar
+// 0 <= s <= 8, 0 <= z <= 6 less the rabbet s < 3, z < 2. Outward from a rectangle with its corners mitered at
+// 45 degrees, s is max(|x| - 30, |y| - 20): its level sets are the rectangles, and it changes from one side's
+// to the next's on the corners' diagonals, the miters. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+s = max(abs(p.x) - 30, abs(p.y) - 20);
+bar = max(s - 8, neg(s), neg(p.z), p.z - 6);
+rabbet = max(s - 3, p.z - 2);
+frame = max(bar, neg(rabbet));
+frame.box = [[-38, -28, 0], [38, 28, 6]];
+return frame;

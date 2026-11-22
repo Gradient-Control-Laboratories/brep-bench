@@ -1,0 +1,12 @@
+// A pipe of radius 3 along two straight runs, (-30, 0, 0) to the origin and on along +y to (0, 30, 0), the
+// section carried round the corner by turning it about the z axis: every point within 3 of the path, cut off
+// flat at its ends by the planes there square to it. The distance to the path is the lesser of the distances
+// to its two segments. Its box is declared on the returned value, so the mesh covers exactly the part.
+segment(a, b) {
+  t = clamp(dot(p - a, b - a) / dot(b - a, b - a), 0, 1);
+  return length(p - a - t * (b - a));
+}
+near = min(segment([-30, 0, 0], [0, 0, 0]), segment([0, 0, 0], [0, 30, 0])) - 3;
+pipe = intersectSharp([near, plane([-30, 0, 0], [-1, 0, 0]), plane([0, 30, 0], [0, 1, 0])]);
+pipe.box = [[-30, -3, -3], [3, 30, 3]];
+return pipe;

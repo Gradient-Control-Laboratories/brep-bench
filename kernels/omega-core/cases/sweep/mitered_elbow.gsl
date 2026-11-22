@@ -1,0 +1,14 @@
+// A square bar 10 x 10 swept along two straight runs, (0, 0, 0) to (40, 0, 0) and on, turned 120 degrees to
+// the left, to (20, 20 sqrt(3), 0), the runs mitered in the vertical plane x + sqrt(3) y = 40 that bisects
+// the corner, its ends flat and square to the path. Each run is the box its section sweeps, cut by the miter.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+s3 = sqrt(3);
+miter = [1, s3, 0] / 2;
+first = intersectSharp([box([0, -5, -5], [50, 5, 5]), plane([40, 0, 0], miter)]);
+along = [-1 / 2, s3 / 2, 0];
+across = [s3 / 2, 1 / 2, 0];
+second = intersectSharp([abs(dot(p - [40, 0, 0], across)) - 5, abs(p.z) - 5,
+                         plane([40, 0, 0], neg(miter)), plane([20, 20 * s3, 0], along)]);
+elbow = unionSharp(first, second);
+elbow.box = [[0, -5, -5], [40 + 5 * s3, 20 * s3 + 5 * s3 / 2, 5]];
+return elbow;

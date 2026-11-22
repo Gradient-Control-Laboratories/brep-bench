@@ -1,0 +1,15 @@
+// A hollow square tube along the y axis from y = 0 to y = 40, its outside the square of half-width
+// h = 12 - 3y/20 and its hole of half-width h - 2. Each of its eight long faces is flat: the outside's
+// |x| = 12 - 3y/20 is the pair of planes x + 3y/20 = 12 and -x + 3y/20 = 12, and so on, so the tube is the
+// intersection of the outer faces' half-spaces and the two ends, less the inner faces'. Its box is declared on
+// the returned value, so the mesh covers exactly the part.
+side(c, sx, sz) {
+  n = normalize([sx, 3 / 20, sz]);
+  return dot(p, n) - c * n.y / (3 / 20);
+}
+outer = intersectSharp([side(12, 1, 0), side(12, -1, 0), side(12, 0, 1), side(12, 0, -1),
+                        plane([0, 0, 0], [0, -1, 0]), plane([0, 40, 0], [0, 1, 0])]);
+hole = intersectSharp([side(10, 1, 0), side(10, -1, 0), side(10, 0, 1), side(10, 0, -1)]);
+tube = differenceSharp(outer, hole);
+tube.box = [[-12, 0, -12], [12, 40, 12]];
+return tube;
