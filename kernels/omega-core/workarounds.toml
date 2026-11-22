@@ -45,3 +45,4 @@
 "loft/square-to-octagon" = "no loft (the solid is written from its sections at each height)"
 "loft/square-to-round" = "no loft (the solid is written from its sections at each height)"
 "loft/twisted-tapering-square" = "no loft (the solid is written from its sections at each height)"
+"parts/star-handle" = "no draft (the outline is moved inward by h tan 2 degrees, added to its distance; omega-core's draft package is on an unreleased branch)"

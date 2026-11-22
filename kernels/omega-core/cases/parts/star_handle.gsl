@@ -1,0 +1,33 @@
+// A four-armed star handle: its outline in the xz plane, four tip circles of radius 4 centered 33.1 out on the
+// axes and four fillet circles of radius 3 centered 15.9 out on the diagonals, joined by straight sides tangent to
+// a tip circle and the fillet circle beside it, passing between them; extruded from y = 0 to y = 12 with a 2 degree
+// draft, the section at y = h the outline moved h tan(2 deg) inward.
+//
+// The outline is symmetric across the axes and the diagonals, so a point folded into the sector between the +x
+// axis and the diagonal is nearest that sector's boundary. There an arm is the wedge whose apex is its tip
+// circle's center, bounded by lines through it parallel to the arm's sides (each side moved 4 inward), grown by
+// 4; the gap beside it is the wedge whose apex is the fillet circle's center, bounded by lines parallel to the two
+// sides beside it, grown by 3. The outline is the arm, or the central disk of radius 20, less the gap: its field
+// the greater of 3 less the gap wedge's distance and the lesser of the arm's and the disk's. GSL's draft is not in
+// this build, so the draft is written: moving the outline h tan(2 deg) inward adds that to its distance. Its box
+// is declared on the returned value, so the mesh covers exactly the part.
+// The signed distance to the wedge with apex a between the unit directions u and w, u to w counterclockwise.
+wedge(q, a, u, w) {
+  v = q - a;
+  inside = u.x * v.y - u.y * v.x >= 0 && v.x * w.y - v.y * w.x >= 0;
+  lineU = abs(u.x * v.y - u.y * v.x);
+  lineW = abs(w.x * v.y - w.y * v.x);
+  rayU = dot(v, u) > 0 ? lineU : length(v);
+  rayW = dot(v, w) > 0 ? lineW : length(v);
+  return inside ? neg(min(lineU, lineW)) : min(rayU, rayW);
+}
+side = normalize([10.6873 - 33.8409, 8.2949 - 3.9308]);
+mirrored = [side.x, neg(side.y)];
+f = 15.9 / sqrt(2);
+folded = [max(abs(p.x), abs(p.z)), min(abs(p.x), abs(p.z))];
+arm = wedge(folded, [33.1, 0], side, mirrored) - 4;
+gap = wedge(folded, [f, f], neg(side), [neg(side.y), neg(side.x)]) - 3;
+outline = max(neg(gap), min(arm, length(folded) - 20));
+handle = max(outline + max(p.y, 0) * tan(2 * pi / 180), neg(p.y), p.y - 12);
+handle.box = [[-37.1, 0, -37.1], [37.1, 12, 37.1]];
+return handle;

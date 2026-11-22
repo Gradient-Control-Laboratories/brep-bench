@@ -1,0 +1,11 @@
+// An L-shaped bracket 10 thick, its outline in the xz plane extruded from y = -5 to y = 5: a post 0 <= x <= 20,
+// 0 <= z <= 120 and an arm 0 <= x <= 100, 100 <= z <= 120, the inside corner between them rounded to radius 8,
+// tangent to the post at z = 92 and to the arm at x = 28. The empty corner beside the round is exactly the points
+// within 8 of the quadrant x >= 28, z <= 92, so the bracket is the box 0 <= x <= 100, 0 <= z <= 120, |y| <= 5 less
+// those points: its field is the greater of the box's and 8 less the distance to the quadrant. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+d = [28 - p.x, p.z - 92];
+toQuadrant = length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+bracket = max(box([0, -5, 0], [100, 5, 120]), 8 - toQuadrant);
+bracket.box = [[0, -5, 0], [100, 5, 120]];
+return bracket;

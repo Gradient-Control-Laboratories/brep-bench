@@ -1,0 +1,11 @@
+// An open tray, its opening facing -y: the block from (-36, 0, -24) to (36, 16, 24) less the pocket from
+// (-33, 0, -21) to (33, 13, 21), run past the face y = 0 so it opens through it, with four standoffs on the
+// floor: tubes along y of outer radius 5 and inner 2 from y = 5 to y = 13, their holes blind, on the axes through
+// (x, z) = (+-26, +-14). Each tube runs on into the floor, to y = 14, so it overlaps the floor rather than sharing
+// its face; its hole stops at the floor, y = 13. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+tray = differenceSharp(box([-36, 0, -24], [36, 16, 24]), box([-33, -1, -21], [33, 13, 21]));
+standoff(x, z) { return differenceSharp(cylinderCapped([x, 5, z], [x, 14, z], 5), cylinderCapped([x, 4, z], [x, 13, z], 2)); }
+whole = unionSharp([tray, standoff(26, 14), standoff(-26, 14), standoff(-26, -14), standoff(26, -14)]);
+whole.box = [[-36, 0, -24], [36, 16, 24]];
+return whole;

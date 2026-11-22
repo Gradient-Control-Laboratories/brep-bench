@@ -1,0 +1,11 @@
+// A stepped shaft on the z axis: a cylinder of radius 20 from z = 0 to z = 60 and one of radius 12 up to z = 160,
+// the inside corner where the shoulder meets the thin part rounded to radius 4, tangent to the shoulder at radius
+// 16 and to the thin part at z = 64. In each half plane through the axis, in its coordinates (rho, z), the empty
+// corner beside the round is exactly the points within 4 of the quadrant rho >= 16, z >= 64, so the shaft is the
+// cylinder of radius 20 from z = 0 to z = 160 less those points. Its box is declared on the returned value, so
+// the mesh covers exactly the part.
+d = [16 - length(p.xy), 64 - p.z];
+toQuadrant = length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+shaft = max(cylinderCapped([0, 0, 0], [0, 0, 160], 20), 4 - toQuadrant);
+shaft.box = [[-20, -20, 0], [20, 20, 160]];
+return shaft;

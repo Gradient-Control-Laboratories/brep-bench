@@ -1,0 +1,11 @@
+// A round flange on the z axis: a plate of radius 32 from z = 0 to z = 6, a hub of radius 15 up to z = 16, a bore
+// of radius 8 right through, and six bolt holes of radius 3 through the plate on the circle of radius 24, one
+// every 60 degrees. The hub's cylinder runs down into the plate, so the two overlap rather than share a face;
+// the bore and holes are cylinders run past both faces. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+body = unionSharp(cylinderCapped([0, 0, 0], [0, 0, 6], 32), cylinderCapped([0, 0, 0], [0, 0, 16], 15));
+hole(k) { a = k * pi / 3; return cylinderCapped([24 * cos(a), 24 * sin(a), -1], [24 * cos(a), 24 * sin(a), 7], 3); }
+holes = unionSharp([cylinderCapped([0, 0, -1], [0, 0, 17], 8), hole(0), hole(1), hole(2), hole(3), hole(4), hole(5)]);
+flange = differenceSharp(body, holes);
+flange.box = [[-32, -32, 0], [32, 32, 16]];
+return flange;

@@ -1,0 +1,13 @@
+// A pulley on the z axis: a hub of radius 12 from z = -14 to z = 14 and a rim of radius 28 from z = -9 to z = 9
+// (overlapping, not sharing a face), a bore of radius 6 right through, and a V groove around the rim: everything
+// with rho >= 22 + (7/5) |z| taken away, the two cones meeting at the root circle of radius 22 at z = 0. In each
+// half plane through the axis the groove is the region beyond both lines rho - (7/5) z = 22 and
+// rho + (7/5) z = 22, its field the lesser of their distances, negated. Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+rho = length(p.xy);
+k = sqrt(1 + 49 / 25);
+groove = max((22 + 1.4 * p.z - rho) / k, (22 - 1.4 * p.z - rho) / k);
+body = unionSharp(cylinderCapped([0, 0, -14], [0, 0, 14], 12), cylinderCapped([0, 0, -9], [0, 0, 9], 28));
+pulley = max(differenceSharp(body, cylinderCapped([0, 0, -15], [0, 0, 15], 6)), neg(groove));
+pulley.box = [[-28, -28, -14], [28, 28, 14]];
+return pulley;

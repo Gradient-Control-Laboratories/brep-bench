@@ -1,0 +1,6 @@
+// A plate from (0, -5, 0) to (80, 5, 40) with a pin hole of radius 8 through its thickness along y, its axis the
+// line x = 60, z = 20, cut by a cylinder run past both faces. Its box is declared on the returned value, so the
+// mesh covers exactly the part.
+lug = differenceSharp(box([0, -5, 0], [80, 5, 40]), cylinderCapped([60, -6, 20], [60, 6, 20], 8));
+lug.box = [[0, -5, 0], [80, 5, 40]];
+return lug;
