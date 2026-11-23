@@ -1,0 +1,24 @@
+// An L-block, the polygon through (x, z) = (0, 0), (40, 0), (40, 10), (15, 10), (15, 30), (0, 30) extruded
+// along +y to y = 20; then its riser, the face x = 15, moved out by 10 along +x.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary: max(the six outer faces, min(riser, the foot's top)). A node is [value, face, shift]; max and min
+// carry the winning face along. A face is moved by a point on it: the face the starting tree reports there.
+// Moving a face by d into the solid adds d to its half-space (each one here is a true distance to its
+// surface), so moving the riser out of the solid adds -10, and the faces beside it are trimmed or run on to
+// meet it.
+face(i, x) {
+  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 40 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 20
+    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 30 : (i < 6.5 ? x.x - 15 : x.z - 10))))));
+}
+leaf(i, x, m, d) { return [face(i, x) + (abs(i - m) < 0.5 ? d : 0), i, 0]; }
+mx(a, b) { return a.x >= b.x ? a : b; }
+mn(a, b) { return a.x <= b.x ? a : b; }
+solid(x, m, d) {
+  return mx(mx(mx(leaf(0, x, m, d), leaf(1, x, m, d)), mx(leaf(2, x, m, d), leaf(3, x, m, d))),
+            mx(mx(leaf(4, x, m, d), leaf(5, x, m, d)), mn(leaf(6, x, m, d), leaf(7, x, m, d))));
+}
+riser = solid([15, 10, 20], -1, 0).y;
+edited = solid(p, riser, -10).x;
+edited.box = [[0, 0, 0], [40, 20, 30]];
+return edited;

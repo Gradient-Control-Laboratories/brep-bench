@@ -1,0 +1,25 @@
+// A block, the box from the origin to (40, 30, 10), its edge where the top z = 10 meets the back y = 30
+// rounded to radius 3; then its top moved up by 6, carrying the round.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once: the max of the four plain
+// faces and the round of the back and the top. A node is [value, face, shift]; max carries the winning face
+// along, and the round reports itself (face 6) where it is the boundary, the zone where both of its faces are
+// within its radius. A face is moved by a point on it: the face the starting tree reports there. Moving a face
+// by d into the solid adds d to its half-space (each one here is a true distance to its surface), so moving the
+// top up, out of the solid, adds -6; the round is taken of the moved faces, so it stays a round of radius 3
+// tangent to the top and the back, and the faces beside them run on to meet them.
+face(i, x) {
+  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 40 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 30 : (i < 4.5 ? neg(x.z) : x.z - 10))));
+}
+leaf(i, x, m, d) { return [face(i, x) + (abs(i - m) < 0.5 ? d : 0), i, 0]; }
+mx(a, b) { return a.x >= b.x ? a : b; }
+rounded(a, b, r, i) {
+  return a.x > neg(r) ? (b.x > neg(r) ? [intersectRound(a.x, b.x, r), i, 0] : mx(a, b)) : mx(a, b);
+}
+solid(x, m, d) {
+  return mx(mx(mx(leaf(0, x, m, d), leaf(1, x, m, d)), mx(leaf(2, x, m, d), leaf(4, x, m, d))), rounded(leaf(3, x, m, d), leaf(5, x, m, d), 3, 6));
+}
+top = solid([20, 10, 10], -1, 0).y;
+edited = solid(p, top, -6).x;
+edited.box = [[0, 0, 0], [40, 30, 16]];
+return edited;
