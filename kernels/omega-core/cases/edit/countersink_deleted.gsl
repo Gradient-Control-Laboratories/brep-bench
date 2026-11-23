@@ -1,0 +1,23 @@
+// A block, the box from the origin to (20, 10, 10), drilled through along z by a hole of radius 2 about the
+// vertical line through (10, 5), countersunk at the top by the cone from radius 2 at z = 8 to radius 4 at z = 10;
+// then the countersink's cone deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the boundary:
+// the max of the six plain faces, the outside of the hole's wall and the outside of the cone (the distance to the
+// cone in the plane through the axis). A node is [value, face, deleted]; max and min carry the winning face along.
+// A face is deleted by a point on it: the face the starting tree reports there. Deleting drops the face from its
+// parent node, and a node left with no faces drops from its own parent, so the faces round the gap run on along
+// their own surfaces until they meet: at each point the parent takes its next-closest face.
+face(i, x) {
+  r = length([x.x, x.y]);
+  return (i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10 : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (i < 6.5 ? 2 - length([x.x - 10, x.y - 5]) : (x.z - 6 - length([x.x - 10, x.y - 5])) / sqrt(2))))))));
+}
+gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
+leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+solid(x, d) { return mx(mx(mx(leaf(0, x, d), leaf(1, x, d)), mx(leaf(2, x, d), leaf(3, x, d))), mx(mx(leaf(4, x, d), leaf(5, x, d)), mx(leaf(6, x, d), leaf(7, x, d)))); }
+picked0 = solid([13, 5, 9], [-1, -1, -1]).y;
+edited = solid(p, [picked0, -1, -1]).x;
+edited.box = [[0, 0, 0], [20, 10, 10]];
+return edited;

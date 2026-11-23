@@ -1,0 +1,48 @@
+// A cone frustum on the z axis, from radius 6 at z = 0 to radius 3 at z = 6 (its side the cone 2r + z = 12),
+// both rims rounded to radius 3/2, each round a piece of a torus tangent to the end and to the cone; then the top round deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once: base, top and cone, whose
+// half-space is the distance to the cone in the plane through the axis, and the two rounds between them.
+// A round is the circle tangent to its two faces' lines in the plane through the axis, its centre at the round's
+// radius inside both; it is the boundary where the point lies in the angle its two faces' normals span from that
+// centre, and the node is the sharp max of the faces elsewhere. A node is [value, face, deleted]; max carries the
+// winning face along, and a round reports itself where it is the boundary. A face is deleted by a point on it:
+// the face the starting tree reports there. Deleting a round makes its two faces meet sharp, each run on along
+// its own surface until they meet.
+face(i, x) {
+  r = length([x.x, x.y]);
+  return i < 0.5 ? neg(x.z) : (i < 1.5 ? x.z - 6 : (2 * r + x.z - 12) / sqrt(5));
+}
+gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : 0); }
+leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+centre(n1, k1, n2, k2, rad) {
+  det = n1.x * n2.y - n1.y * n2.x;
+  return [((k1 - rad) * n2.y - n1.y * (k2 - rad)) / det, (n1.x * (k2 - rad) - (k1 - rad) * n2.x) / det];
+}
+corner(q, n1, k1, n2, k2, rad) {
+  det = n1.x * n2.y - n1.y * n2.x;
+  e = q - centre(n1, k1, n2, k2, rad);
+  al = (e.x * n2.y - n2.x * e.y) / det;
+  be = (n1.x * e.y - e.x * n1.y) / det;
+  return [al >= 0 ? (be >= 0 ? 1 : 0) : 0, length(e) - rad];
+}
+middle(n1, k1, n2, k2, rad) { return centre(n1, k1, n2, k2, rad) + normalize(n1 + n2) * rad; }
+nb = [0, -1];
+nt = [0, 1];
+nc = [2, 1] / sqrt(5);
+kc = 12 / sqrt(5);
+solid(x, d) {
+  q = [length([x.x, x.y]), x.z];
+  wt = corner(q, nt, 6, nc, kc, 1.5);
+  wb = corner(q, nc, kc, nb, 0, 1.5);
+  sharp = mx(mx(leaf(0, x, d), leaf(1, x, d)), leaf(2, x, d));
+  return gone(3, d) < 0.5 ? (wt.x > 0.5 ? [wt.y, 3, 0] : (gone(4, d) < 0.5 ? (wb.x > 0.5 ? [wb.y, 4, 0] : sharp) : sharp))
+    : (gone(4, d) < 0.5 ? (wb.x > 0.5 ? [wb.y, 4, 0] : sharp) : sharp);
+}
+mt = middle(nt, 6, nc, kc, 1.5);
+mb = middle(nc, kc, nb, 0, 1.5);
+pickedTop = solid([mt.x, 0, mt.y], [-1, -1]).y;
+edited = solid(p, [pickedTop, -1]).x;
+edited.box = [[-6, -6, 0], [6, 6, 6]];
+return edited;

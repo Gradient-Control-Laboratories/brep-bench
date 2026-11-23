@@ -1,0 +1,23 @@
+// A shaft, the cylinder of radius 5 about the z axis from z = 0 to z = 20, with a V-groove turned into it:
+// everything farther from the axis than 3 + |z - 10| cut away; then both of the groove's cones deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the boundary:
+// max(bottom, top, cylinder, min(lower cone, upper cone)), each cone's half-space the distance to it in the plane
+// through the axis. A node is [value, face, deleted]; max and min carry the winning face along. A face is deleted
+// by a point on it: the face the starting tree reports there. Deleting drops the face from its parent node, and a
+// node left with no faces drops from its own parent, so the faces round the gap run on along their own surfaces
+// until they meet: at each point the parent takes its next-closest face.
+face(i, x) {
+  r = length([x.x, x.y]);
+  return (i < 0.5 ? neg(x.z) : (i < 1.5 ? x.z - 20 : (i < 2.5 ? r - 5 : (i < 3.5 ? (r + x.z - 13) / sqrt(2) : (r - x.z + 7) / sqrt(2)))));
+}
+gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
+leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+solid(x, d) { return mx(mx(leaf(0, x, d), leaf(1, x, d)), mx(leaf(2, x, d), mn(leaf(3, x, d), leaf(4, x, d)))); }
+picked0 = solid([4, 0, 9], [-1, -1, -1]).y;
+picked1 = solid([4, 0, 11], [-1, -1, -1]).y;
+edited = solid(p, [picked0, picked1, -1]).x;
+edited.box = [[-5, -5, 0], [5, 5, 20]];
+return edited;
