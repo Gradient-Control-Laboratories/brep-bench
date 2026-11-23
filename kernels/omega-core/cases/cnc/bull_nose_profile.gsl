@@ -1,0 +1,46 @@
+// A plate, the box from (0, 0, -16) to (120, 120, 0), less everything a bull-nose mill of radius 4, its end corner
+// rounded to 1.5, 25 long, passes through as its tip runs three laps round a six-lobed flower about (60, 60) at
+// z = -4, -8 and -10, plunging at (102, 60) from z = 5 and rising there after the last lap.
+//
+// What the mill passes through, in closed form. The mill stays upright and only slides, so at each height it is a
+// disc about a point of the tip's path in plan, and over a lap it fills the points within that disc's radius of the
+// path: in coordinates (u, z), u the distance in plan to the path, the mill's own profile. That profile is the
+// rectangle |u| <= 2.5 from 1.5 above the tip, grown by 1.5: its bottom corners rounded as the mill's are, and its top
+// corners too, 15 or more above the plate, where they never reach it. The path is twelve arcs: six lobes, radius 12
+// about points 30 from (60, 60) at 0, 60, ... 300 degrees, and six valleys, radius d - 12 about points 40 from it at
+// 30, 90, ... 330 degrees, each tangent to its two neighbours on the line between their centres, so each arc runs
+// between the directions from its centre to its neighbours' centres. u is the least of the distances to the arcs.
+// The plunge and the rise are the mill slid along its axis over (102, 60). GSL has no sweep of a solid; the solid
+// follows from the motion by elementary geometry, written so and cut from the plate. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+q = p.xy;
+d = sqrt(2500 - 1200 * sqrt(3));
+at(r, deg) { return [60, 60] + [cos(deg * pi / 180), sin(deg * pi / 180)] * r; }
+cross2(a, b) { return a.x * b.y - a.y * b.x; }
+// The arc of radius r about c from direction e1 anticlockwise to e2, less than half a turn.
+arc(c, r, e1, e2) {
+  w = q - c;
+  ends = min(length(w - e1 * r), length(w - e2 * r));
+  return cross2(e1, w) >= 0 && cross2(w, e2) >= 0 ? abs(length(w) - r) : ends;
+}
+unit(a, b) { return (b - a) / length(b - a); }
+// The lobe at deg, between the valleys at deg - 30 and deg + 30, and the valley at deg + 30, between the lobes at deg
+// and deg + 60.
+petal(deg) {
+  l = at(30, deg);
+  v = at(40, deg + 30);
+  lobe = arc(l, 12, unit(l, at(40, deg - 30)), unit(l, v));
+  valley = arc(v, d - 12, unit(v, at(30, deg + 60)), unit(v, l));
+  return min(lobe, valley);
+}
+u = min(min(min(petal(0), petal(60)), min(petal(120), petal(180))), min(petal(240), petal(300)));
+// The mill's profile in (r, z), its tip running from height lo up to hi.
+mill(r, lo, hi) {
+  e = abs([r, p.z - (lo + hi + 25) / 2]) - [2.5, (hi + 25 - lo) / 2 - 1.5];
+  return length(max(e, [0, 0])) + min(max(e.x, e.y), 0) - 1.5;
+}
+laps = min(min(mill(u, neg(4), neg(4)), mill(u, neg(8), neg(8))), mill(u, neg(10), neg(10)));
+plunges = mill(length(q - [102, 60]), neg(10), 5);
+cut = differenceSharp(box([0, 0, -16], [120, 120, 0]), min(laps, plunges));
+cut.box = [[0, 0, -16], [120, 120, 0]];
+return cut;

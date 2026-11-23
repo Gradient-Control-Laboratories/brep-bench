@@ -163,3 +163,8 @@
 "edit/hub-keyway-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once, plus the plane y = 0, which is not a face, to tell material from the cut; the faces dropped from it, the plane with them)"
 "edit/open-slot-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once, plus the plane y = 5, which is not a face, to tell material from the cut; the faces dropped from it, the plane with them)"
 "swept/drum-plunged-aslant-into-plate" = "no sweep of a solid (closed form: in each plane across x, the stadium the drum's discs fill over the part of the slide that reaches x)"
+"cnc/flat-end-mill-profile" = "no sweep of a solid (closed form: the mill's profile with its radius replaced by the distance in plan to the tip's path)"
+"cnc/bull-nose-profile" = "no sweep of a solid (closed form: the mill's profile with its radius replaced by the distance in plan to the tip's path)"
+"cnc/pocket-with-an-island" = "no sweep of a solid (closed form: each cutter's profile with its radius replaced by the distance in plan to its paths)"
+"cnc/ball-end-surface-raster" = "no sweep of a solid (closed form: the points within the ball's radius of the parallelogram the axis sweeps over each move)"
+"cnc/five-axis-dome" = "no sweep of a solid (closed form: the ball-end mill as the points within its radius of the sector, segments and cone its axis sweeps; the other cutters as solids of revolution of their profiles)"

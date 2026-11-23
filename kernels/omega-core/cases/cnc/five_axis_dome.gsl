@@ -1,0 +1,96 @@
+// A blank, the solid cylinder of radius 50 about the z axis from z = 0 to 45, less everything four cutters pass
+// through in a five-axis program aimed at the ball of radius 40 about the origin: an upright bull-nose mill of
+// radius 8, its corner rounded to 2, 40 long, roughing 18 rings at eight levels; a ball-end mill of radius 4, 40
+// long, held square to the dome, finishing along 180 meridians, round 15 circles near the pole and at the pole; a
+// flat end mill of radius 5, 40 long, facing twelve seats; and a drill of radius 2.5 with a 90 degree point, 40 long,
+// drilling twelve holes, each square to the dome at latitude 40 degrees.
+//
+// What the cutters pass through, in closed form. The roughing mill turns once round the z axis at each ring, so it
+// sweeps the solid of revolution of its own profile set off by the ring's radius: in coordinates (r, z), r the
+// distance from the z axis, the rectangle |r - R| <= 6 from 2 above the tip, grown by 2 (its top corners too, 40
+// above the tip, above the blank). The ball-end mill is the points within 4 of its axis from 4 above its tip to 40
+// above it, its flat top rounded here, 80 or more from the origin, where it never reaches the blank. Its axis passes
+// through the origin, so a turn about a line through the origin moves the axis only within its own meridian plane:
+// over a meridian pass the axis sweeps, in that plane, the sector of radii 44 to 80 from latitude 3 to 75 degrees,
+// the radial segments it slides in and out along, and the sector of radii 94 to 130 it turns back through, and the
+// mill fills the points within 4 of them; the turn of 2 degrees about the z axis to the next pass sweeps the band of
+// a cone, whose nearest point lies in the meridian plane of the point when that plane is within the turn, else at
+// one of its ends. Round a pole circle the axis sweeps a cone, its distance taken in (r, z). The seats and holes are
+// the cutter slid along its axis. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so and cut from the blank. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+rad(deg) { return deg * pi / 180; }
+dir(deg) { return [cos(rad(deg)), sin(rad(deg))]; }
+cross2(a, b) { return a.x * b.y - a.y * b.x; }
+seg(w, a, b) {
+  ab = b - a;
+  t = clamp(dot(w - a, ab) / dot(ab, ab), 0, 1);
+  return length(w - a - ab * t);
+}
+// In a meridian plane, coordinates (out from the z axis, z) and latitudes: the distance to the segment along the
+// latitude lat from radius r0 to r1, and to the annular sector of radii r0 to r1 from latitude l0 to l1.
+ray(w, lat, r0, r1) { return seg(w, dir(lat) * r0, dir(lat) * r1); }
+sector(w, l0, l1, r0, r1) {
+  inside = cross2(dir(l0), w) >= 0 && cross2(w, dir(l1)) >= 0;
+  return inside ? max(max(r0 - length(w), length(w) - r1), 0) : min(ray(w, l0, r0, r1), ray(w, l1, r0, r1));
+}
+// The point's coordinates in the meridian plane at longitude lon, and its distance across that plane.
+plane(lon) { return [dot(p.xy, dir(lon)), p.z]; }
+across(lon) { return cross2(dir(lon), p.xy); }
+// 1. Roughing: the ring of radius R with the tip at height h, and the plunge to it at (R, 0) from height 50.
+bull(r, lo, hi) {
+  e = abs([r, p.z - (lo + hi + 40) / 2]) - [6, (hi + 40 - lo) / 2 - 2];
+  return length(max(e, [0, 0])) + min(max(e.x, e.y), 0) - 2;
+}
+ring(h, m) {
+  R = sqrt(max(0, 1600 - h * h)) + 9 + 12 * m;
+  return min(bull(length(p.xy) - R, h, h), bull(length(p.xy - [R, 0]), h, 50));
+}
+rough = min(min(min(min(ring(41, 0), ring(41, 1)), min(ring(41, 2), ring(41, 3))),
+                min(min(ring(41, 4), ring(36, 0)), min(ring(36, 1), ring(36, 2)))),
+            min(min(min(min(ring(31, 0), ring(31, 1)), min(ring(26, 0), ring(26, 1))),
+                    min(min(ring(21, 0), ring(21, 1)), min(ring(16, 0), ring(16, 1)))),
+                min(ring(11, 0), ring(6, 0))));
+// 2. Finishing: the meridian pass at longitude lon and the turn to the next, the distance to what the axis sweeps.
+meridian(lon) {
+  w = plane(lon);
+  inPlane = min(min(sector(w, 3, 75, 44, 80), sector(w, 3, 75, 94, 130)), min(ray(w, 3, 44, 130), ray(w, 75, 44, 130)));
+  here = length([across(lon), inPlane]);
+  turning = cross2(dir(lon), p.xy) >= 0 && cross2(p.xy, dir(lon + 2)) >= 0;
+  ends = min(length([across(lon), ray(plane(lon), 3, 94, 130)]), length([across(lon + 2), ray(plane(lon + 2), 3, 94, 130)]));
+  band = turning ? ray([length(p.xy), p.z], 3, 94, 130) : ends;
+  return min(here, band);
+}
+ten(k) {
+  return min(min(min(meridian(k), meridian(k + 2)), min(meridian(k + 4), meridian(k + 6))),
+             min(min(min(meridian(k + 8), meridian(k + 10)), min(meridian(k + 12), meridian(k + 14))),
+                 min(meridian(k + 16), meridian(k + 18))));
+}
+sweeps = min(min(min(min(ten(0), ten(20)), min(ten(40), ten(60))), min(min(ten(80), ten(100)), min(ten(120), ten(140)))),
+                min(min(min(ten(160), ten(180)), min(ten(200), ten(220))), min(min(ten(240), ten(260)),
+                    min(min(ten(280), ten(300)), ten(320)))));
+meridians = min(sweeps, ten(340));
+// The pole circle at latitude lat: in at longitude 0, a turn round the z axis, and out.
+circle(lat) { return min(ray([length(p.xy), p.z], lat, 44, 80), length([across(0), ray(plane(0), lat, 44, 130)])); }
+five(lat) { return min(min(circle(lat), circle(lat + 1)), min(circle(lat + 2), min(circle(lat + 3), circle(lat + 4)))); }
+pole = length([length(p.xy), max(max(44 - p.z, p.z - 130), 0)]);
+finish = min(min(meridians, min(five(75), min(five(80), five(85)))), pole) - 4;
+// 3. and 4. The seat and the hole at longitude lon: the axis along n(40, lon), a the distance along it, s from it.
+along(lon) {
+  c = cos(rad(40));
+  n = [c * cos(rad(lon)), c * sin(rad(lon)), sin(rad(40))];
+  return [length(p - n * dot(p, n)), dot(p, n)];
+}
+seat(lon) {
+  w = along(lon);
+  e = abs(w - [0, 74.25]) - [5, 35.75];
+  return length(max(e, [0, 0])) + min(max(e.x, e.y), 0);
+}
+hole(lon) { w = along(lon); return max(max(w.x - 2.5, (w.x - (w.y - 30)) * sqrt(0.5)), w.y - 110); }
+both(lon) { return min(seat(lon), hole(lon)); }
+points = min(min(min(both(15), both(45)), min(both(75), both(105))), min(min(both(135), both(165)), min(both(195), both(225))));
+spots = min(points, min(min(both(255), both(285)), min(both(315), both(345))));
+blank = max(max(length(p.xy) - 50, neg(p.z)), p.z - 45);
+cut = differenceSharp(blank, min(min(rough, finish), spots));
+cut.box = [[-50, -50, 0], [50, 50, 45]];
+return cut;

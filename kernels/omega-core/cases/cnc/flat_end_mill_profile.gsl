@@ -1,0 +1,43 @@
+// A plate, the box from (0, 0, -15) to (120, 90, 0), less everything a flat end mill of radius 3, 20 long, passes
+// through as its tip runs three laps round a rounded cross at z = -3, -6 and -9, plunging at (60, 10) from z = 5 and
+// rising there after the last lap.
+//
+// What the mill passes through, in closed form. The mill stays upright and only slides, so at each height it is a
+// disc of its radius about a point of the tip's path in plan, and over a lap it fills the points within that radius
+// of the path: in coordinates (u, z), u the distance in plan to the path, the mill's own profile, the rectangle
+// u <= 3 from the tip up 20. The path is the cross's outline with every corner rounded to 6: twelve sides and twelve
+// quarter arcs. A corner at v, the path coming in along a and leaving along b, is the arc about v - 6a + 6b from
+// direction -b round to a; u is the least of the distances to the sides and arcs. The plunge and the rise are the
+// mill slid along its axis over (60, 10). GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written so and cut from the plate. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+q = p.xy;
+dir(a, b) { return (b - a) / length(b - a); }
+// The side from v0 to v1 and the corner at v1.
+piece(v0, v1, v2) {
+  a = dir(v0, v1);
+  b = dir(v1, v2);
+  s0 = v0 + a * 6;
+  s1 = v1 - a * 6;
+  t = clamp(dot(q - s0, a) / length(s1 - s0), 0, 1);
+  side = length(q - s0 - (s1 - s0) * t);
+  w = q - (v1 - a * 6 + b * 6);
+  arc = dot(w, a) >= 0 && dot(w, b) <= 0 ? abs(length(w) - 6) : side;
+  return min(side, arc);
+}
+u = min(min(min(piece([45, 30], [45, 10], [75, 10]), piece([45, 10], [75, 10], [75, 30])),
+            min(piece([75, 10], [75, 30], [100, 30]), piece([75, 30], [100, 30], [100, 60]))),
+        min(min(min(piece([100, 30], [100, 60], [75, 60]), piece([100, 60], [75, 60], [75, 80])),
+                min(piece([75, 60], [75, 80], [45, 80]), piece([75, 80], [45, 80], [45, 60]))),
+            min(min(piece([45, 80], [45, 60], [20, 60]), piece([45, 60], [20, 60], [20, 30])),
+                min(piece([20, 60], [20, 30], [45, 30]), piece([20, 30], [45, 30], [45, 10])))));
+// The mill's profile in (r, z), its tip running from height lo up to hi: the rectangle r <= 3, lo <= z <= hi + 20.
+mill(r, lo, hi) {
+  d = abs([r, p.z - (lo + hi + 20) / 2]) - [3, (hi + 20 - lo) / 2];
+  return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+}
+laps = min(min(mill(u, neg(3), neg(3)), mill(u, neg(6), neg(6))), mill(u, neg(9), neg(9)));
+plunges = mill(length(q - [60, 10]), neg(9), 5);
+cut = differenceSharp(box([0, 0, -15], [120, 90, 0]), min(laps, plunges));
+cut.box = [[0, 0, -15], [120, 90, 0]];
+return cut;

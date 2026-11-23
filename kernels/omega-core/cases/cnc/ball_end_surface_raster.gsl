@@ -1,0 +1,58 @@
+// A plate, the box from (0, 0, -20) to (100, 80, 0), less everything a ball-end mill of radius 3 passes through in a
+// three-axis raster program: 41 passes along y = 0, 2, ... 80, the tip run straight from point to point through
+// (x, y, f(x, y)) at x = -5, 0, ... 105, f(x, y) = -5 + 4 sin(pi x / 50) sin(pi y / 40), the even passes along +x and
+// the odd ones back; between passes, straight from one pass's last point to the next's first; plunging first from
+// (-5, 0, 5) and rising last to (-5, 80, 5).
+//
+// What the mill passes through, in closed form. The mill is the points within 3 of its axis from 3 above its tip to
+// 30 above it, the half ball below and the cylinder above; its flat top is rounded here, 21 or more above the plate,
+// where it never reaches it. It only slides, so over a move from A to B it fills the points within 3 of the
+// parallelogram its axis sweeps, A + 3z to B + 3z below, 27 up: upright, in the plane through A and B along z. Its
+// distance is, in that plane, the distance to the parallelogram (none inside it, else the least to its four sides),
+// with the distance across the plane. The program is the least of its moves. GSL has no sweep of a solid; the solid
+// follows from the motion by elementary geometry, written so and cut from the plate. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+f(x, y) { return neg(5) + 4 * sin(pi * x / 50) * sin(pi * y / 40); }
+cross2(a, b) { return a.x * b.y - a.y * b.x; }
+// The distance in a plane to the segment from a to b.
+seg(w, a, b) {
+  ab = b - a;
+  t = clamp(dot(w - a, ab) / dot(ab, ab), 0, 1);
+  return length(w - a - ab * t);
+}
+// The distance to the parallelogram the axis sweeps from tip A to tip B (not straight up or down).
+move(a, b) {
+  e = (b.xy - a.xy) / length(b.xy - a.xy);
+  l = length(b.xy - a.xy);
+  across = cross2(e, p.xy - a.xy);
+  w = [dot(p.xy - a.xy, e), p.z];
+  lo0 = [0, a.z + 3];
+  lo1 = [l, b.z + 3];
+  hi0 = [0, a.z + 30];
+  hi1 = [l, b.z + 30];
+  base = a.z + 3 + (b.z - a.z) * w.x / l;
+  inside = w.x >= 0 && w.x <= l && w.y >= base && w.y <= base + 27;
+  edge = min(min(seg(w, lo0, lo1), seg(w, hi0, hi1)), min(seg(w, lo0, hi0), seg(w, lo1, hi1)));
+  return length([across, inside ? 0 : edge]);
+}
+tip(i, y) { x = 5 * i - 5; return [x, y, f(x, y)]; }
+// A pass along y: its 22 moves.
+step(i, y) { return move(tip(i, y), tip(i + 1, y)); }
+quarter(i, y) { return min(min(step(i, y), step(i + 1, y)), min(step(i + 2, y), step(i + 3, y))); }
+run(y) {
+  return min(min(min(quarter(0, y), quarter(4, y)), min(quarter(8, y), quarter(12, y))),
+             min(min(quarter(16, y), step(20, y)), step(21, y)));
+}
+// Between passes: from the end of the pass at y to the start of the next, at x = 105 after an even pass, -5 after an
+// odd one.
+over(y) { x = y / 2 - 2 * floor(y / 4) < 0.5 ? 105 : neg(5); return move([x, y, f(x, y)], [x, y + 2, f(x, y + 2)]); }
+both(y) { return min(min(run(y), run(y + 2)), min(over(y), over(y + 2))); }
+eight(y) { return min(min(both(y), both(y + 4)), min(both(y + 8), both(y + 12))); }
+passes = min(min(min(eight(0), eight(16)), min(eight(32), eight(48))), min(eight(64), run(80)));
+// The plunge and the rise: the axis slid along itself over (-5, 0) and (-5, 80), from 3 above the lowest tip, -5,
+// to 30 above the highest, 5.
+column(c) { return length([length(p.xy - c), max(max(p.z - 35, neg(2) - p.z), 0)]); }
+mill = min(passes, min(column([neg(5), 0]), column([neg(5), 80]))) - 3;
+cut = differenceSharp(box([0, 0, -20], [100, 80, 0]), mill);
+cut.box = [[0, 0, -20], [100, 80, 0]];
+return cut;
