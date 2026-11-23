@@ -402,10 +402,7 @@
       "frontend": "GSL (omega's implicit modeling language)",
       "build": [
         "python3",
-        "-m",
-        "pip",
-        "install",
-        "omega-core==0.1.3"
+        "kernels/omega-core/build.py"
       ],
       "command": [
         "python3",

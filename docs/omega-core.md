@@ -6,7 +6,8 @@ so it writes no STEP and has no exact measures of its own: its runner (`kernels/
 has `gsl compile -t stl` mesh each case, and the harness measures the triangles, to 1e-3 and with a
 closed mesh required ([SPEC.md](../SPEC.md#a-runner)). The runner sets no meshing option: the
 compiler's own defaults apply (dual contouring, octree depth 9, over the box the field fills). The
-kernel is the `omega-core==0.1.3` wheel from PyPI, pinned in `kernels.json`.
+kernel is the `omega-core` wheel built from omega-core's source at one commit, by
+`kernels/omega-core/build.py` (which names the commit), not a release from PyPI.
 
 This page says what the first full run found, which implementations are workarounds and why, and
 what would have to change in omega-core for them, and the failures, to go.
@@ -145,7 +146,7 @@ After a fix, bump the pin in `kernels.json`, run the suite, and delete the lines
 ## Reproduce
 
 ```bash
-python3 harness/build.py omega-core          # pip install omega-core==0.1.3
+python3 harness/build.py omega-core          # build omega-core from source (Go, Rust, cmake)
 python3 harness/run.py --kernel omega-core   # every case: results/omega-core.json
 python3 harness/run.py --kernel omega-core --case offset/    # one category, not recorded
 ```

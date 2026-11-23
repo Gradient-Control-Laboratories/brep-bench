@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The brep-bench runner for omega-core, through its `omega-core` wheel from PyPI (the `gsl` program).
+"""The brep-bench runner for omega-core, through its `omega-core` wheel (the `gsl` program), built from
+omega-core's source by build.py beside this file.
 
     python3 kernels/omega-core/run.py CASE OUT.stl     # CASE is an id, e.g. boolean/napkin-ring
     python3 kernels/omega-core/run.py --version
