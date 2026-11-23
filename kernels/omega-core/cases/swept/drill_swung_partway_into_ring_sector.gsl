@@ -4,34 +4,22 @@
 // planes at 0 and 60 degrees.
 sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
                          dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
-// What the tool passes through, turning rigidly about the z axis, is the points it reaches at some angle t of the
-// turn: the least, over t, of its distance with the point turned back by t. That distance is sampled at eighteen
-// angles over the turn, then found by ternary search about the nearest. GSL has no sweep of a solid; the solid
-// follows from the motion by elementary geometry, written so and cut from the block. Its box is declared on the
-// returned value, so the mesh covers exactly the part.
-tool(q) {
-  r = length(q.xy - [10, 0]);
-  a = 59 * pi / 180;
-  return max(r - 1, q.z - 3, (r - (q.z + 0.8) * tan(a)) * cos(a));
-}
-turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
-along(t) { return tool(turned(t)); }
-lo = -140 * pi / 180;
-hi = 30 * pi / 180;
-gap = (hi - lo) / 17;
-pick(best, k) { return along(lo + gap * k) < along(lo + gap * best) ? k : best; }
-k0 = pick(pick(pick(pick(pick(pick(pick(pick(pick(0, 1), 2), 3), 4), 5), 6), 7), 8), 9);
-k1 = pick(pick(pick(pick(pick(pick(pick(pick(k0, 10), 11), 12), 13), 14), 15), 16), 17);
-third(b) {
-  m1 = b.x + (b.y - b.x) / 3;
-  m2 = b.y - (b.y - b.x) / 3;
-  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
-}
-b0 = [max(lo + gap * (k1 - 1), lo), min(lo + gap * (k1 + 1), hi)];
-b1 = third(b0); b2 = third(b1); b3 = third(b2); b4 = third(b3); b5 = third(b4); b6 = third(b5); b7 = third(b6);
-b8 = third(b7); b9 = third(b8); b10 = third(b9); b11 = third(b10); b12 = third(b11); b13 = third(b12);
-b14 = third(b13); b15 = third(b14); b16 = third(b15); b17 = third(b16); b18 = third(b17); b19 = third(b18);
-b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = third(b23); b25 = third(b24);
-notched = differenceSharp(sector, min(along((b25.x + b25.y) / 2), min(along(lo), along(hi))));
+// What the drill passes through, in closed form. The drill is a solid of revolution about its axis, at distance
+// 10 from the z axis, so at each height it is a disc of the drill's radius there about a point of the circle of
+// radius 10; turned from -140 to 30 degrees those discs fill the points within that radius of the arc the axis
+// runs along. So the swept solid is the drill's own profile with its radius r replaced by u, the distance in the
+// plane to that arc (to the arc's circle inside the arc's wedge, under 180 degrees, to the nearer end outside it).
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from
+// the block. Its box is declared on the returned value, so the mesh covers exactly the part.
+a = 59 * pi / 180;
+profile(r, z) { return max(r - 1, z - 3, (r - (z + 0.8) * tan(a)) * cos(a)); }
+t0 = neg(140) * pi / 180;
+t1 = 30 * pi / 180;
+e0 = [cos(t0), sin(t0)];
+e1 = [cos(t1), sin(t1)];
+inWedge = min(e0.x * p.y - e0.y * p.x, p.x * e1.y - p.y * e1.x);
+u = inWedge >= 0 ? abs(length(p.xy) - 10) : min(length(p.xy - e0 * 10), length(p.xy - e1 * 10));
+swept = profile(u, p.z);
+notched = differenceSharp(sector, swept);
 notched.box = [[4, 0, -1], [12, 10.4, 1]];
 return notched;

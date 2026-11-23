@@ -1,0 +1,18 @@
+// The plate from (0, -5, 0) to (20, 5, 4) less everything a drum passes through as it slides by 8 along
+// (0.3, 0, sqrt(0.91)) from below the plate to inside it: the cylinder of radius 2 on the line y = 0, z = -5, from
+// x = 6 to x = 14.
+//
+// What the drum passes through, in closed form. At the fraction s of the slide the drum spans x from 6 + 2.4 s to
+// 14 + 2.4 s, its axis at height -5 + h s, h = 8 sqrt(0.91). So a point at x is reached for s in
+// [max(0, (x - 14) / 2.4), min(1, (x - 6) / 2.4)], which is not empty for 6 <= x <= 16.4, and in its plane across x
+// the drum's discs over that interval fill the stadium of radius 2 about the segment of y = 0 between the two
+// heights. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and
+// cut from the plate. Its box is declared on the returned value, so the mesh covers exactly the part.
+h = 8 * sqrt(0.91);
+sa = clamp((p.x - 14) / 2.4, 0, 1);
+sb = clamp((p.x - 6) / 2.4, 0, 1);
+zc = clamp(p.z, h * sa - 5, h * sb - 5);
+swept = max(length([p.y, p.z - zc]) - 2, max(6 - p.x, p.x - 16.4));
+pocketed = differenceSharp(box([0, -5, 0], [20, 5, 4]), swept);
+pocketed.box = [[0, -5, 0], [20, 5, 4]];
+return pocketed;

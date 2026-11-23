@@ -4,28 +4,21 @@
 // planes at 0 and 60 degrees.
 sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
                          dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
-// What the tool passes through, turning rigidly about the z axis, is the points it reaches at some angle t of the
-// turn: the least, over t, of its distance with the point turned back by t. The tool is small, convex and clear of
-// the axis, so that distance dips once over the turn, and t is found by ternary search. GSL has no sweep of a solid;
-// the solid follows from the motion by elementary geometry, written so and cut from the block. Its box is declared
-// on the returned value, so the mesh covers exactly the part.
-bar(q) {
-  d = abs(q - [10.5, 0, 0]) - [0.5, 0.5, 0.6];
-  return length(max(d, [0, 0, 0])) + min(max(d.x, max(d.y, d.z)), 0);
-}
-turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
-third(b) {
-  m1 = b.x + (b.y - b.x) / 3;
-  m2 = b.y - (b.y - b.x) / 3;
-  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
-}
-along(t) { return bar(turned(t)); }
-b0 = [-140 * pi / 180, 30 * pi / 180];
-b1 = third(b0); b2 = third(b1); b3 = third(b2); b4 = third(b3); b5 = third(b4); b6 = third(b5); b7 = third(b6);
-b8 = third(b7); b9 = third(b8); b10 = third(b9); b11 = third(b10); b12 = third(b11); b13 = third(b12);
-b14 = third(b13); b15 = third(b14); b16 = third(b15); b17 = third(b16); b18 = third(b17); b19 = third(b18);
-b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = third(b23); b25 = third(b24);
-b26 = third(b25); b27 = third(b26); b28 = third(b27); b29 = third(b28); b30 = third(b29);
-notched = differenceSharp(sector, min(along((b30.x + b30.y) / 2), min(along(b0.x), along(b0.y))));
+// What the bar passes through, in closed form. At distance rho from the z axis the bar covers the angles
+// [-b, b], b = min(asin(0.5 / rho), acos(10 / rho)) for 10 <= rho <= sqrt(11^2 + 0.5^2) (two pieces past rho = 11,
+// joined by the turn); turned from -140 to 30 degrees it covers [-140 deg - b, 30 deg + b]. In the bar's last
+// position (x', y'), angle <= 30 deg + b is y' <= 0.5 and (y' <= 0 or x' >= 10): the bar's own side and inner face
+// where it stops; at its first position the same, mirrored. Each test holds over half a turn and more, and the turn
+// is 170 degrees, so together they give exactly the interval. GSL has no sweep of a solid; the solid follows from
+// the motion by elementary geometry, written so and cut from the block. Its box is declared on the returned value,
+// so the mesh covers exactly the part.
+frame(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y]; }
+last = frame(30 * pi / 180);
+first = frame(neg(140) * pi / 180);
+stops = max(last.y - 0.5, min(last.y, 10 - last.x));
+starts = max(neg(first.y) - 0.5, min(neg(first.y), 10 - first.x));
+rho = length(p.xy);
+swept = max(max(max(rho - sqrt(121.25), 10 - rho), abs(p.z) - 0.6), max(stops, starts));
+notched = differenceSharp(sector, swept);
 notched.box = [[4, 0, -1], [12, 10.4, 1]];
 return notched;
