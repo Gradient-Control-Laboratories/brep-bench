@@ -1,0 +1,28 @@
+// A plate, the cylinder of radius 8 on the z axis from z = -4 to z = 0, with a boss, the cylinder of radius 3
+// from z = 0 to z = 8, the edge at its foot rounded to radius 1 (the torus about the circle of radius 4 at
+// z = 1); then the round deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary. A node is [value, face, deleted]; max and min carry the winning face along. A face is picked by a
+// point on it: the face the starting tree reports there.
+// Here: max(plate side, plate bottom, round(plate top, max(boss side, boss top))); the top and the boss's side
+// are square to each other, so unionRound is the torus exactly.
+// A round is a node of its own over the faces it joins: in its zone, where those faces lie within its radius of
+// the joint, it reports itself. Deleting it leaves its faces meeting sharp, each run on along its own surface.
+dropped(i, ds) { return reduce(0, (acc, d) { return max(acc, abs(i - d) < 0.5 ? 1 : 0); }, ds); }
+leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+rounded(a, b, r, i, ds) {
+  sharp = mn(a, b);
+  return dropped(i, ds) > 0.5 ? sharp : (a.x < r ? (b.x < r ? [unionRound(a.x, b.x, r), i, 0] : sharp) : sharp);
+}
+solid(x, ds) {
+  rho = length([x.x, x.y]);
+  return mx(mx(leaf(rho - 8, 0, ds), leaf(neg(x.z) - 4, 1, ds)),
+            rounded(leaf(x.z, 2, ds), mx(leaf(rho - 3, 3, ds), leaf(x.z - 8, 4, ds)), 1, 5, ds));
+}
+picked = solid([4 - sqrt(0.5), 0, 1 - sqrt(0.5)], [-1]).y;
+edited = solid(p, [picked]).x;
+edited.box = [[-8, -8, -4], [8, 8, 8]];
+return edited;

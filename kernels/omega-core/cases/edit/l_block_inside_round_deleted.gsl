@@ -1,0 +1,26 @@
+// An L-shaped block, the outline through (0, 0), (20, 0), (20, 5), (5, 5), (5, 15) and (0, 15) extruded 8 along
+// +z, its inside corner rounded to radius 2 (the quarter cylinder about x = 7, y = 7); then the round deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary. A node is [value, face, deleted]; max and min carry the winning face along. A face is picked by a
+// point on it: the face the starting tree reports there.
+// Here: max(x = 0, y = 0, x = 20, y = 15, bottom, top, round(x = 5, y = 5)): the L is the inside of the six
+// outer faces and of either inner face; unionRound is exact, the inner faces square to each other.
+// A round is a node of its own over the faces it joins: in its zone, where those faces lie within its radius of
+// the joint, it reports itself. Deleting it leaves its faces meeting sharp, each run on along its own surface.
+dropped(i, ds) { return reduce(0, (acc, d) { return max(acc, abs(i - d) < 0.5 ? 1 : 0); }, ds); }
+leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+rounded(a, b, r, i, ds) {
+  sharp = mn(a, b);
+  return dropped(i, ds) > 0.5 ? sharp : (a.x < r ? (b.x < r ? [unionRound(a.x, b.x, r), i, 0] : sharp) : sharp);
+}
+solid(x, ds) {
+  return mx(mx(mx(leaf(neg(x.x), 0, ds), leaf(neg(x.y), 1, ds)), mx(leaf(x.x - 20, 2, ds), leaf(x.y - 15, 3, ds))),
+            mx(mx(leaf(neg(x.z), 4, ds), leaf(x.z - 8, 5, ds)), rounded(leaf(x.x - 5, 6, ds), leaf(x.y - 5, 7, ds), 2, 8, ds)));
+}
+picked = solid([7 - sqrt(2), 7 - sqrt(2), 4], [-1]).y;
+edited = solid(p, [picked]).x;
+edited.box = [[0, 0, 0], [20, 15, 8]];
+return edited;

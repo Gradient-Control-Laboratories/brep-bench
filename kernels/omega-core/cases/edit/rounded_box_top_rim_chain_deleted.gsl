@@ -1,0 +1,42 @@
+// A block, the box from the origin to (20, 12, 8), its four upright edges rounded to radius 3, then the whole rim
+// of its top rounded to radius 1: four quarter cylinders and four pieces of tori in a closed chain; then the
+// eight faces of the chain deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary. A node is [value, face, deleted]; max and min carry the winning face along. A face is picked by a
+// point on it: the face the starting tree reports there.
+// Here: max(bottom, rim(walls, top)), where walls is a round node over the four sides (radius 3, exact: the sides
+// are square to each other and no two opposite ones are both within the radius), and rim is a round node over
+// walls and the top (radius 1; walls is a true distance and square to the top, so intersectRound is the chain
+// exactly). A rim face is named by the wall face beneath it.
+// A round is a node of its own over the faces it joins: in its zone, where those faces lie within its radius of
+// the joint, it reports itself. Deleting it leaves its faces meeting sharp, each run on along its own surface.
+dropped(i, ds) { return reduce(0, (acc, d) { return max(acc, abs(i - d) < 0.5 ? 1 : 0); }, ds); }
+leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+near(v, k) { return v > -3 ? pow(2, k) : 0; }
+count(v) { return v > -3 ? 1 : 0; }
+walls(f0, f1, f2, f3) {
+  sharp = mx(mx(f0, f1), mx(f2, f3));
+  n = count(f0.x) + count(f1.x) + count(f2.x) + count(f3.x);
+  i = 100 + near(f0.x, 0) + near(f1.x, 1) + near(f2.x, 2) + near(f3.x, 3);
+  return n < 1.5 ? sharp : [intersectRound([f0.x, f1.x, f2.x, f3.x], 3), i, 0];
+}
+rim(w, t, ds) {
+  sharp = mx(w, t);
+  i = 200 + w.y;
+  return w.x > -1 ? (t.x > -1 ? (dropped(i, ds) > 0.5 ? sharp : [intersectRound(w.x, t.x, 1), i, 0]) : sharp) : sharp;
+}
+solid(x, ds) {
+  return mx(leaf(neg(x.z), 5, ds),
+            rim(walls(leaf(neg(x.x), 0, ds), leaf(x.x - 20, 1, ds), leaf(neg(x.y), 2, ds), leaf(x.y - 12, 3, ds)), leaf(x.z - 8, 4, ds), ds));
+}
+h = sqrt(0.5);
+k = 3 - sqrt(2) - h;
+picks = [[10, 1 - h, 7 + h], [10, 11 + h, 7 + h], [1 - h, 6, 7 + h], [19 + h, 6, 7 + h],
+         [k, k, 7 + h], [20 - k, k, 7 + h], [k, 12 - k, 7 + h], [20 - k, 12 - k, 7 + h]];
+picked = map((q) { return solid(q, [-1]).y; }, picks);
+edited = solid(p, picked).x;
+edited.box = [[0, 0, 0], [20, 12, 8]];
+return edited;

@@ -1,0 +1,28 @@
+// A block, the box from the origin to (20, 10, 10), the two long edges of its top rounded to radius 2 (quarter
+// cylinders about y = 2, z = 8 and y = 8, z = 8); then both rounds deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary. A node is [value, face, deleted]; max and min carry the winning face along. A face is picked by a
+// point on it: the face the starting tree reports there.
+// Here: max(the ends, the bottom, round(side y = 0, side y = 10, top)). The two sides are never both within the
+// radius, so the one round node is the two quarter cylinders exactly, the top named once.
+// A round is a node of its own over the faces it joins: in its zone, where those faces lie within its radius of
+// the joint, it reports itself. Deleting it leaves its faces meeting sharp, each run on along its own surface.
+dropped(i, ds) { return reduce(0, (acc, d) { return max(acc, abs(i - d) < 0.5 ? 1 : 0); }, ds); }
+leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+rounded(a, b, c, r, ds) {
+  sharp = mx(mx(a, b), c);
+  i = c.x > neg(r) ? (a.x > neg(r) ? 6 : (b.x > neg(r) ? 7 : -1)) : -1;
+  return i < 0 ? sharp : (dropped(i, ds) > 0.5 ? sharp : [intersectRound([a.x, b.x, c.x], r), i, 0]);
+}
+solid(x, ds) {
+  return mx(mx(leaf(neg(x.x), 0, ds), leaf(x.x - 20, 1, ds)),
+            mx(leaf(neg(x.z), 4, ds), rounded(leaf(neg(x.y), 2, ds), leaf(x.y - 10, 3, ds), leaf(x.z - 10, 5, ds), 2, ds)));
+}
+first = solid([10, 2 - sqrt(2), 8 + sqrt(2)], [-1]).y;
+second = solid([10, 8 + sqrt(2), 8 + sqrt(2)], [-1]).y;
+edited = solid(p, [first, second]).x;
+edited.box = [[0, 0, 0], [20, 10, 10]];
+return edited;

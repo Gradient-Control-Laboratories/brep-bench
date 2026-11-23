@@ -1,0 +1,33 @@
+// A cube, the box from the origin to (10, 10, 10), the three edges meeting at its corner (10, 10, 10) rounded to
+// radius 2: three quarter cylinders and the eighth of a ball about (8, 8, 8); then all four deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary. A node is [value, face, deleted]; max and min carry the winning face along. A face is picked by a
+// point on it: the face the starting tree reports there.
+// Here: max(the three faces through the origin, round(x = 10, y = 10, z = 10)); intersectRound is exact, the
+// faces square to each other. A round face is named by the faces within the radius there: two for a cylinder,
+// three for the ball.
+// A round is a node of its own over the faces it joins: in its zone, where those faces lie within its radius of
+// the joint, it reports itself. Deleting it leaves its faces meeting sharp, each run on along its own surface.
+dropped(i, ds) { return reduce(0, (acc, d) { return max(acc, abs(i - d) < 0.5 ? 1 : 0); }, ds); }
+leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+near(v, k) { return v > -2 ? pow(2, k) : 0; }
+count(v) { return v > -2 ? 1 : 0; }
+rounded(a, b, c, ds) {
+  sharp = mx(mx(a, b), c);
+  n = count(a.x) + count(b.x) + count(c.x);
+  i = 100 + near(a.x, 0) + near(b.x, 1) + near(c.x, 2);
+  return n < 1.5 ? sharp : (dropped(i, ds) > 0.5 ? sharp : [intersectRound([a.x, b.x, c.x], 2), i, 0]);
+}
+solid(x, ds) {
+  return mx(mx(leaf(neg(x.x), 0, ds), leaf(neg(x.y), 1, ds)),
+            mx(leaf(neg(x.z), 2, ds), rounded(leaf(x.x - 10, 3, ds), leaf(x.y - 10, 4, ds), leaf(x.z - 10, 5, ds), ds)));
+}
+s = sqrt(2);
+c = 2 / sqrt(3);
+picked = map((q) { return solid(q, [-1]).y; }, [[8 + s, 8 + s, 4], [8 + s, 4, 8 + s], [4, 8 + s, 8 + s], [8 + c, 8 + c, 8 + c]]);
+edited = solid(p, picked).x;
+edited.box = [[0, 0, 0], [10, 10, 10]];
+return edited;

@@ -1,0 +1,25 @@
+// A block, the box from the origin to (20, 10, 10), its edge where the top z = 10 meets the side x = 20 beveled
+// 3 back on each face, the plane through x = 17, z = 10 and x = 20, z = 7; then the bevel deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and every one on the
+// boundary. A node is [value, face, deleted]; max and min carry the winning face along. A face is picked by a
+// point on it: the face the starting tree reports there.
+// Here: the max of the six faces and the bevel's plane.
+// Deleting drops the face from its parent node, so the faces round the gap run on along their own surfaces
+// until they meet: at each point the parent takes its next-closest face.
+dropped(i, ds) { return reduce(0, (acc, d) { return max(acc, abs(i - d) < 0.5 ? 1 : 0); }, ds); }
+leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+face(i, x) {
+  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10
+    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (x.x + x.z - 27) / sqrt(2))))));
+}
+solid(x, ds) {
+  return mx(mx(mx(leaf(face(0, x), 0, ds), leaf(face(1, x), 1, ds)), mx(leaf(face(2, x), 2, ds), leaf(face(3, x), 3, ds))),
+            mx(mx(leaf(face(4, x), 4, ds), leaf(face(5, x), 5, ds)), leaf(face(6, x), 6, ds)));
+}
+bevel = solid([18.5, 5, 8.5], [-1]).y;
+edited = solid(p, [bevel]).x;
+edited.box = [[0, 0, 0], [20, 10, 10]];
+return edited;
