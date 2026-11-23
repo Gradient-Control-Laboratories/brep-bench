@@ -1,0 +1,21 @@
+// A cylinder of radius 6 on the z axis from z = 0 to z = 10, its top rim beveled 2 back on each face (the cone
+// from radius 6 at z = 8 to radius 4 at z = 10); then the bevel deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and all on the boundary,
+// in the plane of r = the distance from the axis and z where the faces are turned. A node is [value, face,
+// deleted]; max carries the winning face along. A face is deleted by a point on it: the face the starting tree
+// reports there. The bevel is a face like the rest, its cone's half-space a leaf of the max; deleting it drops it, and the
+// faces round it run on along their own surfaces until they meet.
+prof(x) { return [length([x.x, x.y]), x.z]; }
+gone(i, d1, d2) { return abs(i - d1) < 0.5 ? 1 : (abs(i - d2) < 0.5 ? 1 : 0); }
+leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+face(i, x) {
+  q = prof(x);
+  return i < 0.5 ? q.x - 6 : (i < 1.5 ? neg(q.y) : (i < 2.5 ? q.y - 10 : ((q.x + q.y - 14) / sqrt(2))));
+}
+solid(x, d1, d2) { return mx(mx(leaf(0, x, d1, d2), leaf(2, x, d1, d2)), mx(leaf(1, x, d1, d2), leaf(3, x, d1, d2))); }
+pickA = solid([5, 0, 9], -1, -1).y;
+edited = solid(p, pickA, -1).x;
+edited.box = [[-6, -6, 0], [6, 6, 10]];
+return edited;

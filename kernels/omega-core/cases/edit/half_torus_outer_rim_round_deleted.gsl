@@ -1,0 +1,28 @@
+// The half of the ring torus (tube radius 2 about the circle of radius 6) above z = 0, its outer rim rounded to
+// radius 1/2 (a torus about the circle of radius 6 + sqrt 2 at z = 1/2); then the round deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once and all on the boundary,
+// in the plane of r = the distance from the axis and z where the faces are turned. A node is [value, face,
+// deleted]; max carries the winning face along. A face is deleted by a point on it: the face the starting tree
+// reports there. The round is a node of its own: in its zone, the wedge from its tube's centre between the two faces' normals
+// at its tangent points, it is the distance to its tube less the tube's radius, and it reports itself; elsewhere
+// its two faces meet sharp. Deleting it leaves them sharp, each run on along its own surface until they meet.
+prof(x) { return [length([x.x, x.y]), x.z]; }
+gone(i, d1, d2) { return abs(i - d1) < 0.5 ? 1 : (abs(i - d2) < 0.5 ? 1 : 0); }
+leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+face(i, x) {
+  q = prof(x);
+  return i < 0.5 ? neg(q.y) : (length([q.x - 6, q.y]) - 2);
+}
+rounded(child, x, c, u1, u2, rho, i, d1, d2) {
+  w = prof(x) - c;
+  s = u1.x * u2.y - u1.y * u2.x;
+  zone = (u1.x * w.y - u1.y * w.x) * s >= 0 ? ((w.x * u2.y - w.y * u2.x) * s >= 0 ? 1 : 0) : 0;
+  return gone(i, d1, d2) > 0.5 ? child : (zone > 0.5 ? [length(w) - rho, i, 0] : child);
+}
+solid(x, d1, d2) { return rounded(mx(leaf(0, x, d1, d2), leaf(1, x, d1, d2)), x, [6 + sqrt(2), 0.5], [0, -1], [sqrt(2) / 1.5, 0.5 / 1.5], 0.5, 2, d1, d2); }
+pickA = solid([7.822461852836958, 0.0, 0.21132486540518713], -1, -1).y;
+edited = solid(p, pickA, -1).x;
+edited.box = [[-8, -8, 0], [8, 8, 2]];
+return edited;
