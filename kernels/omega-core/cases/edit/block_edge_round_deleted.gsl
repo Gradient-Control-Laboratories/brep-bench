@@ -1,0 +1,25 @@
+// A block, the box from the origin to (20, 10, 10), its edge where the top z = 10 meets the side x = 20 rounded
+// to radius 2; then the round deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once: the max of the four plain
+// faces and the round of the side and the top. A node is [value, face, deleted]; max carries the winning face
+// along, and the round reports itself (face 6) where it is the boundary, the zone where both of its faces are
+// within its radius. A face is deleted by a point on it: the face the starting tree reports there. Deleting a
+// plain face drops it from its parent; deleting the round leaves its two faces meeting sharp, each run on along
+// its own surface until they meet.
+face(i, x) {
+  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10 : (i < 4.5 ? neg(x.z) : x.z - 10))));
+}
+gone(i, d) { return abs(i - d) < 0.5 ? 1 : 0; }
+leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+rounded(a, b, r, i, d) {
+  return gone(i, d) > 0.5 ? mx(a, b) : (a.x > neg(r) ? (b.x > neg(r) ? [intersectRound(a.x, b.x, r), i, 0] : mx(a, b)) : mx(a, b));
+}
+solid(x, d) {
+  return mx(mx(mx(leaf(0, x, d), leaf(2, x, d)), mx(leaf(3, x, d), leaf(4, x, d))), rounded(leaf(1, x, d), leaf(5, x, d), 2, 6, d));
+}
+picked = solid([18 + 2 * cos(pi / 4), 5, 8 + 2 * sin(pi / 4)], -1).y;
+edited = solid(p, picked).x;
+edited.box = [[0, 0, 0], [20, 10, 10]];
+return edited;
