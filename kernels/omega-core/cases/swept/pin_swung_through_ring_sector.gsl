@@ -26,6 +26,6 @@ b8 = third(b7); b9 = third(b8); b10 = third(b9); b11 = third(b10); b12 = third(b
 b14 = third(b13); b15 = third(b14); b16 = third(b15); b17 = third(b16); b18 = third(b17); b19 = third(b18);
 b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = third(b23); b25 = third(b24);
 b26 = third(b25); b27 = third(b26); b28 = third(b27); b29 = third(b28); b30 = third(b29);
-slotted = differenceSharp(sector, along((b30.x + b30.y) / 2));
+slotted = differenceSharp(sector, min(along((b30.x + b30.y) / 2), min(along(b0.x), along(b0.y))));
 slotted.box = [[4, 0, -1], [12, 10.4, 1]];
 return slotted;

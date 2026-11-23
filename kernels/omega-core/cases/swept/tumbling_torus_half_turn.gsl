@@ -54,6 +54,6 @@ b22 = third(b21);
 b23 = third(b22);
 b24 = third(b23);
 b25 = third(b24);
-swept = along((b25.x + b25.y) / 2);
+swept = min(along((b25.x + b25.y) / 2), min(along(lo), along(hi)));
 swept.box = [[0.9, -1.75, -2.5], [4.65, 2.9, 3.6]];
 return swept;
