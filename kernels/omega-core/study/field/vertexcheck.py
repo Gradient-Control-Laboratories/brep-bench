@@ -3,7 +3,8 @@
 the exact B-rep surfaces), and print one line of JSON: vertices, worst |f|/|grad f| and where, how many
 exceed TOL, which is raised to two float32 roundings (2 x 2^-24) of the part's largest coordinate where
 it is finer. Vertices on B-spline faces, which occt fits to the shape (up to ~4.5e-5 off it where measured),
-are held to 1e-4 of the diagonal instead, and so are those on their edges. Where the dual gradient is finite
+are held to 1e-4 of the diagonal instead, and so are those on their edges; a point on any edge is held to no
+finer than the tolerance OCC carries on that edge and its end vertices. Where the dual gradient is finite
 but shorter than 0.5, the probe takes it by central differences at 1e-7 of the diagonal.
 
 Where vertices fail and GSL and SOURCE are given, a rigid move (rotation and translation) that best puts the
@@ -26,8 +27,8 @@ from OCP.GProp import GProp_GProps
 from OCP.GeomAbs import GeomAbs_SurfaceType
 from OCP.IFSelect import IFSelect_ReturnStatus
 from OCP.STEPControl import STEPControl_Reader
-from OCP.TopAbs import TopAbs_FACE
-from OCP.TopExp import TopExp_Explorer
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS
 
@@ -59,6 +60,10 @@ tol = max(tol, 2 * 2.0 ** -24 * largest)
 BRepMesh_IncrementalMesh(shape, 1e-4 * diag, False, 0.1, True)
 pts, tols = [], []
 spline_tol = 1e-4 * diag
+# the reference's own word on where it is accurate: a mesh point on an edge is held to no finer than the
+# tolerance OCC carries on that edge and on its end vertices (occt fits some edges, a sphere's seam say, as
+# B-spline curves good to 1e-5)
+edge_tol = {}
 ex = TopExp_Explorer(shape, TopAbs_FACE)
 while ex.More():
     f = TopoDS.Face(ex.Current())
@@ -71,10 +76,26 @@ while ex.More():
             p = tri.Node(i).Transformed(tr)
             pts.append((p.X(), p.Y(), p.Z()))
             tols.append(spline_tol if spline else tol)
+        ee = TopExp_Explorer(f, TopAbs_EDGE)
+        while ee.More():
+            e = TopoDS.Edge(ee.Current())
+            poly = BRep_Tool.PolygonOnTriangulation_s(e, tri, loc)
+            if poly is not None:
+                v0, v1 = TopExp.FirstVertex_s(e), TopExp.LastVertex_s(e)
+                et = BRep_Tool.Tolerance_s(e)
+                ends = max(et, BRep_Tool.Tolerance_s(v0), BRep_Tool.Tolerance_s(v1))
+                nodes = poly.Nodes()
+                for k in range(nodes.Lower(), nodes.Upper() + 1):
+                    p = tri.Node(nodes.Value(k)).Transformed(tr)
+                    q = (p.X(), p.Y(), p.Z())
+                    t = ends if k in (nodes.Lower(), nodes.Upper()) else et
+                    edge_tol[q] = max(edge_tol.get(q, 0.0), t)
+            ee.Next()
     ex.Next()
 # a vertex on the edge of a B-spline face lies on that face too (each face's mesh holds the edge's points)
 on_spline = {pts[i] for i in range(len(pts)) if tols[i] == spline_tol}
 tols = [spline_tol if q in on_spline else t for q, t in zip(pts, tols)]
+tols = [max(t, edge_tol.get(q, 0.0)) for q, t in zip(pts, tols)]
 
 
 def field(points):
