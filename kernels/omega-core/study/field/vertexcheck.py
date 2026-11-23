@@ -1,7 +1,8 @@
 """vertexcheck.py STEP TAPE TOL PROBE [GSL SOURCE]: mesh the STEP's solid with OCC as finely as harness/occt.py does
 (deflection 1e-4 of its bounding box's diagonal), evaluate the field at every mesh vertex (they lie on
 the exact B-rep surfaces), and print one line of JSON: vertices, worst |f|/|grad f| and where, how many
-exceed TOL. Vertices on B-spline faces, which occt fits to the shape (up to ~4.5e-5 off it where measured),
+exceed TOL, which is raised to two float32 roundings (2 x 2^-24) of the part's largest coordinate where
+it is finer. Vertices on B-spline faces, which occt fits to the shape (up to ~4.5e-5 off it where measured),
 are held to 1e-4 of the diagonal instead, and so are those on their edges. Where the dual gradient is finite
 but shorter than 0.5, the probe takes it by central differences at 1e-7 of the diagonal.
 
@@ -50,6 +51,11 @@ read_volume = props.Mass()
 box = Bnd_Box()
 BRepBndLib.Add_s(shape, box)
 diag = box.CornerMin().Distance(box.CornerMax())
+# omega is a float32 system (its tape's constants are float32 values): no tolerance finer than two float32
+# roundings at the part's largest coordinate is asked of it
+lo_c, hi_c = box.CornerMin(), box.CornerMax()
+largest = max(abs(c) for c in (lo_c.X(), lo_c.Y(), lo_c.Z(), hi_c.X(), hi_c.Y(), hi_c.Z()))
+tol = max(tol, 2 * 2.0 ** -24 * largest)
 BRepMesh_IncrementalMesh(shape, 1e-4 * diag, False, 0.1, True)
 pts, tols = [], []
 spline_tol = 1e-4 * diag
@@ -149,7 +155,7 @@ if bad and gsl:
                  "axis": (np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) /
                           max(1e-300, 2 * math.sin(math.radians(angle)))).tolist() if angle > 1e-9 else None,
                  "shift": t.tolist(), "start_shift": t0.tolist()}
-print(json.dumps({"read_area": read_area, "read_volume": read_volume, "vertices": len(pts), "worst": d[worst], "at": pts[worst], "over": len(bad),
+print(json.dumps({"tol_used": tol, "read_area": read_area, "read_volume": read_volume, "vertices": len(pts), "worst": d[worst], "at": pts[worst], "over": len(bad),
                   "spline_vertices": sum(t == spline_tol for t in tols), "spline_tol": spline_tol,
                   "worst_over_tol": d[ratio] / tols[ratio],
                   "placement": placement,
