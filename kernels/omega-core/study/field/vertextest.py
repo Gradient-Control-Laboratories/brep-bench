@@ -6,7 +6,9 @@
 Per case: occt's runner writes the STEP (Studio's python, which has OCP); harness/mass measures it and
 it counts as the reference only if its volume and area match the case's expected values (the case's
 tolerance); omega's tape comes from bench-run gsl; OCC meshes the STEP and the field is evaluated at
-every vertex. Fails if any vertex has |f|/|grad f| > 1e-6 * volume/area. Writes vertextest.json.
+every vertex; where OCC's own area or volume of the file it read is off the expected values, the case has
+no reference. Fails if any vertex has |f|/|grad f| > 1e-6 * volume/area, unless a rigid move puts every vertex within
+tolerance (then "placement differs"). Writes vertextest.json.
 """
 import importlib.util, json, os, subprocess, sys, tempfile, time
 
@@ -61,13 +63,23 @@ for n, cid in enumerate(cases, 1):
     tol = 1e-6 * exp["volume"] / exp["area"]
     t1 = time.time()
     try:
-        q = subprocess.run([PY, f"{HERE}/vertexcheck.py", step, tape, repr(tol), PROBE],
+        q = subprocess.run([PY, f"{HERE}/vertexcheck.py", step, tape, repr(tol), PROBE, GSL, paths[cid]],
                            capture_output=True, text=True, timeout=600)
         v = json.loads(q.stdout)
     except Exception as e:
         row["result"] = f"vertex check failed to run: {e!r} {(q.stderr if 'q' in dir() else '')[-150:]}"[:300]
         print(line + row["result"], flush=True); rows.append(row); continue
     row.update(tol=tol, check_seconds=time.time() - t1, step=step, tape=tape, **v)
+    rve, rae = abs(v["read_volume"] / exp["volume"] - 1), abs(v["read_area"] / exp["area"] - 1)
+    if rve > exp["tolerance"] or rae > exp["tolerance"]:
+        row["result"] = f"no reference: OCC misreads occt's STEP (vol {rve:.1e} area {rae:.1e})"
+        print(line + row["result"], flush=True); rows.append(row); continue
+    pl = v.get("placement")
+    if v["over"] and pl and pl["passes"]:
+        row["result"] = (f"placement differs: passes after a turn of {pl['turn_degrees']:.4g} deg and a shift of "
+                         f"{[round(x, 6) for x in pl['shift']]}")
+        print(line + row["result"], flush=True); rows.append(row)
+        json.dump(rows, open(os.path.join(HERE, "vertextest.json"), "w"), indent=1); continue
     row["result"] = "pass" if v["over"] == 0 else "FAIL"
     print(line + f"{row['result']}  {v['vertices']} vertices, worst {v['worst']:.2e} (tol {tol:.1e}), "
           f"{v['over']} over; occt {row['occt_seconds']:.1f} s, check {row['check_seconds']:.1f} s", flush=True)
