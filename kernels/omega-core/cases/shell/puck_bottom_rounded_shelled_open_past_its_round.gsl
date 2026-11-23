@@ -7,7 +7,7 @@
 side = cylinderZ([0, 0, 0], 6);
 bottom = plane([0, 0, 0], [0, 0, -1]);
 top = plane([0, 0, 10], [0, 0, 1]);
-sideIn() { return side + 2; }
-bottomIn() { return bottom + 2; }
-puck = intersectSharp(intersectRoundExact(sideIn, bottomIn) - 2, top);
+sideIn = side + 2;
+bottomIn = bottom + 2;
+puck = intersectSharp(intersectRoundExact(sideIn, bottomIn, 0, sideIn.dp, bottomIn.dp) - 2, top);
 return differenceSharp(puck, intersectSharp(side + 3, bottom + 3));

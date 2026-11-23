@@ -7,7 +7,7 @@
 side = cone([0, 0, 12], [0, 0, -1], atan(0.5));
 bottom = plane([0, 0, 0], [0, 0, -1]);
 top = plane([0, 0, 6], [0, 0, 1]);
-sideIn() { return side + 1.5; }
-bottomIn() { return bottom + 1.5; }
-frustum = intersectSharp(intersectRoundExact(sideIn, bottomIn) - 1.5, top);
+sideIn = side + 1.5;
+bottomIn = bottom + 1.5;
+frustum = intersectSharp(intersectRoundExact(sideIn, bottomIn, 0, sideIn.dp, bottomIn.dp) - 1.5, top);
 return differenceSharp(frustum, intersectSharp(side + 2, bottom + 2));

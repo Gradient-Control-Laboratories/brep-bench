@@ -5,5 +5,7 @@
 // the faces are flat, and close to the rolling ball's round where a sphere meets a cylinder.
 ball = length(p) - 10;
 post = extrude(circleXY([0, 0], 4), 0, 15, intersectRound(0));
-rounded = unionRoundExact(() { return ball - 2; }, () { return post - 2; }) + 2;
+grownBall = ball - 2;
+grownPost = post - 2;
+rounded = unionRoundExact(grownBall, grownPost, 0, grownBall.dp, grownPost.dp) + 2;
 return rounded;

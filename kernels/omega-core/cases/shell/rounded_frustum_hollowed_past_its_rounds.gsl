@@ -6,9 +6,9 @@
 side = cone([0, 0, 12], [0, 0, -1], atan(0.5));
 bottom = plane([0, 0, 0], [0, 0, -1]);
 top = plane([0, 0, 6], [0, 0, 1]);
-sideIn() { return side + 1.5; }
-bottomIn() { return bottom + 1.5; }
-topIn() { return top + 1.5; }
-lowerRim() { return intersectRoundExact(sideIn, bottomIn); }
-frustum = intersectRoundExact(lowerRim, topIn) - 1.5;
+sideIn = side + 1.5;
+bottomIn = bottom + 1.5;
+topIn = top + 1.5;
+lowerRim = intersectRoundExact(sideIn, bottomIn, 0, sideIn.dp, bottomIn.dp);
+frustum = intersectRoundExact(lowerRim, topIn, 0, lowerRim.dp, topIn.dp) - 1.5;
 return shell(frustum, 2, -1);
