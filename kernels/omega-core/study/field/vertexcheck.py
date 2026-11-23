@@ -7,7 +7,8 @@ but shorter than 0.5, the probe takes it by central differences at 1e-7 of the d
 
 Where vertices fail and GSL and SOURCE are given, a rigid move (rotation and translation) that best puts the
 vertices on the field's surface is fitted, from omega's box centre (gsl eval bounds) by damped point-to-plane
-steps; if every vertex then passes, "placement" reports the move: the two kernels placed the part differently.
+steps; if every vertex then passes and the move carries some vertex more than 1e-3 of the diagonal, the caller
+reports "placement differs": the two kernels placed the part differently (a smaller move only nudges a near miss).
 Run with Studio's python (it has OCP)."""
 import json
 import math
@@ -143,7 +144,8 @@ if bad and gsl:
     dm = distances(field(moved))
     over = sum(dm[i] > tols[i] for i in range(len(dm)))
     angle = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(R) - 1) / 2))))
-    placement = {"passes": over == 0, "over": over, "worst": max(dm), "turn_degrees": angle,
+    largest_move = float(np.linalg.norm(P @ R.T + t - P, axis=1).max())
+    placement = {"passes": over == 0, "largest_move": largest_move, "diag": diag, "over": over, "worst": max(dm), "turn_degrees": angle,
                  "axis": (np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) /
                           max(1e-300, 2 * math.sin(math.radians(angle)))).tolist() if angle > 1e-9 else None,
                  "shift": t.tolist(), "start_shift": t0.tolist()}

@@ -6,9 +6,9 @@
 Per case: occt's runner writes the STEP (Studio's python, which has OCP); harness/mass measures it and
 it counts as the reference only if its volume and area match the case's expected values (the case's
 tolerance); omega's tape comes from bench-run gsl; OCC meshes the STEP and the field is evaluated at
-every vertex; where OCC's own area or volume of the file it read is off the expected values, the case has
-no reference. Fails if any vertex has |f|/|grad f| > 1e-6 * volume/area, unless a rigid move puts every vertex within
-tolerance (then "placement differs"). Writes vertextest.json.
+every vertex; where OCC's own area or volume of the file it read is off the expected values by more than 1e-4, the
+case has no reference. Fails if any vertex has |f|/|grad f| > 1e-6 * volume/area, unless a rigid move carrying some vertex more than
+1e-3 of the diagonal puts every vertex within tolerance (then "placement differs"). Writes vertextest.json.
 """
 import importlib.util, json, os, subprocess, sys, tempfile, time
 
@@ -70,12 +70,13 @@ for n, cid in enumerate(cases, 1):
         row["result"] = f"vertex check failed to run: {e!r} {(q.stderr if 'q' in dir() else '')[-150:]}"[:300]
         print(line + row["result"], flush=True); rows.append(row); continue
     row.update(tol=tol, check_seconds=time.time() - t1, step=step, tape=tape, **v)
+    # OCC's own integration of curved faces is good to about 1e-5; a misread is off by far more (1.7e-4 and up seen)
     rve, rae = abs(v["read_volume"] / exp["volume"] - 1), abs(v["read_area"] / exp["area"] - 1)
-    if rve > exp["tolerance"] or rae > exp["tolerance"]:
+    if rve > 1e-4 or rae > 1e-4:
         row["result"] = f"no reference: OCC misreads occt's STEP (vol {rve:.1e} area {rae:.1e})"
         print(line + row["result"], flush=True); rows.append(row); continue
     pl = v.get("placement")
-    if v["over"] and pl and pl["passes"]:
+    if v["over"] and pl and pl["passes"] and pl["largest_move"] > 1e-3 * pl["diag"]:
         row["result"] = (f"placement differs: passes after a turn of {pl['turn_degrees']:.4g} deg and a shift of "
                          f"{[round(x, 6) for x in pl['shift']]}")
         print(line + row["result"], flush=True); rows.append(row)
