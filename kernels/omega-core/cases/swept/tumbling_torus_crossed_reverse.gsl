@@ -1,0 +1,60 @@
+// The reverse member of a crossed pair of torus tumbles.
+// The torus centered at (3, 0, 2), its axis parallel to z, its tube's centers on the circle of radius 1, its tube of
+// radius 0.22. At roll t it is turned by 0.7 t about the line A through (2, 0, 0) along z, then by 1 t about the line B
+// through q = (0, h cos l, h sin l) along u = (cos a, sin a cos l, sin a sin l), l = 45 degrees, a = 20 degrees,
+// h = 0.7071, for t from -100 to 100 degrees.
+// A point is in what it passes through when, turned back by the roll t (undoing the turn about B, then the turn about
+// A), it is in the torus: the least, over t, of the torus's distance there. The torus is smooth, and as it tumbles past
+// a point its distance dips more than once, so that distance is sampled at 54 rolls over the range and then found by
+// ternary search about the nearest. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so. Its box is declared on the returned value, so the mesh covers exactly the part.
+// The point x turned by angle t about the line through c along the unit direction d (Rodrigues).
+turn(x, c, d, t) {
+  v = x - c;
+  return c + v * cos(t) + cross(d, v) * sin(t) + d * (dot(d, v) * (1 - cos(t)));
+}
+torus(x) { return length([length(x.xy - [3, 0]) - 1, x.z - 2]) - 0.22; }
+l = 45 * pi / 180; a = 20 * pi / 180; h = 0.7071;
+q = [0, h * cos(l), h * sin(l)];
+u = [cos(a), sin(a) * cos(l), sin(a) * sin(l)];
+along(t) { return torus(turn(turn(p, q, u, -1 * t), [2, 0, 0], [0, 0, 1], -0.7 * t)); }
+lo = -100 * pi / 180;
+hi = 100 * pi / 180;
+gap = (hi - lo) / 53;
+pick(best, k) { return along(lo + gap * k) < along(lo + gap * best) ? k : best; }
+k0 = pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(0, 1), 2), 3), 4), 5), 6), 7), 8), 9), 10), 11), 12), 13), 14), 15), 16), 17), 18), 19), 20), 21), 22), 23), 24), 25), 26), 27);
+k1 = pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(k0, 28), 29), 30), 31), 32), 33), 34), 35), 36), 37), 38), 39), 40), 41), 42), 43), 44), 45), 46), 47), 48), 49), 50), 51), 52), 53);
+third(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
+}
+b0 = [max(lo + gap * (k1 - 1), lo), min(lo + gap * (k1 + 1), hi)];
+b1 = third(b0);
+b2 = third(b1);
+b3 = third(b2);
+b4 = third(b3);
+b5 = third(b4);
+b6 = third(b5);
+b7 = third(b6);
+b8 = third(b7);
+b9 = third(b8);
+b10 = third(b9);
+b11 = third(b10);
+b12 = third(b11);
+b13 = third(b12);
+b14 = third(b13);
+b15 = third(b14);
+b16 = third(b15);
+b17 = third(b16);
+b18 = third(b17);
+b19 = third(b18);
+b20 = third(b19);
+b21 = third(b20);
+b22 = third(b21);
+b23 = third(b22);
+b24 = third(b23);
+b25 = third(b24);
+sweep = min(along((b25.x + b25.y) / 2), min(along(lo), along(hi)));
+sweep.box = [[-0.16, -1.5, -0.66], [4.64, 2.83, 4.62]];
+return sweep;

@@ -108,3 +108,5 @@
 "swept/cube-spun-on-its-diagonal-inside-a-block" = "no sweep of a solid (the solid of revolution out to the cube's farthest edge point along the diagonal)"
 "swept/torus-turned-across-block" = "no sweep of a solid (the least distance to the torus over the turn, sampled then by ternary search)"
 "swept/tumbling-torus-half-turn" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 48 rolls then by ternary search)"
+"swept/tumbling-torus-crossed-forward" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 54 rolls then by ternary search, with the roll's two ends)"
+"swept/tumbling-torus-crossed-reverse" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 54 rolls then by ternary search, with the roll's two ends)"
