@@ -1,0 +1,32 @@
+// A hub, the tube about the z axis from z = 0 to z = 20, outer radius 10, bore radius 4, with a keyway cut along
+// the bore's whole length (the box -1 <= x <= 1, -5 <= y <= 0 cut away); then the keyway's three faces deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once: the max of the hub's four
+// faces and the keyway node, the min of its two walls, its floor and one plane that is not a face, y = 0
+// (inside the bore, so on no boundary). The faces alone cannot tell the material at (0, 5) from the keyway at
+// (0, -4.5): every face's half-space has the same sign at both. A node is [value, face, deleted]; max and min
+// carry the winning face along. A face is deleted by a point on it: the face the starting tree reports there.
+// Deleting drops the face from its node, and a node whose faces are all deleted drops from its parent, its
+// extra plane with it: the bore closes over the keyway and the ends grow back to whole rings.
+face(i, x) {
+  r = length([x.x, x.y]);
+  return i < 0.5 ? r - 10 : (i < 1.5 ? 4 - r : (i < 2.5 ? neg(x.z) : (i < 3.5 ? x.z - 20
+    : (i < 4.5 ? x.x + 1 : (i < 5.5 ? 1 - x.x : (i < 6.5 ? x.y + 5 : neg(x.y)))))));
+}
+gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
+leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
+extra(i, x, g) { return [face(i, x), i, g]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+solid(x, d) {
+  walls = mn(mn(leaf(4, x, d), leaf(5, x, d)), leaf(6, x, d));
+  keyway = mn(walls, extra(7, x, gone(4, d) * gone(5, d) * gone(6, d)));
+  return mx(mx(mx(leaf(0, x, d), leaf(1, x, d)), mx(leaf(2, x, d), leaf(3, x, d))), keyway);
+}
+none = [-1, -1, -1];
+wallA = solid([-1, -4.5, 10], none).y;
+wallB = solid([1, -4.5, 10], none).y;
+floorFace = solid([0, -5, 10], none).y;
+edited = solid(p, [wallA, wallB, floorFace]).x;
+edited.box = [[-10, -10, 0], [10, 10, 20]];
+return edited;

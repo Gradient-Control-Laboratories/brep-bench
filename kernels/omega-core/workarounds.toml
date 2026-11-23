@@ -160,3 +160,5 @@
 "edit/l-block-inside-round-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once; the round made sharp)"
 "edit/boss-root-round-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once; the round made sharp)"
 "edit/hole-both-rim-rounds-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once; the rounds made sharp)"
+"edit/hub-keyway-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once, plus the plane y = 0, which is not a face, to tell material from the cut; the faces dropped from it, the plane with them)"
+"edit/open-slot-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once, plus the plane y = 5, which is not a face, to tell material from the cut; the faces dropped from it, the plane with them)"

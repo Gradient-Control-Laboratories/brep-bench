@@ -1,0 +1,35 @@
+// A block, the box from the origin to (20, 10, 10), with a slot cut into its side y = 0, top to bottom: from
+// x = 8 to x = 12, in to y = 5, closed there by a half cylinder of radius 2 about the vertical line through
+// (10, 5); then the slot's three faces deleted.
+//
+// The starting solid is written as a tree of its faces' half-spaces, each face once: the max of the block's six
+// faces and the slot node, the max of the half cylinder's outside and the min of the two flats and one plane
+// that is not a face, y = 5 (where the flats meet the half cylinder, tangent, so on no boundary). The faces
+// alone cannot tell the slot at (10, 1) from the material at (10, 8): every face's half-space has the same
+// sign at both. A node is [value, face, deleted]; max and min carry the winning face along. A face is deleted
+// by a point on it: the face the starting tree reports there. Deleting drops the face from its node, and a
+// node whose faces are all deleted drops from its parent, its extra plane with it: the side runs on across the
+// slot's mouth and the top and bottom close over its outline.
+face(i, x) {
+  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10
+    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (i < 6.5 ? x.x - 8 : (i < 7.5 ? 12 - x.x
+    : (i < 8.5 ? 2 - length([x.x - 10, x.y - 5]) : 5 - x.y))))))));
+}
+gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
+leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
+extra(i, x, g) { return [face(i, x), i, g]; }
+mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
+mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
+solid(x, d) {
+  flats = mn(mn(leaf(6, x, d), leaf(7, x, d)), extra(9, x, gone(6, d) * gone(7, d)));
+  slot = mx(flats, leaf(8, x, d));
+  block = mx(mx(mx(leaf(0, x, d), leaf(1, x, d)), mx(leaf(2, x, d), leaf(3, x, d))), mx(leaf(4, x, d), leaf(5, x, d)));
+  return mx(block, slot);
+}
+none = [-1, -1, -1];
+flatA = solid([8, 2, 5], none).y;
+flatB = solid([12, 2, 5], none).y;
+bend = solid([10, 7, 5], none).y;
+edited = solid(p, [flatA, flatB, bend]).x;
+edited.box = [[0, 0, 0], [20, 10, 10]];
+return edited;
