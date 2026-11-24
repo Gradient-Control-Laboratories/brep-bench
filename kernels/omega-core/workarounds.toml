@@ -110,6 +110,7 @@
 "swept/tumbling-torus-half-turn" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 48 rolls then by ternary search)"
 "swept/tumbling-torus-crossed-forward" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 54 rolls then by ternary search, with the roll's two ends)"
 "swept/tumbling-torus-crossed-reverse" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 54 rolls then by ternary search, with the roll's two ends)"
+"swept/tumbling-torus-near-orthogonal-thick" = "no sweep of a solid (the least distance to the torus over the roll, sampled at 97 rolls then by ternary search about the two least samples at least two apart, with the roll's two ends)"
 "edit/boss-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once; the faces dropped from it)"
 "edit/block-edge-round-deleted" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once; the round made sharp)"
 "edit/hole-widened" = "no direct edit (the start written as a tree of its faces' half-spaces, each face once; the face moved)"

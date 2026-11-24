@@ -1,0 +1,92 @@
+// The solid a torus fills as it tumbles about nearly perpendicular axes.
+// The torus centered at (2.02, 0, 1), its axis parallel to z, its tube's centers on the circle of radius 1, its tube of
+// radius 0.16. At roll t it is turned by 1.01 t about the line A through (2, 0, 0) along z, then by -1 t about the line B
+// through q = (0, h cos l, h sin l) along u = (cos a, sin a cos l, sin a sin l), l = 1 degrees, a = 89 degrees,
+// h = 0, for t from -180 to 180 degrees.
+// A point is in what it passes through when, turned back by the roll t (undoing the turn about B, then the turn about
+// A), it is in the torus: the least, over t, of the torus's distance there. The torus is smooth, and as it tumbles past
+// a point its distance dips more than once, so that distance is sampled at 97 rolls over the range and then found by
+// ternary search about the two least samples at least two apart (two dips: searching only the least sample's dip
+// misses the deeper one where the samples straddle it, and the field jumps there). GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so. Its box is declared on the returned value, so the mesh covers exactly the part.
+// The point x turned by angle t about the line through c along the unit direction d (Rodrigues).
+turn(x, c, d, t) {
+  v = x - c;
+  return c + v * cos(t) + cross(d, v) * sin(t) + d * (dot(d, v) * (1 - cos(t)));
+}
+torus(x) { return length([length(x.xy - [2.02, 0]) - 1, x.z - 1]) - 0.16; }
+l = 1 * pi / 180; a = 89 * pi / 180; h = 0;
+q = [0, h * cos(l), h * sin(l)];
+u = [cos(a), sin(a) * cos(l), sin(a) * sin(l)];
+along(t) { return torus(turn(turn(p, q, u, 1 * t), [2, 0, 0], [0, 0, 1], -1.01 * t)); }
+lo = -180 * pi / 180;
+hi = 180 * pi / 180;
+gap = (hi - lo) / 96;
+// The best coarse sample and the best one at least two samples from it (another dip), carried as [best, second].
+pick(bs, k) {
+  v = along(lo + gap * k);
+  far = abs(k - bs.x) > 1;
+  return v < along(lo + gap * bs.x) ? [k, far ? bs.x : bs.y] : (far ? (v < along(lo + gap * bs.y) ? [bs.x, k] : bs) : bs);
+}
+k0 = pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick([0, 48], 1), 2), 3), 4), 5), 6), 7), 8), 9), 10), 11), 12), 13), 14), 15), 16), 17), 18), 19), 20), 21), 22), 23), 24), 25), 26), 27), 28), 29), 30), 31), 32), 33), 34), 35), 36), 37), 38), 39), 40), 41), 42), 43), 44), 45), 46), 47), 48);
+k1 = pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(pick(k0, 49), 50), 51), 52), 53), 54), 55), 56), 57), 58), 59), 60), 61), 62), 63), 64), 65), 66), 67), 68), 69), 70), 71), 72), 73), 74), 75), 76), 77), 78), 79), 80), 81), 82), 83), 84), 85), 86), 87), 88), 89), 90), 91), 92), 93), 94), 95), 96);
+third(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
+}
+b0 = [max(lo + gap * (k1.x - 1), lo), min(lo + gap * (k1.x + 1), hi)];
+c0 = [max(lo + gap * (k1.y - 1), lo), min(lo + gap * (k1.y + 1), hi)];
+b1 = third(b0);
+b2 = third(b1);
+b3 = third(b2);
+b4 = third(b3);
+b5 = third(b4);
+b6 = third(b5);
+b7 = third(b6);
+b8 = third(b7);
+b9 = third(b8);
+b10 = third(b9);
+b11 = third(b10);
+b12 = third(b11);
+b13 = third(b12);
+b14 = third(b13);
+b15 = third(b14);
+b16 = third(b15);
+b17 = third(b16);
+b18 = third(b17);
+b19 = third(b18);
+b20 = third(b19);
+b21 = third(b20);
+b22 = third(b21);
+b23 = third(b22);
+b24 = third(b23);
+b25 = third(b24);
+c1 = third(c0);
+c2 = third(c1);
+c3 = third(c2);
+c4 = third(c3);
+c5 = third(c4);
+c6 = third(c5);
+c7 = third(c6);
+c8 = third(c7);
+c9 = third(c8);
+c10 = third(c9);
+c11 = third(c10);
+c12 = third(c11);
+c13 = third(c12);
+c14 = third(c13);
+c15 = third(c14);
+c16 = third(c15);
+c17 = third(c16);
+c18 = third(c17);
+c19 = third(c18);
+c20 = third(c19);
+c21 = third(c20);
+c22 = third(c21);
+c23 = third(c22);
+c24 = third(c23);
+c25 = third(c24);
+sweep = min(min(along((b25.x + b25.y) / 2), along((c25.x + c25.y) / 2)), min(along(lo), along(hi)));
+sweep.box = [[-3.56, -1.37, -3.57], [3.59, 1.48, 3.58]];
+return sweep;
