@@ -168,3 +168,4 @@
 "cnc/pocket-with-an-island" = "no sweep of a solid (closed form: each cutter's profile with its radius replaced by the distance in plan to its paths)"
 "cnc/ball-end-surface-raster" = "no sweep of a solid (closed form: the points within the ball's radius of the parallelogram the axis sweeps over each move)"
 "cnc/five-axis-dome" = "no sweep of a solid (closed form: the ball-end mill as the points within its radius of the sector, segments and cone its axis sweeps; the other cutters as solids of revolution of their profiles)"
+"swept/frustum-screwed-across-ring-sector" = "no sweep of a solid (closed form: the least, over the turns that hold the cutter at the point's height, of the distance to its axis less its radius there, by Newton steps)"

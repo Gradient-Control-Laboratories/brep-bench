@@ -1,0 +1,37 @@
+// A curved block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 to 60 degrees, less everything a tapered cutter passes
+// through, screwed about the z axis, right-handed, rising 2 a turn, from a turn of -140 to one of 140 degrees: the
+// frustum about the vertical line through (10, 0), radius 0.4 at z = -0.6 widening to 1 at z = 1.4, its ends flat.
+//
+// At turn t the cutter's axis stands at angle t, 10 from the z axis, and the cutter spans the heights -0.6 + h t to
+// 1.4 + h t, h = lead / 2 pi. A point (rho, theta, z) is inside it iff its height is in that span, that is t is in
+// [(z - 1.4) / h, (z + 0.6) / h], and its distance from the axis, D(t), is within the radius at its height,
+// 0.4 + 0.3 (z - h t + 0.6). So the cut is the least, over the turns of the program that hold the cutter at the
+// point's height, of g(t) = D(t) less that radius. g has a single minimum near theta (a turn's slight rise against
+// the steep growth of D away from it): it is found by Newton steps from theta and held to those turns. The floor of
+// the groove is where the hold is active (the cutter's bottom passing), its walls where it is not (its side passing).
+// D is held off 0 on the cutter's own path, where float32 rounding would take a square root of a negative.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
+// block. Its box is declared on the returned value, so the mesh covers exactly the part.
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
+                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+h = 2 / (2 * pi);
+lo = -140 * pi / 180;
+hi = 140 * pi / 180;
+rho = length(p.xy);
+theta = atan(p.y, p.x);
+reach(t) { return sqrt(max(rho * rho + 100 - 20 * rho * cos(theta - t), 0)); }
+g(t) { return reach(t) - (0.4 + 0.3 * (p.z - h * t + 0.6)); }
+// g'(t) = D'(t) + 0.3 h, D' = -10 rho sin(theta - t) / D; g''(t) = D'' = (10 rho cos(theta - t) - D'^2) / D.
+step(t) {
+  d = max(reach(t), 0.001);
+  d1 = neg(10 * rho * sin(theta - t)) / d;
+  d2 = (10 * rho * cos(theta - t) - d1 * d1) / d;
+  return t - (d1 + 0.3 * h) / d2;
+}
+first = max(lo, (p.z - 1.4) / h);
+last = min(hi, (p.z + 0.6) / h);
+when = clamp(step(step(step(theta))), first, max(first, last));
+cutter = max(g(when) / sqrt(1 + 0.09), (first - last) * h);
+grooved = differenceSharp(sector, cutter);
+grooved.box = [[4, 0, -1], [12, 10.4, 1]];
+return grooved;
