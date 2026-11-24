@@ -1,0 +1,24 @@
+// A pipe of radius 1 along the helix of radius 10 about the z axis rising 5 per turn, from (10, 0, 0) through
+// three right-handed turns, its section square to the path, its ends flat. GSL has no helix; the distance to
+// it is its nearest point's, found by Newton steps on the angle theta where (c(theta) - p) . c'(theta) = 0,
+// from p's own angle on the turn nearest its height, and held to the three turns. The pipe is within 1 of
+// that point; within a quarter turn of an end, the plane square to the path there cuts it flat (inside the
+// pipe as well as past the end, so the field has no jump at the cap: a jump creases the flat cap in the mesh).
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+rise = 5 / (2 * pi);
+helix(t) { return [10 * cos(t), 10 * sin(t), rise * t]; }
+tangent(t) { return [-10 * sin(t), 10 * cos(t), rise]; }
+step(t) {
+  g = dot(helix(t) - p, tangent(t));
+  slope = dot(tangent(t), tangent(t)) + dot(helix(t) - p, [-10 * cos(t), -10 * sin(t), 0]);
+  return t - g / slope;
+}
+phi = atan(p.y, p.x);
+t0 = phi + 2 * pi * floor((p.z / rise - phi) / (2 * pi) + 0.5);
+nearest = step(step(step(step(t0))));
+tube = length(p - helix(clamp(nearest, 0, 6 * pi))) - 1;
+start = dot(p - helix(0), neg(normalize(tangent(0))));
+finish = dot(p - helix(6 * pi), normalize(tangent(6 * pi)));
+pipe = nearest < pi / 2 ? max(tube, start) : (nearest > 6 * pi - pi / 2 ? max(tube, finish) : tube);
+pipe.box = [[-11, -11, -1], [11, 11, 16]];
+return pipe;
