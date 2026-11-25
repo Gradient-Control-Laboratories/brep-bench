@@ -1,0 +1,63 @@
+// A ring, 3 <= rho <= 8, |z| <= 2.5, less everything a leaning drum passes through as it turns 100 degrees about the z
+// axis, right-handed: the solid cylinder of radius 1 and length 3 about the axis through m = (5, 1.2, 0) along
+// a = (sin 25, 0, cos 25). With s = (x - m) . a and r the distance from that axis, the drum is where
+// g = max(r - 1, |s| - 1.5) is at most 0.
+// A point at radius rho, angle phi and height z is cut when, turned back by some angle of the turn, it is in the
+// drum: when g is at most 0 somewhere on the arc of its circle from phi - 100 to phi degrees. The least of g along
+// that arc lies at its ends (the drum where it starts and where it stops), where the side's r is least on the arc,
+// where a rim is crossed (r - 1 = |s| - 1.5), or where an end face's s is least (at 0 or 180 degrees, s being
+// linear in the cosine of the angle). The side's least and the rim crossings are found by six Newton steps on the
+// arc, from where the drum's axis meets the point's height (and from either side of the side's least, for the
+// rims), each held to the arc; every angle found is scored by g itself, so one that misses can only fall short.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from
+// the ring. Its box is declared on the returned value, so the mesh covers exactly the part.
+s25 = sin(5 * pi / 36);
+c25 = cos(5 * pi / 36);
+axis = [s25, 0, c25];
+span = 5 * pi / 9;
+rho = length(p.xy);
+phi = atan(p.y, p.x);
+height = p.z;
+offAt(psi) { return [rho * cos(psi) - 5, rho * sin(psi) - 1.2, height]; }
+tanAt(psi) { return [neg(rho * sin(psi)), rho * cos(psi), 0]; }
+drumAt(psi) {
+  q = offAt(psi);
+  s = dot(q, axis);
+  return max(sqrt(max(dot(q, q) - s * s, 0)) - 1, abs(s) - 1.5);
+}
+// The angle on the arc nearest psi.
+onArc(psi) {
+  m0 = phi - psi;
+  m = m0 - 2 * pi * floor(m0 / (2 * pi));
+  return phi - (m <= span ? m : (m - span < 2 * pi - m ? span : 0));
+}
+sideStep(psi) {
+  q = offAt(psi);
+  t = tanAt(psi);
+  s = dot(q, axis);
+  s1 = dot(t, axis);
+  d1 = 2 * dot(q, t) - 2 * s * s1;
+  d2 = 2 * (dot(t, t) - rho * rho * cos(psi) * cos(psi) - rho * sin(psi) * (rho * sin(psi) - 1.2)
+       + 5 * rho * cos(psi)) - 2 * (s1 * s1 - s * rho * cos(psi) * s25);
+  return onArc(psi - d1 / max(d2, 0.000001));
+}
+rimStep(psi, sg) {
+  q = offAt(psi);
+  t = tanAt(psi);
+  s = dot(q, axis);
+  s1 = dot(t, axis);
+  r = sqrt(max(dot(q, q) - s * s, 0.000000000001));
+  h1 = (dot(q, t) - s * s1) / r - sg * s1;
+  return onArc(psi - (r - sg * s + 0.5) / (h1 < 0 ? min(h1, -0.000001) : max(h1, 0.000001)));
+}
+side6(psi) { return sideStep(sideStep(sideStep(sideStep(sideStep(sideStep(psi)))))); }
+rim6(psi, sg) { return rimStep(rimStep(rimStep(rimStep(rimStep(rimStep(psi, sg), sg), sg), sg), sg), sg); }
+least = side6(onArc(atan(1.2, 5 + height * tan(5 * pi / 36))));
+rims = min(min(drumAt(rim6(onArc(least - 0.3), 1)), drumAt(rim6(onArc(least + 0.3), 1))),
+           min(drumAt(rim6(onArc(least - 0.3), neg(1))), drumAt(rim6(onArc(least + 0.3), neg(1)))));
+faces = min(drumAt(onArc(0)), drumAt(onArc(pi)));
+cutter = min(min(drumAt(phi), drumAt(phi - span)), min(drumAt(least), min(rims, faces)));
+ring = max(max(rho - 8, 3 - rho), abs(height) - 2.5);
+grooved = differenceSharp(ring, cutter);
+grooved.box = [[-8, -8, -2.5], [8, 8, 2.5]];
+return grooved;
