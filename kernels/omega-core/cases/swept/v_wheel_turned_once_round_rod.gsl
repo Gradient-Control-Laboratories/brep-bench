@@ -1,0 +1,49 @@
+// A rod, the cylinder of radius 5 about the z axis from z = 0 to z = 20, less everything a leaning V wheel passes
+// through as it turns once about the z axis. The wheel's axis runs through (14, 0, 10) along a = (0, sin 20, cos 20);
+// it is the solid of revolution about that axis of the triangle whose corners lie at radius 10 on its mid-plane
+// (the rim) and at radius 7.5, 2.5 tan 30 either side of it (the bore): its flanks are r = 10 - sqrt(3) |s|, with r
+// the radius from its axis and s the distance along it from the mid-plane.
+// A whole turn sweeps the wheel's solid of revolution about the z axis: a point at radius rho and height z is cut
+// when some point of the wheel at height z lies at radius rho. The wheel reaches out past the rod at every height,
+// so the cut is everything outside its least radius at that height. A point of the wheel at angle psi about its
+// axis, from the direction (-1, 0, 0) toward (0, -cos 20, sin 20), is (14 - r cos psi, s sin 20 - w cos 20,
+// 10 + w sin 20 + s cos 20) with w = r sin psi; at height z, s follows from w, and for given w the radius is least
+// on the flank, r as large as it goes. So the least radius is the least, over w, of a function of w alone: on the
+// rim (s = 0) w is fixed by z; on each flank it is found by three Newton steps from the rim's w, held to the stretch
+// of w that keeps s on that flank. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so and cut from the rod. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+s20 = sin(pi / 9);
+c20 = cos(pi / 9);
+t20 = tan(pi / 9);
+r3 = sqrt(3);
+sb = 2.5 * tan(pi / 6);
+rho = length(p.xy);
+height = p.z;
+wr = (height - 10) / s20;
+// Radius at height z of the flank point on side sg (sg = 1: s >= 0; sg = -1: s <= 0) at w.
+reachAt(w, sg) {
+  s = (height - 10 - w * s20) / c20;
+  big = 10 - r3 * sg * s;
+  return abs(w) > big ? 100 : length([14 - sqrt(max(big * big - w * w, 0)), s * s20 - w * c20]);
+}
+// One Newton step toward the least radius on the flank on side sg, held to [lo, hi].
+step(w, sg, lo, hi) {
+  s = (height - 10 - w * s20) / c20;
+  big = 10 - r3 * sg * s;
+  bp = r3 * sg * t20;
+  q = sqrt(max(big * big - w * w, 0.000001));
+  q1 = (big * bp - w) / q;
+  q2 = (bp * bp - 1 - q1 * q1) / q;
+  side = s * s20 - w * c20;
+  f1 = neg(2 * (14 - q) * q1) - 2 * side / c20;
+  f2 = 2 * q1 * q1 - 2 * (14 - q) * q2 + 2 / (c20 * c20);
+  return clamp(w - f1 / max(f2, 0.000001), lo, hi);
+}
+flank(lo, hi, sg) { return reachAt(step(step(step(wr, sg, lo, hi), sg, lo, hi), sg, lo, hi), sg); }
+rim = abs(wr) > 10 ? 100 : length([14 - sqrt(max(100 - wr * wr, 0)), wr * c20]);
+upper = flank((height - 10 - sb * c20) / s20, wr, 1);
+lower = flank(wr, (height - 10 + sb * c20) / s20, neg(1));
+grooved = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), min(rim, min(upper, lower)) - rho);
+grooved.box = [[-5, -5, 0], [5, 5, 20]];
+return grooved;

@@ -173,3 +173,4 @@
 "swept/frustum-screwed-across-ring-sector" = "no sweep of a solid (closed form: the least, over the turns that hold the cutter at the point's height, of the distance to its axis less its radius there, by Newton steps)"
 "swept/bar-end-turned-into-a-floor" = "no sweep of a solid (closed form: the block outside the least radius, at each height, of the bar's slices by its flat end and inner side)"
 "swept/creased-bar-turned-through-ring-sector" = "no sweep of a solid (closed form: the block outside the least radius, at each height, of the bar's two drafted pieces, each a clamped quadratic)"
+"swept/v-wheel-turned-once-round-rod" = "no sweep of a solid (closed form: the rod outside the wheel's least radius at each height, on its rim or by Newton steps on each flank)"
