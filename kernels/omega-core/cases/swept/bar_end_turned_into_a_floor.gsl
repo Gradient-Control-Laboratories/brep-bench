@@ -1,0 +1,37 @@
+// A curved block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 to 60 degrees, less everything a leaning bar passes
+// through as it turns about the z axis from -140 to 140 degrees, passing wholly through the block. The bar is the
+// rectangle 0 <= a' <= 3, |b'| <= 2 (a' = a cos 5 + b sin 5, b' = b cos 5 - a sin 5) in the plane through (10, 0, 0)
+// spanned by u = (cos 20, 0, -sin 20) and v = (0, 1, 0), carried 3 along n = (sin 20, 0, cos 20).
+// Turned wholly past the block, the bar cuts its whole solid of revolution there: a point at radius rho and height z
+// is cut when some point of the bar at height z lies at radius rho. At every height the block meets, the bar reaches
+// past rho = 12, so the cut is everything outside its least radius at that height: the distance from the axis to its
+// slice by the plane at height z. That least radius lies on the slice of its flat end (h = 0) or of its inner side
+// (a' = 0), each a segment, so it is the lesser of the distances from the axis to those two segments, each the
+// nearest point of a line clamped to the segment's ends. GSL has no sweep of a solid; the solid follows from the
+// motion by elementary geometry, written so and cut from the block. Its box is declared on the returned value, so
+// the mesh covers exactly the part.
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
+                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+c5 = cos(pi / 36);
+s5 = sin(pi / 36);
+c20 = cos(pi / 9);
+s20 = sin(pi / 9);
+rho = length(p.xy);
+height = p.z;
+// The flat end's slice at height z: a = -z / sin 20, b over the range that keeps (a', b') in the rectangle.
+a = neg(height) / s20;
+blo = max(neg(a * c5) / s5, (a * s5 - 2) / c5);
+bhi = min((3 - a * c5) / s5, (2 + a * s5) / c5);
+endReach = blo > bhi ? 100 : length([10 + a * c20, clamp(0, blo, max(blo, bhi))]);
+// The inner side's slice at height z: the point (10 + z tan 20 - b' sin 5 / cos 20, b' cos 5) for b' over the range
+// that keeps it on the side, 0 <= h <= 3.
+lo = max(-2, (height - 3 * c20) / (s5 * s20));
+hi = min(2, height / (s5 * s20));
+k = s5 / c20;
+reach0 = 10 + height * tan(pi / 9);
+bs = clamp(reach0 * k / (k * k + c5 * c5), lo, max(lo, hi));
+innerReach = lo > hi ? 100 : length([reach0 - k * bs, c5 * bs]);
+cutter = min((endReach - rho) * s20, (innerReach - rho) * c20);
+cut = differenceSharp(sector, cutter);
+cut.box = [[4, 0, -1], [12, 10.4, 1]];
+return cut;
