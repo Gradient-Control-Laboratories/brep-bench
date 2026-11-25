@@ -1,0 +1,69 @@
+// A gear blank, the disk of radius 22 about the y axis from y = 0 to y = 6 (pitch circle 20), less everything one rack
+// tooth passes through as the rack rolls on the pitch circle: the trapezoid in (x, z) with corners (18, +-0.842856)
+// and (24, +-3.026666), carried from y = -2 to y = 8, its pitch line x = 20 rolling without slipping from 60 degrees
+// on one side of (20, 0) to 60 on the other. The tooth spans the blank's thickness, so the cut is the same at every y.
+// In (x, z), at roll psi the rack's point (a, b) stands at R(psi) (a, b - 20 psi), so a point at radius r and angle
+// phi lies in the rack's frame at a = r cos(phi - psi), b = r sin(phi - psi) + 20 psi, and is cut when the least, over
+// psi, of the tooth's distance there is at most 0. That least lies at the roll's ends (where the tooth is clear of the
+// blank), where a flank's distance is stationary, where the tip's is (psi = phi: the root circle, radius 18), at a tip
+// corner's path, or where the tip and a flank are equally near from inside the tooth. A flank b = +-(B0 + a tan 20) is
+// stationary where cos(phi - psi -+ 20 deg) = 20 cos 20 / r (an involute of the base circle), in closed form; the tip
+// corners' paths and the tip-flank crossings are found by ten Newton steps from psi = phi. Every psi is held to the
+// roll and scored by the tooth's distance itself, so one that misses can only fall short. GSL has no sweep of a solid;
+// the solid follows from the motion by elementary geometry, written so and cut from the blank. Its box is declared on
+// the returned value, so the mesh covers exactly the part.
+t20 = tan(pi / 9);
+c20 = cos(pi / 9);
+b0 = 0.842856 - 18 * t20;
+span = pi / 3;
+r = length(p.xz);
+phi = atan(p.z, p.x);
+tooth(psi) {
+  d = phi - psi;
+  a = r * cos(d);
+  b = abs(r * sin(d) + 20 * psi);
+  e = [6, 2.18381];
+  w = [a - 18, b - 0.842856];
+  t = clamp(dot(w, e) / dot(e, e), 0, 1);
+  side = length(w - t * e);
+  tip = length([a - 18, max(b - 0.842856, 0)]);
+  base = length([a - 24, max(b - 3.026666, 0)]);
+  near = min(side, min(tip, base));
+  return a >= 18 && a <= 24 && b <= b0 + a * t20 ? neg(near) : near;
+}
+held(psi) { return clamp(psi, neg(span), span); }
+reach = acos(clamp(20 * c20 / max(r, 0.000000001), neg(1), 1));
+involute(sg, pm) { return r >= 20 * c20 ? tooth(held(phi - sg * pi / 9 - pm * reach)) : 1000; }
+flanks = min(min(involute(1, 1), involute(1, neg(1))), min(involute(neg(1), 1), involute(neg(1), neg(1))));
+cornerStep(psi, sb) {
+  d = phi - psi;
+  ex = r * cos(d) - 18;
+  ey = r * sin(d) + 20 * psi - sb * 0.842856;
+  a1 = r * sin(d);
+  b1 = 20 - r * cos(d);
+  f2 = a1 * a1 + b1 * b1 - ex * r * cos(d) - ey * r * sin(d);
+  return held(psi - (ex * a1 + ey * b1) / (f2 > 0.000001 ? f2 : 0.000001));
+}
+meetStep(psi, sb) {
+  d = phi - psi;
+  a = r * cos(d);
+  b = r * sin(d) + 20 * psi;
+  a1 = r * sin(d);
+  b1 = 20 - r * cos(d);
+  h1 = neg(a1) - (sb * b1 - a1 * t20) * c20;
+  return held(psi - (18 - a - (sb * b - b0 - a * t20) * c20) / (h1 < 0 ? min(h1, -0.000001) : max(h1, 0.000001)));
+}
+corner10(sb) {
+  return cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(
+         cornerStep(held(phi), sb), sb), sb), sb), sb), sb), sb), sb), sb), sb);
+}
+meet10(sb) {
+  return meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(
+         meetStep(held(phi), sb), sb), sb), sb), sb), sb), sb), sb), sb), sb);
+}
+corners = min(min(tooth(corner10(1)), tooth(corner10(neg(1)))), min(tooth(meet10(1)), tooth(meet10(neg(1)))));
+space = min(min(tooth(neg(span)), tooth(span)), min(tooth(held(phi)), min(flanks, corners)));
+blank = max(r - 22, abs(p.y - 3) - 3);
+cut = differenceSharp(blank, space);
+cut.box = [[neg(22), 0, neg(22)], [22, 6, 22]];
+return cut;
