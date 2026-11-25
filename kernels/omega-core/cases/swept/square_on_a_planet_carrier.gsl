@@ -1,0 +1,54 @@
+// The solid a square bar fills as it is carried round on a planet: the prism from z = 0 to z = 2 on the square of
+// side 2 centered at (5, 0), its center carried to 5 (cos t, sin t) and the bar turned about it by -2t, for t from 0
+// to 360 degrees. At time t the square's side k (k = 0 to 3) has outward normal at angle k 90 - 2t and lies
+// 5 cos(k 90 - 3t) + 1 from the origin along it, so the ray from the axis at angle phi crosses that side's line at
+// radius r_k(t) = (5 cos(k 90 - 3t) + 1) / cos(k 90 - 2t - phi): it enters the square at the greatest r_k over the
+// sides facing back along the ray and leaves at the least over those facing out. The motion turned by 30 degrees,
+// or mirrored in the x axis, is the same motion shifted in time, so the swept section is folded onto the wedge
+// 0 <= phi <= 15 degrees. There, along each ray, it is the stretch from the least entry radius over the motion to
+// the greatest exit radius. The least entry is at the corner where sides 2 and 3 meet (its trochoid); the greatest
+// exit is where side 0's r_0 is stationary (its envelope) or at the corner where sides 0 and 1 meet (its trochoid).
+// Each is found by three Newton steps from a start linear in phi, and scored by the true entry or exit radius at
+// the time it finds, so a time at which that side is not the one the ray crosses cannot widen the section. GSL has
+// no sweep of a solid; the solid follows from the motion by elementary geometry, written so. Its box is declared
+// on the returned value, so the mesh covers exactly the part.
+deg = pi / 180;
+wedge = pi / 6;
+rho = length(p.xy);
+turned = atan(p.y, p.x);
+f = abs(turned - wedge * floor(turned / wedge + 0.5));
+fd = f / deg;
+hh(k, t) { return 5 * cos(k * pi / 2 - 3 * t) + 1; }
+dd(k, t) { return cos(k * pi / 2 - 2 * t - f); }
+safe(d) { return abs(d) < 0.000000001 ? 0.000000001 : d; }
+rad(k, t) { return hh(k, t) / safe(dd(k, t)); }
+rad1(k, t) {
+  d = safe(dd(k, t));
+  return (15 * sin(k * pi / 2 - 3 * t) * d - hh(k, t) * 2 * sin(k * pi / 2 - 2 * t - f)) / (d * d);
+}
+rad2(k, t) {
+  d = safe(dd(k, t));
+  h = hh(k, t);
+  h1 = 15 * sin(k * pi / 2 - 3 * t);
+  d1 = 2 * sin(k * pi / 2 - 2 * t - f);
+  return (neg(45) * cos(k * pi / 2 - 3 * t) * d + 4 * h * cos(k * pi / 2 - 2 * t - f)) / (d * d)
+         - 2 * d1 * (h1 * d - h * d1) / (d * d * d);
+}
+meetStep(a, b, t) { den = rad1(a, t) - rad1(b, t); return t - (rad(a, t) - rad(b, t)) / (den < 0 ? min(den, -0.000001) : max(den, 0.000001)); }
+flatStep(k, t) { den = rad2(k, t); return t - rad1(k, t) / (den < 0 ? min(den, -0.000001) : max(den, 0.000001)); }
+entryAt(t) {
+  return max(max(dd(0, t) < 0 ? rad(0, t) : 0, dd(1, t) < 0 ? rad(1, t) : 0),
+             max(dd(2, t) < 0 ? rad(2, t) : 0, dd(3, t) < 0 ? rad(3, t) : 0));
+}
+exitAt(t) {
+  return min(min(dd(0, t) > 0 ? rad(0, t) : 1000, dd(1, t) > 0 ? rad(1, t) : 1000),
+             min(dd(2, t) > 0 ? rad(2, t) : 1000, dd(3, t) > 0 ? rad(3, t) : 1000));
+}
+ti = meetStep(2, 3, meetStep(2, 3, meetStep(2, 3, f + (7.92 - 0.528 * fd) * deg)));
+te = flatStep(0, flatStep(0, flatStep(0, f - 0.36 * fd * deg)));
+tc = meetStep(0, 1, meetStep(0, 1, meetStep(0, 1, f - 1.85 * (15 - fd) * deg)));
+inner = entryAt(ti) <= exitAt(ti) ? entryAt(ti) : 1000;
+outer = max(exitAt(te), exitAt(tc));
+swept = intersectSharp([inner - rho, rho - outer, abs(p.z - 1) - 1]);
+swept.box = [[-6.22, -6.22, 0], [6.22, 6.22, 2]];
+return swept;
