@@ -1,0 +1,57 @@
+// The solid a cube fills as it tumbles: the cube of edge 1.2 centered at (3, 0, 2). At t it is turned by t/4 about the
+// line A through (2, 0, 0) along z and then by -t about the line B through (0, 0.5, 0.5) along x, for t from -75 to
+// 75 degrees.
+// A point q is reached when, turned back (by t about B, then by -t/4 about A, to x(t)), it is in the cube: when the
+// least, over t, of the cube's distance max(|x(t) - (3, 0, 2)|) - 0.6 is at most 0. That distance is the greatest of
+// its six faces' plane distances, so its least lies at the motion's ends, where one face's plane distance is
+// stationary in t (that face's envelope), or where two faces' are equal (an edge's path). Each is found by eight
+// Newton steps, each at most 0.2 and its divisor kept at least 0.1 in size, from one of five turns spread evenly over
+// the motion; the fourteen faces and edges, with their starts, are those found needed against the least over a fine
+// sampling of t. Every t found is held to the motion and scored by the cube's distance itself, so one that misses can
+// only fall short. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+span = 5 * pi / 12;
+cb = [0, 0.5, 0.5];
+ca = [2, 0, 0];
+centre = [3, 0, 2];
+spin(u) { return [neg(u.y), u.x, 0]; }
+// The point turned back to t, and its first and second derivatives in t.
+aboutB(t) { w = p - cb; return [w.x, cos(t) * w.y - sin(t) * w.z, sin(t) * w.y + cos(t) * w.z] + cb; }
+aboutA(u, t) { a = neg(t) / 4; return [cos(a) * u.x - sin(a) * u.y, sin(a) * u.x + cos(a) * u.y, u.z]; }
+xt(t) { return aboutA(aboutB(t) - ca, t) + ca; }
+xt1(t) {
+  v = aboutB(t);
+  v1 = [0, cb.z - v.z, v.y - cb.y];
+  return aboutA(v1 - 0.25 * spin(v - ca), t);
+}
+xt2(t) {
+  v = aboutB(t);
+  v1 = [0, cb.z - v.z, v.y - cb.y];
+  v2 = [0, neg(v1.z), v1.y];
+  return aboutA(v2 - 0.5 * spin(v1) + 0.0625 * spin(spin(v - ca)), t);
+}
+cube(t) { w = xt(t) - centre; return max(max(abs(w.x), abs(w.y)), abs(w.z)) - 0.6; }
+held(t) { return clamp(t, neg(span), span); }
+// A face with outward normal n: its plane distance n . (x(t) - centre) - 0.6 made stationary.
+faceStep(t, n) { return held(t - clamp(dot(n, xt1(t)) / max(dot(n, xt2(t)), 0.1), neg(0.2), 0.2)); }
+// An edge where faces with normals a and b meet, m = a - b: their plane distances made equal, m . (x(t) - centre) = 0.
+edgeStep(t, m) {
+  h1 = dot(m, xt1(t));
+  return held(t - clamp(dot(m, xt(t) - centre) / (h1 < 0 ? min(h1, neg(0.1)) : max(h1, 0.1)), neg(0.2), 0.2));
+}
+face(t, n) { return cube(faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(t, n), n), n), n), n), n), n), n)); }
+edge(t, m) { return cube(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(t, m), m), m), m), m), m), m), m)); }
+early = neg(span);
+before = neg(span) / 2;
+after = span / 2;
+late = span;
+ends = min(cube(early), cube(late));
+first = min(min(edge(early, [1, neg(1), 0]), edge(early, [0, 1, 1])),
+            min(min(face(before, [neg(1), 0, 0]), edge(before, [1, neg(1), 0])),
+                min(edge(before, [1, 0, neg(1)]), edge(before, [1, 0, 1]))));
+middle = min(face(0, [0, 0, neg(1)]), edge(0, [0, 1, neg(1)]));
+second = min(min(min(edge(after, [1, 1, 0]), edge(after, [1, 0, neg(1)])), min(edge(after, [1, 0, 1]), edge(after, [0, 1, neg(1)]))),
+             min(edge(after, [0, 1, 1]), edge(late, [1, 0, 1])));
+swept = min(min(ends, middle), min(first, second));
+swept.box = [[2.16, neg(2.09), neg(0.82)], [3.73, 2.70, 2.87]];
+return swept;
