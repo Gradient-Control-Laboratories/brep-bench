@@ -1,0 +1,45 @@
+// A plate, the box from (-15, -15, 0) to (15, 15, 4), less everything a coil spring passes through as it slides,
+// without turning, along v = (3, 1, 18) from wholly below the plate to wholly above it. The spring is everything
+// within 0.4 of the helix H(s) = (2 cos s, 2 sin s, -12 + 1.5 s / 2 pi), s from 0 to 6 pi (three turns; its ends
+// are half balls).
+// The slide carries the spring wholly through, so a point is cut when the line through it along v comes within 0.4
+// of the helix: when the least, over s, of the distance from H(s) to that line is at most 0.4. Across the slide the
+// three turns lie nearly over one another, so that distance has a least near each turn: it is found, for each turn,
+// by four Newton steps on s from the point's angle about the axis once slid along v to that turn's mid-height, held
+// to that turn and half a turn either side; the helix's two ends are scored too. GSL has no sweep of a solid; the
+// solid follows from the motion by elementary geometry, written so and cut from the plate. Its box is declared on
+// the returned value, so the mesh covers exactly the part.
+v = [3, 1, 18];
+vh = v / length(v);
+k = 1.5 / (2 * pi);
+total = 6 * pi;
+gapAt(s) {
+  d = [2 * cos(s), 2 * sin(s), neg(12) + k * s] - p;
+  a = dot(d, vh);
+  return dot(d, d) - a * a;
+}
+step(s, lo, hi) {
+  d = [2 * cos(s), 2 * sin(s), neg(12) + k * s] - p;
+  d1 = [neg(2) * sin(s), 2 * cos(s), k];
+  d2 = [neg(2) * cos(s), neg(2) * sin(s), 0];
+  a = dot(d, vh);
+  a1 = dot(d1, vh);
+  a2 = dot(d2, vh);
+  f1 = 2 * dot(d, d1) - 2 * a * a1;
+  f2 = 2 * (dot(d1, d1) + dot(d, d2)) - 2 * (a1 * a1 + a * a2);
+  return clamp(s - f1 / (f2 > 0.000001 ? f2 : 0.000001), lo, hi);
+}
+turnLeast(n) {
+  slid = p + ((neg(12) + 1.5 * n + 0.75 - p.z) / 18) * v;
+  around = atan(slid.y, slid.x);
+  s0 = 2 * pi * n + around - 2 * pi * floor(around / (2 * pi));
+  lo = max(0, 2 * pi * n - pi);
+  hi = min(total, 2 * pi * (n + 1) + pi);
+  return gapAt(step(step(step(step(s0, lo, hi), lo, hi), lo, hi), lo, hi));
+}
+least = min(min(gapAt(0), gapAt(total)), min(turnLeast(0), min(turnLeast(1), turnLeast(2))));
+hole = sqrt(max(least, 0)) - 0.4;
+plate = max(max(abs(p.x) - 15, abs(p.y) - 15), abs(p.z - 2) - 2);
+punched = differenceSharp(plate, hole);
+punched.box = [[neg(15), neg(15), 0], [15, 15, 4]];
+return punched;
