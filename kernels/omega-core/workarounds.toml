@@ -186,3 +186,4 @@
 "swept/ring-carried-along-a-spline" = "no sweep of a solid (closed form: the least of the ring's distance over the curve, at its ends or where the distance to its tube's center circle is stationary, front, back and bottom, by Newton steps)"
 "swept/bull-nose-carried-along-a-spline" = "no sweep of a solid (closed form: the least of the mill's distance over the curve, at its ends or where its side or rounded corner is stationary, by capped Newton steps)"
 "swept/rack-cut-tooth-space" = "no sweep of a solid (closed form: the least of the tooth's distance over the roll, at its flanks' involutes and the root circle in closed form, and its tip corners' paths and tip-flank crossings by Newton steps)"
+"swept/straight-bevel-gear-cut-by-its-pinion" = "no sweep of a solid (closed form: the least, over the turns, of the tooth's plane distances at the point turned back, at its flanks' and tip's envelopes and the flank-tip edges' paths by Newton steps)"

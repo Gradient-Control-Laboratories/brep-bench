@@ -1,0 +1,79 @@
+// A bevel gear blank, the solid of revolution about the z axis of the quadrilateral in (rho, z) with corners
+// (30.894427, 13.211146), (27.316718, 20.366563), (18.372447, 15.894427), (21.683489, 9.272343), less everything one
+// straight-sided pinion tooth passes through as the pinion turns by t about the x axis and the gear by -t/2 about the
+// z axis, t from -60 to 60 degrees: seen from the blank, the tooth at t is turned by t about the x axis and then by
+// t/2 about the z axis. The tooth is the frustum of the pyramid with apex O over the trapezoid P + u d + w (0, 1, 0),
+// |u| <= 2.5, |w| <= pi/2 - u tan 20, P = (30, 0, 15), d = (-1, 0, 2)/sqrt 5, cut off square to (2, 0, 1)/sqrt 5 at
+// 15 sqrt 5 - 12 and 15 sqrt 5 + 2 from O.
+// Its four sides are planes through O (its flanks, its tip and its base), and over the blank, whose points lie from
+// 23.5 to 34.1 from O, its ends never reach: there it is the set where the greatest of the four planes' signed
+// distances, g, is at most 0. Both turns hold O still, so a point q is cut when the least, over t, of g at
+// x(t) = R_x(-t) R_z(-t/2) q is at most 0. That least lies at the motion's ends, where one plane's distance is
+// stationary in t (the envelope of a flank or of the tip), or where a flank's and the tip's distances are equal (the
+// path of the edge they share); the base stays outside the blank. Each is found by eight Newton steps from t = 0.576
+// times the point's azimuth about the z axis, their divisors kept at least 1 in size, held to the motion and scored
+// by g itself, so one that misses can only fall short. GSL has no sweep of a solid; the
+// solid follows from the motion by elementary geometry, written so and cut from the blank. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+span = pi / 3;
+nPlus = [neg(0.192131851094), 0.938783996321, 0.285954471982];
+nMinus = [neg(0.192131851094), neg(0.938783996321), 0.285954471982];
+nTip = [neg(0.51245873728), 0, 0.858711850731];
+nBase = [0.379494238217, 0, neg(0.925194100262)];
+// The point turned back by t, and its first and second derivatives in t.
+pair(t) {
+  a = neg(t) / 2;
+  return [cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y];
+}
+xt(t) {
+  v = pair(t);
+  b = neg(t);
+  return [v.x, cos(b) * v.y - sin(b) * p.z, sin(b) * v.y + cos(b) * p.z];
+}
+xt1(t) {
+  v = pair(t);
+  b = neg(t);
+  y1p = neg(v.x) / 2;
+  return [v.y / 2, sin(b) * v.y + cos(b) * p.z + cos(b) * y1p, neg(cos(b)) * v.y + sin(b) * p.z + sin(b) * y1p];
+}
+xt2(t) {
+  v = pair(t);
+  b = neg(t);
+  y1p = neg(v.x) / 2;
+  y1pp = neg(v.y) / 4;
+  return [neg(v.x) / 4, neg(cos(b)) * v.y + 2 * sin(b) * y1p + sin(b) * p.z + cos(b) * y1pp,
+          neg(sin(b)) * v.y - 2 * cos(b) * y1p - cos(b) * p.z + sin(b) * y1pp];
+}
+tooth(t) {
+  x = xt(t);
+  return max(max(dot(x, nPlus), dot(x, nMinus)), max(dot(x, nTip), dot(x, nBase)));
+}
+held(t) { return clamp(t, neg(span), span); }
+faceStep(t, n) { return held(t - dot(xt1(t), n) / max(dot(xt2(t), n), 1)); }
+edgeStep(t, n) {
+  h1 = dot(xt1(t), n);
+  return held(t - dot(xt(t), n) / (h1 < 0 ? min(h1, -1) : max(h1, 1)));
+}
+face8(t, n) { return faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(t, n), n), n), n), n), n), n), n); }
+edge8(t, n) { return edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(t, n), n), n), n), n), n), n), n); }
+start = held(0.576 * atan(p.y, p.x));
+faces = min(min(tooth(face8(start, nPlus)), tooth(face8(start, nMinus))), tooth(face8(start, nTip)));
+edges = min(tooth(edge8(start, nPlus - nTip)), tooth(edge8(start, nMinus - nTip)));
+swept = min(min(tooth(neg(span)), tooth(span)), min(faces, edges));
+// The blank: the quadrilateral in (rho, z), its corners counterclockwise.
+side(q, a, b) {
+  e = b - a;
+  w = q - a;
+  return length(w - clamp(dot(w, e) / dot(e, e), 0, 1) * e);
+}
+inside(q, a, b) { e = b - a; w = q - a; return e.x * w.y - e.y * w.x >= 0; }
+c0 = [30.894427, 13.211146];
+c1 = [27.316718, 20.366563];
+c2 = [18.372447, 15.894427];
+c3 = [21.683489, 9.272343];
+rz = [length(p.xy), p.z];
+rim = min(min(side(rz, c0, c1), side(rz, c1, c2)), min(side(rz, c2, c3), side(rz, c3, c0)));
+blank = inside(rz, c0, c1) && inside(rz, c1, c2) && inside(rz, c2, c3) && inside(rz, c3, c0) ? neg(rim) : rim;
+cut = differenceSharp(blank, swept);
+cut.box = [[neg(30.9), neg(30.9), 9.27], [30.9, 30.9, 20.37]];
+return cut;
