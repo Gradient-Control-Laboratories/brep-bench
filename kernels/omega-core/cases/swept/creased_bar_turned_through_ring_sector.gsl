@@ -1,0 +1,33 @@
+// A curved block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 to 60 degrees, less everything a creased bar passes
+// through as it turns about the z axis from -140 to 140 degrees, passing wholly through the block. The bar is every
+// point a u + b v + h n, u = (1, 0, 0), v = (0, cos 20, -sin 20), n = (0, sin 20, cos 20), with |h| <= 4,
+// 10 + |h| tan 2 <= a <= 13 - |h| tan 2 and |b| <= 2 - |h| tan 2: two drafted pieces meeting at the crease h = 0.
+// Turned wholly past the block, the bar cuts its whole solid of revolution there: a point at radius rho and height z
+// is cut when some point of the bar at height z lies at radius rho. The bar reaches past rho = 12 at every height the
+// block meets, so the cut is everything outside its least radius at that height. In the plane across u, (y, z) is
+// (b, h) turned by 20 degrees, so at height z each piece's points are a line in y; the nearest to the axis lies on
+// its drafted inner side, a = 10 + |h| tan 2, at radius sqrt(a^2 + y^2), a convex quadratic in y whose least is
+// found in closed form and clamped to the stretch of y that keeps the point on the piece. GSL has no sweep of a
+// solid; the solid follows from the motion by elementary geometry, written so and cut from the block. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
+                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+s20 = sin(pi / 9);
+c20 = cos(pi / 9);
+t2 = tan(pi / 90);
+rho = length(p.xy);
+height = p.z;
+// Least radius at this height of the piece on side sg of the crease (sg = 1: 0 <= h <= 4; sg = -1: -4 <= h <= 0).
+reachOf(lo, hi, sg) {
+  ys = neg(sg * (10 + sg * t2 * c20 * height) * t2 * s20) / (1 + t2 * t2 * s20 * s20);
+  y = clamp(ys, lo, max(lo, hi));
+  h = s20 * y + c20 * height;
+  return lo > hi ? 100 : length([10 + abs(h) * t2, y]);
+}
+upper = reachOf(max(neg(c20 * height) / s20, (2 - t2 * c20 * height - s20 * height) / (t2 * s20 - c20)),
+                min((4 - c20 * height) / s20, (2 + s20 * height - t2 * c20 * height) / (c20 + t2 * s20)), 1);
+lower = reachOf(max((neg(4) - c20 * height) / s20, neg(2 + t2 * c20 * height - s20 * height) / (c20 + t2 * s20)),
+                min(neg(c20 * height) / s20, (2 + t2 * c20 * height + s20 * height) / (c20 - t2 * s20)), neg(1));
+grooved = differenceSharp(sector, min(upper, lower) - rho);
+grooved.box = [[4, 0, -1], [12, 10.4, 1]];
+return grooved;
