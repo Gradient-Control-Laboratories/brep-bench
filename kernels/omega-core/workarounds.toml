@@ -175,3 +175,4 @@
 "swept/creased-bar-turned-through-ring-sector" = "no sweep of a solid (closed form: the block outside the least radius, at each height, of the bar's two drafted pieces, each a clamped quadratic)"
 "swept/v-wheel-turned-once-round-rod" = "no sweep of a solid (closed form: the rod outside the wheel's least radius at each height, on its rim or by Newton steps on each flank)"
 "swept/square-on-a-planet-carrier" = "no sweep of a solid (closed form: along each ray, folded onto a 15 degree wedge, from the least entry radius to the greatest exit radius over the motion, at a corner's trochoid or a side's envelope found by Newton steps)"
+"swept/cone-spun-about-a-line-through-it" = "no sweep of a solid (closed form: the least of the cone's field over the arc each point turns back through, at the arc's ends, where it is stationary or where two of its terms meet, each in closed form)"
