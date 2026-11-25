@@ -1,0 +1,44 @@
+// A rod, the cylinder of radius 5 about the z axis from z = 0 to z = 20, less everything a drafted bar of slotted
+// section passes through, screwed about the z axis, right-handed, rising 6 a turn, from wholly below the rod to wholly
+// above it. The bar runs from x = 12 to x = 4; in the plane at x its section is the slot of half-width
+// R(x) = 1 - (12 - x) tan 3 about the segment |y| <= 1.5, z = 0.
+// The program runs past both ends of the rod, so the cut is unchanged by the screw: it depends only on rho and on
+// zeta = z - 6 phi / 2 pi, taken within half a lead of 0. At radius rho the bar holds the points at angle w (from +x)
+// with x = rho cos w >= 4 and heights up to top(w) = sqrt(R^2 - max(rho sin w - 1.5, 0)^2); screwed, the groove
+// there is |zeta| <= Z(rho), the greatest of top(w) + 6 w / 2 pi over w >= 0 (the bar is symmetric in y and in z).
+// That greatest lies where the bar's tip plane x = 4 cuts the circle, or where it is stationary over the slot's
+// round end, found by three Newton steps held to that end; both are scored, and Z is the greater. GSL has no sweep
+// of a solid; the solid follows from the motion by elementary geometry, written so and cut from the rod. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+t3 = tan(pi / 60);
+lead = 6 / (2 * pi);
+rho = length(p.xy);
+r = max(rho, 4);
+zeta = p.z - lead * atan(p.y, p.x);
+zeta0 = zeta - 6 * floor(zeta / 6 + 0.5);
+reachAt(w) {
+  half = 1 - (12 - r * cos(w)) * t3;
+  e = max(r * sin(w) - 1.5, 0);
+  return sqrt(max(half * half - e * e, 0)) + lead * w;
+}
+tipW = acos(min(4 / r, 1));
+endW = min(asin(min(1.5 / r, 1)), tipW);
+step(w) {
+  half = 1 - (12 - r * cos(w)) * t3;
+  h1 = neg(r * sin(w) * t3);
+  h2 = neg(r * cos(w) * t3);
+  e = r * sin(w) - 1.5;
+  e1 = r * cos(w);
+  e2 = neg(r * sin(w));
+  q = max(half * half - e * e, 0.000000000001);
+  q1 = 2 * (half * h1 - e * e1);
+  q2 = 2 * (h1 * h1 + half * h2 - e1 * e1 - e * e2);
+  f1 = q1 / (2 * sqrt(q)) + lead;
+  f2 = q2 / (2 * sqrt(q)) - q1 * q1 / (4 * q * sqrt(q));
+  return clamp(w - f1 / min(f2, -0.000001), endW, tipW);
+}
+roundW = step(step(step(clamp(asin(min(1.62 / r, 1)), endW, tipW))));
+groove = max(4 - rho, abs(zeta0) - max(reachAt(tipW), reachAt(roundW)));
+threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), groove);
+threaded.box = [[-5, -5, 0], [5, 5, 20]];
+return threaded;
