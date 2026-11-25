@@ -1,0 +1,72 @@
+// A worm wheel blank, the disk of radius 32 about the z axis from z = -6 to z = 6, less everything its worm's thread
+// passes through as the worm turns by t about the line through (0, 40, 0) along the x axis and the wheel by t/30
+// about the z axis, t from 0 to 60 pi. With r the distance from the worm's axis and theta the angle about it, the
+// thread is 7.5 <= r <= 12.5 and |xi| <= pi/2 - (r - 10) tan 20, xi = x - theta reduced by a multiple of 2 pi.
+// Turning the thread by t about its axis is sliding it by -t along it, so, seen from the wheel at its turn
+// psi = t/30, a point q lies in the thread's frame at (X, Y) = R(psi) (q.x, q.y) + (30 psi, 0), at its own height z:
+// a planar motion, rolling the thread's pitch line on the wheel's pitch circle of radius 30. There, taking theta from
+// -y so that it does not jump at z = 0, xi = X - pi + atan(z, 40 - Y). The wheel turned by 12 degrees is the motion
+// shifted by one turn of the worm, so q is folded onto the 12 degrees about the space centred at 84 degrees, the one
+// the thread's tooth at xi near 0 rolls through about psi = 6 degrees; only that tooth reaches it. q is cut when the
+// least, over psi, of the tooth's g = max(|xi| - (pi/2 - (r - 10) tan 20), r - 12.5, 7.5 - r) is at most 0. That
+// least lies at the stretch's ends, where the tip's r is least (psi = atan(q.x, q.y), the root circle, in closed
+// form), where a flank's is stationary (its envelope), or where a flank meets the tip (a tip corner's path). Those
+// are found by six Newton steps, their divisors kept at least 1 in size, from psi = 6 degrees less q's folded
+// azimuth; all are held to the stretch and scored by g itself, so one that misses can only fall short. GSL has no
+// sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the blank. Its
+// box is declared on the returned value, so the mesh covers exactly the part.
+t20 = tan(pi / 9);
+centre = 84 * pi / 180;
+pitch = pi / 15;
+lo = neg(0.6);
+hi = 0.9;
+height = p.z;
+rho = length(p.xy);
+around = atan(p.y, p.x) - centre;
+offset = around - pitch * floor(around / pitch + 0.5);
+qx = rho * cos(centre + offset);
+qy = rho * sin(centre + offset);
+held(psi) { return clamp(psi, lo, hi); }
+// In the thread's frame at psi: xi, its first two derivatives, r and its first two derivatives.
+parts(psi) {
+  c = cos(psi);
+  s = sin(psi);
+  bigX = c * qx - s * qy + 30 * psi;
+  bigY = s * qx + c * qy;
+  x1 = 30 - s * qx - c * qy;
+  y1 = c * qx - s * qy;
+  x2 = s * qy - c * qx;
+  y2 = neg(s * qx + c * qy);
+  dd = 40 - bigY;
+  rr = dd * dd + height * height;
+  r = sqrt(rr);
+  r1 = neg(dd * y1) / r;
+  r2 = (y1 * y1 - dd * y2) / r - r1 * r1 / r;
+  xi = bigX - pi + atan(height, dd);
+  xi1 = x1 + height * y1 / rr;
+  xi2 = x2 + height * (y2 * rr + 2 * dd * y1 * y1) / (rr * rr);
+  return [xi, xi1, xi2, r, r1, r2];
+}
+thread(psi) {
+  q = parts(psi);
+  return max(max(abs(q[0]) - (pi / 2 - (q[3] - 10) * t20), q[3] - 12.5), 7.5 - q[3]);
+}
+flankStep(psi, sg) {
+  q = parts(psi);
+  return held(psi - (sg * q[1] + q[4] * t20) / max(sg * q[2] + q[5] * t20, 1));
+}
+cornerStep(psi, sg) {
+  q = parts(psi);
+  h1 = sg * q[1] + q[4] * t20 - q[4];
+  return held(psi - (sg * q[0] - (pi / 2 - (q[3] - 10) * t20) - (q[3] - 12.5)) / (h1 < 0 ? min(h1, -1) : max(h1, 1)));
+}
+flank6(psi, sg) { return flankStep(flankStep(flankStep(flankStep(flankStep(flankStep(psi, sg), sg), sg), sg), sg), sg); }
+corner6(psi, sg) { return cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(psi, sg), sg), sg), sg), sg), sg); }
+start = held(pi / 30 - offset);
+flanks = min(thread(flank6(start, 1)), thread(flank6(start, neg(1))));
+corners = min(thread(corner6(start, 1)), thread(corner6(start, neg(1))));
+swept = min(min(min(thread(lo), thread(hi)), thread(held(atan(qx, qy)))), min(flanks, corners));
+blank = max(rho - 32, abs(height) - 6);
+cut = differenceSharp(blank, swept);
+cut.box = [[neg(32), neg(32), neg(6)], [32, 32, 6]];
+return cut;
