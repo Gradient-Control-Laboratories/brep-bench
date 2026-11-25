@@ -1,0 +1,83 @@
+// A block, the box from (-6, -6, -8) to (36, 26, 0), less everything a square key passes through as a frame carries
+// it along the cubic Bezier curve with control points (0, 0), (10, 0), (20, 20), (30, 20) in the plane z = 0: the
+// box |x| <= 1.5, |y| <= 0.8, -1.5 <= z <= 2.5 in the frame whose origin is the curve's point B(u), whose x axis is
+// its tangent and whose z axis is straight up. With its control points evenly spaced in x, the curve is
+// B(u) = (30 u, 60 u^2 - 40 u^3), u from 0 to 1.
+// The frame only turns about the vertical, so a point keeps its height, and the key's section is the same at every
+// height the block holds below its bottom: the cut is a region of the plane carried from z = -1.5 up. A point q lies
+// in the key's frame at l(u) = R(-theta(u)) (q - B(u)), theta the tangent's angle, and is cut when the least over u
+// of the rectangle's distance at l(u) is at most 0. That least lies at the curve's ends, at the point of the curve
+// nearest q (where l's y is stationary, l's x being 0 there: the sides' envelope, the curve offset by 0.8), where a
+// corner's distance is stationary (its path, which digs past the sides where the curve bends), or where a side and an
+// end are equally near from inside the key. The nearest point is found by six Newton steps from u = x / 30; the
+// corners and crossings by six Newton steps from it shifted by the corner's distance along the curve; all held to
+// the curve and scored by the rectangle's distance itself, so one that misses can only fall short. (The ends' own
+// envelopes lie a radius of curvature, at least 7.5, from the curve, far outside the key.) GSL has no sweep of a
+// solid; the solid follows from the motion by elementary geometry, written so and cut from the block. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+hx = 1.5;
+hy = 0.8;
+qx = p.x;
+qy = p.y;
+// The curve's height, speed and tangent angle at u, and their derivatives.
+cy(u) { return 60 * u * u - 40 * u * u * u; }
+cy1(u) { return 120 * u - 120 * u * u; }
+cy2(u) { return 120 - 240 * u; }
+speed(u) { return sqrt(900 + cy1(u) * cy1(u)); }
+turn1(u) { return 30 * cy2(u) / (900 + cy1(u) * cy1(u)); }
+turn2(u) {
+  s2 = 900 + cy1(u) * cy1(u);
+  return 30 * (neg(240) * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
+}
+// The point's place in the key's frame at u, and its first and second derivatives in u.
+local(u) {
+  a = atan(cy1(u), 30);
+  d = [qx - 30 * u, qy - cy(u)];
+  return [cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x];
+}
+local1(u) { l = local(u); return [neg(speed(u)) + turn1(u) * l.y, neg(turn1(u)) * l.x]; }
+local2(u) {
+  l = local(u);
+  l1 = local1(u);
+  return [neg(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, neg(turn2(u)) * l.x - turn1(u) * l1.x];
+}
+key(u) {
+  l = local(u);
+  d = [abs(l.x) - hx, abs(l.y) - hy];
+  return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+}
+held(u) { return clamp(u, 0, 1); }
+signedAway(v) { return v < 0 ? min(v, -0.000001) : max(v, 0.000001); }
+nearStep(u) {
+  dx = qx - 30 * u;
+  dy = qy - cy(u);
+  return held(u - (dx * 30 + dy * cy1(u)) / signedAway(dy * cy2(u) - 900 - cy1(u) * cy1(u)));
+}
+cornerStep(u, c) {
+  e = local(u) - c;
+  l1 = local1(u);
+  f1 = dot(l1, l1) + dot(e, local2(u));
+  return held(u - dot(e, l1) / (f1 > 0.000001 ? f1 : 0.000001));
+}
+meetStep(u, sx, sy) {
+  l = local(u);
+  l1 = local1(u);
+  return held(u - (sx * l.x - sy * l.y - (hx - hy)) / signedAway(sx * l1.x - sy * l1.y));
+}
+nearest = nearStep(nearStep(nearStep(nearStep(nearStep(nearStep(held(qx / 30)))))));
+corner(sx, sy) {
+  c = [sx * hx, sy * hy];
+  u0 = held(nearest + sx * hx / speed(nearest));
+  return key(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(u0, c), c), c), c), c), c));
+}
+meet(sx, sy) {
+  u0 = held(nearest + sx * hx / speed(nearest));
+  return key(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(u0, sx, sy), sx, sy), sx, sy), sx, sy), sx, sy), sx, sy));
+}
+corners = min(min(corner(1, 1), corner(1, neg(1))), min(corner(neg(1), 1), corner(neg(1), neg(1))));
+meets = min(min(meet(1, 1), meet(1, neg(1))), min(meet(neg(1), 1), meet(neg(1), neg(1))));
+section = min(min(key(0), key(1)), min(key(nearest), min(corners, meets)));
+block = max(max(abs(p.x - 15) - 21, abs(p.y - 10) - 16), abs(p.z + 4) - 4);
+grooved = differenceSharp(block, max(section, neg(1.5) - p.z));
+grooved.box = [[neg(6), neg(6), neg(8)], [36, 26, 0]];
+return grooved;

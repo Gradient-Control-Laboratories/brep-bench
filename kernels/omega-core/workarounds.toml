@@ -182,3 +182,4 @@
 "swept/spline-bar-screwed-through-rod" = "no sweep of a solid (closed form: the groove |zeta| <= Z(rho), Z the greatest screwed height of the section at that radius, by Newton steps on the spline's first span, written out as its cubic)"
 "swept/plus-cut-wheel" = "no sweep of a solid (closed form: folded onto a 30 degree wedge, the least of one arm's distance over its pass, at its side's envelope, tip, corner trochoid or side-tip meeting by Newton steps, or the pass's ends)"
 "swept/coil-spring-pushed-aslant-through-plate" = "no sweep of a solid (closed form: points whose line along the push comes within 0.4 of the helix, the least distance found per turn by Newton steps, plus the helix's ends)"
+"swept/key-carried-along-a-spline" = "no sweep of a solid (closed form: the least of the key's section distance over the curve, at its ends, the nearest point, the corners' paths and the side-end crossings by Newton steps)"
