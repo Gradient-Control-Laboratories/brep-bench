@@ -1,0 +1,109 @@
+// The straight bevel case's blank, the solid of revolution about the z axis of the quadrilateral in (rho, z) with
+// corners (30.894427, 13.211146), (27.316718, 20.366563), (18.372447, 15.894427), (21.683489, 9.272343), less
+// everything a hypoid pinion's tooth passes through: that case's tooth (the frustum of the pyramid with apex O over the
+// trapezoid P + u d + w (0, 1, 0), |u| <= 2.5, |w| <= pi/2 - u tan 20, P = (30, 0, 15), d = (-1, 0, 2)/sqrt 5, cut off
+// square to g = (2, 0, 1)/sqrt 5 at 15 sqrt 5 - 12 and 15 sqrt 5 + 2 from O) turned by phi about the z axis,
+// sin phi = 24 / (75 - 5 sqrt 5), carried as the pinion turns by t about the line through (0, 12, 0) along the x axis
+// and the gear by -7t/15 about the z axis, t from -70 to 70 degrees.
+// The tooth is the set where the greatest of its six planes' signed distances (two flanks, tip and base through O,
+// and its two ends square to g) is at most 0. A point q is cut when the least, over t, of that greatest at
+// x(t) = R_z(-phi) (R_x(-t) (R_z(-7t/15) q - c) + c), c = (0, 12, 0), is at most 0. That least lies at the motion's
+// ends, where one plane's distance is stationary in t (the envelope of a flank or of the tip), or where two
+// neighbouring planes' distances are equal (the path of an edge: a flank's with the tip, the base or an end, or the
+// base's with an end); the turns have no point in common, so the tooth's ends and base reach the blank. Each is found
+// by six Newton steps, their divisors kept at least 1 in size, from a start linear in the point's azimuth less phi,
+// its distance from the z axis and its height, fitted to where that face or edge is found to touch; those that touch
+// over a wider spread of t start 0.4 either side, and the rarely touching flank-base edge at 0.5 either side and on
+// it. All are held to the motion and scored by the tooth's distance itself, so one that misses can only fall short.
+// GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
+// blank. Its box is declared on the returned value, so the mesh covers exactly the part.
+span = 7 * pi / 18;
+s5 = sqrt(5);
+phi = asin(24 / (75 - 5 * s5));
+k = 7 / 15;
+gh = [2, 0, 1] / s5;
+farEnd = 15 * s5 + 2;
+nearEnd = 15 * s5 - 12;
+nPlus = [neg(0.192131851094), 0.938783996321, 0.285954471982];
+nMinus = [neg(0.192131851094), neg(0.938783996321), 0.285954471982];
+nTip = [neg(0.51245873728), 0, 0.858711850731];
+nBase = [0.379494238217, 0, neg(0.925194100262)];
+cp = cos(phi);
+sp = sin(phi);
+turnBack(v) { return [cp * v.x + sp * v.y, cp * v.y - sp * v.x, v.z]; }
+// The point turned back by the gear, then by the pinion about its axis, then by phi; and its derivatives in t.
+gearBack(t) { a = neg(k * t); return [cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y - 12, p.z]; }
+xt(t) {
+  w = gearBack(t);
+  b = neg(t);
+  return turnBack([w.x, cos(b) * w.y - sin(b) * w.z + 12, sin(b) * w.y + cos(b) * w.z]);
+}
+xt1(t) {
+  w = gearBack(t);
+  v1 = [k * (w.y + 12), neg(k) * w.x];
+  b = neg(t);
+  return turnBack([v1.x, cos(b) * v1.y + sin(b) * w.y + cos(b) * w.z, sin(b) * v1.y - cos(b) * w.y + sin(b) * w.z]);
+}
+xt2(t) {
+  w = gearBack(t);
+  v1 = [k * (w.y + 12), neg(k) * w.x];
+  v2 = [neg(k * k) * w.x, neg(k * k) * (w.y + 12)];
+  b = neg(t);
+  return turnBack([v2.x, 2 * sin(b) * v1.y + cos(b) * v2.y - cos(b) * w.y + sin(b) * w.z,
+                   neg(2) * cos(b) * v1.y + sin(b) * v2.y - sin(b) * w.y - cos(b) * w.z]);
+}
+tooth(t) {
+  x = xt(t);
+  s = dot(x, gh);
+  return max(max(max(dot(x, nPlus), dot(x, nMinus)), max(dot(x, nTip), dot(x, nBase))), max(s - farEnd, nearEnd - s));
+}
+held(t) { return clamp(t, neg(span), span); }
+// A face's envelope: Newton on the derivative of its distance n . x(t).
+faceStep(t, n) { return held(t - dot(xt1(t), n) / max(dot(xt2(t), n), 1)); }
+face6(t, n) { return faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(t, n), n), n), n), n), n); }
+// An edge's path: Newton on n . x(t) + off = 0, the difference of two planes' distances.
+edgeStep(t, n, off) {
+  h1 = dot(xt1(t), n);
+  return held(t - (dot(xt(t), n) + off) / (h1 < 0 ? min(h1, -1) : max(h1, 1)));
+}
+edge6(t, n, off) { return edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(t, n, off), n, off), n, off), n, off), n, off), n, off); }
+az = atan(p.y, p.x) - phi;
+rho = length(p.xy);
+fit(c) { return held(c.x * az + c.y * rho + c.z * p.z + c.w); }
+fPlus = fit([1.45425, 0.08223, neg(0.12294), neg(0.50548)]);
+faces = min(min(tooth(face6(held(fPlus - 0.4), nPlus)), tooth(face6(held(fPlus + 0.4), nPlus))),
+            min(tooth(face6(fit([2.10589, neg(0.02538), 0.14654, neg(1.30617)]), nMinus)),
+                tooth(face6(fit([2.97765, 0.04211, 0.01317, neg(1.18833)]), nTip))));
+plusOut = fit([neg(2.12575), 0.07621, neg(0.08292), neg(0.6183)]);
+plusTip = fit([neg(5.46138), neg(0.11744), 0.22857, neg(0.36994)]);
+minusTip = fit([neg(3.3529), 0.08136, neg(0.11588), neg(0.29666)]);
+plusBase = fit([0.713, 0, 0, 0.102]);
+wide = min(min(min(tooth(edge6(held(plusOut - 0.4), nPlus - gh, farEnd)), tooth(edge6(held(plusOut + 0.4), nPlus - gh, farEnd))),
+               min(tooth(edge6(held(plusTip - 0.4), nPlus - nTip, 0)), tooth(edge6(held(plusTip + 0.4), nPlus - nTip, 0)))),
+           min(tooth(edge6(held(minusTip - 0.4), nMinus - nTip, 0)), tooth(edge6(held(minusTip + 0.4), nMinus - nTip, 0))));
+rare = min(min(tooth(edge6(held(plusBase - 0.5), nPlus - nBase, 0)), tooth(edge6(plusBase, nPlus - nBase, 0))),
+           tooth(edge6(held(plusBase + 0.5), nPlus - nBase, 0)));
+ends = min(min(tooth(edge6(fit([neg(2.71375), neg(0.14699), neg(0.05744), 3.47093]), nPlus + gh, neg(nearEnd))),
+               tooth(edge6(fit([neg(2.87944), neg(0.07847), neg(0.07352), 3.67843]), nMinus - gh, farEnd))),
+           min(tooth(edge6(fit([2.61253, neg(0.13628), neg(0.14034), 4.17324]), nMinus + gh, neg(nearEnd))),
+               min(tooth(edge6(fit([0.50206, neg(0.02813), neg(0.15245), 3.211]), nBase - gh, farEnd)),
+                   tooth(edge6(fit([0.36348, neg(0.25983), 0.13863, 3.93431]), nBase + gh, neg(nearEnd))))));
+baseMinus = tooth(edge6(fit([3.73753, neg(0.06782), neg(0.4533), 5.98565]), nMinus - nBase, 0));
+swept = min(min(min(tooth(neg(span)), tooth(span)), min(faces, wide)), min(min(rare, ends), baseMinus));
+// The blank: the quadrilateral in (rho, z), its corners counterclockwise.
+side(q, a, b) {
+  e = b - a;
+  w = q - a;
+  return length(w - clamp(dot(w, e) / dot(e, e), 0, 1) * e);
+}
+inside(q, a, b) { e = b - a; w = q - a; return e.x * w.y - e.y * w.x >= 0; }
+c0 = [30.894427, 13.211146];
+c1 = [27.316718, 20.366563];
+c2 = [18.372447, 15.894427];
+c3 = [21.683489, 9.272343];
+rz = [rho, p.z];
+rim = min(min(side(rz, c0, c1), side(rz, c1, c2)), min(side(rz, c2, c3), side(rz, c3, c0)));
+blank = inside(rz, c0, c1) && inside(rz, c1, c2) && inside(rz, c2, c3) && inside(rz, c3, c0) ? neg(rim) : rim;
+cut = differenceSharp(blank, swept);
+cut.box = [[neg(30.9), neg(30.9), 9.27], [30.9, 30.9, 20.37]];
+return cut;
