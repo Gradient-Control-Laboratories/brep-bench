@@ -1,0 +1,61 @@
+// A curved block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 to 60 degrees, less everything a leaning drum passes
+// through, screwed about the z axis, right-handed, rising 1 a turn, from a turn of -140 to one of 140 degrees: the
+// solid cylinder of radius 0.8 and length 3 about the axis through m = (10, 0, 0) along a = (0, sin 25, cos 25).
+// With s = (x - m) . a and r the distance from that axis, the drum is where g = max(r - 0.8, |s| - 1.5) is at most 0.
+// A point at radius rho, angle phi and height z is cut when, screwed back by some turn t of the program, it is in
+// the drum. Screwed back, it lands at angle u = phi - t and height z - (phi - u) / 2 pi, so it is cut when g is at
+// most 0 somewhere on that helix for u from phi - 140 to phi + 140 degrees. Near the drum s grows with u, so the
+// least of g there lies where the side's r is least on the helix or where a rim is crossed (r - 0.8 = |s| - 1.5),
+// or else at the program's ends. These are found by four Newton steps on the helix, from where it meets the drum's
+// axis (and from either side of the side's least, for the rims), each held to the program; every u found is scored
+// by g itself, so one that misses can only fall short. GSL has no sweep of a solid; the solid follows from the
+// motion by elementary geometry, written so and cut from the block. Its box is declared on the returned value, so
+// the mesh covers exactly the part.
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
+                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+s25 = sin(5 * pi / 36);
+c25 = cos(5 * pi / 36);
+axis = [0, s25, c25];
+lead = 1 / (2 * pi);
+lo = -140 * pi / 180;
+hi = 140 * pi / 180;
+rho = length(p.xy);
+phi = atan(p.y, p.x);
+zeta = p.z - lead * phi;
+ulo = phi - hi;
+uhi = phi - lo;
+offAt(u) { return [rho * cos(u) - 10, rho * sin(u), zeta + lead * u]; }
+tanAt(u) { return [neg(rho * sin(u)), rho * cos(u), lead]; }
+drumAt(u) {
+  q = offAt(u);
+  s = dot(q, axis);
+  return max(sqrt(max(dot(q, q) - s * s, 0)) - 0.8, abs(s) - 1.5);
+}
+sideStep(u) {
+  q = offAt(u);
+  t = tanAt(u);
+  s = dot(q, axis);
+  s1 = dot(t, axis);
+  d1 = 2 * dot(q, t) - 2 * s * s1;
+  d2 = 2 * (dot(t, t) - rho * cos(u) * (rho * cos(u) - 10) - rho * rho * sin(u) * sin(u))
+       - 2 * (s1 * s1 - s * rho * sin(u) * s25);
+  return clamp(u - d1 / max(d2, 0.000001), ulo, uhi);
+}
+rimStep(u, sg) {
+  q = offAt(u);
+  t = tanAt(u);
+  s = dot(q, axis);
+  s1 = dot(t, axis);
+  r = sqrt(max(dot(q, q) - s * s, 0.000000000001));
+  h1 = (dot(q, t) - s * s1) / r - sg * s1;
+  return clamp(u - (r - sg * s + 0.7) / (h1 < 0 ? min(h1, -0.000001) : max(h1, 0.000001)), ulo, uhi);
+}
+rim4(u, sg) { return rimStep(rimStep(rimStep(rimStep(u, sg), sg), sg), sg); }
+start = clamp(s25 * zeta / (c25 - lead * s25 / 10) / 10, ulo, uhi);
+least = sideStep(sideStep(sideStep(sideStep(start))));
+rims = min(min(drumAt(rim4(clamp(least - 0.15, ulo, uhi), 1)), drumAt(rim4(clamp(least + 0.15, ulo, uhi), 1))),
+           min(drumAt(rim4(clamp(least - 0.15, ulo, uhi), neg(1))), drumAt(rim4(clamp(least + 0.15, ulo, uhi), neg(1)))));
+cutter = min(min(drumAt(ulo), drumAt(uhi)), min(drumAt(least), rims));
+grooved = differenceSharp(sector, cutter);
+grooved.box = [[4, 0, -1], [12, 10.4, 1]];
+return grooved;
