@@ -1,0 +1,79 @@
+// A face gear blank, the solid of revolution about the z axis of the quadrilateral in (rho, z) with corners (40, -9),
+// (52, -9), (52, -1.7) and (40, -0.3), less everything its tapered worm's thread passes through as the worm turns by
+// t about the line through (0, 30, 6) along the x axis and the gear by t/30 about the z axis, t from 0 to 60 pi. With
+// r the distance from the worm's axis, theta the angle about it and R(x) = 6 + x tan 5 its pitch cone's radius, the
+// thread is 0 <= x <= 52, |r - R(x)| <= 2.5 and |xi| <= pi/2 - (r - R(x)) tan 20, xi = x - theta reduced by a
+// multiple of 2 pi.
+// Seen from the gear at its turn psi = t/30, a point q lies in the worm's frame at (x, y) = R(psi) (q.x, q.y), at its
+// own height z, with the worm turned by t = 30 psi: there xi = x + 30 psi - atan(z - 6, y - 30). The thread's radius
+// changes along it, so the worm's turn is no slide along it; but q's place in the worm's frame still turns in the
+// plane, and the thread's distance is a function of psi alone. The gear turned by 12 degrees is the motion shifted
+// by one turn of the worm, so q is folded onto the 12 degrees about the x axis. q is cut when the least, over psi, of
+// the thread's g = max(|xi| - (pi/2 - (r - R) tan 20), |r - R| - 2.5) is at most 0. That least lies where the tip's
+// height above the pitch cone, r - R(x), is least, where a flank's distance is stationary (its envelope), or where a
+// flank meets the tip (a tip corner's path); the thread's ends never reach the blank. Each is found by six Newton
+// steps, their divisors kept at least 1 in size, from psi = 1.7145 - 0.9446 a - 0.0184 |q| + 0.0274 z (a the folded
+// azimuth), a line fitted to where the thread is found to touch; all are held to -0.3 <= psi <= 1.9 and scored by g
+// itself, so one that misses can only fall short. GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written so and cut from the blank. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+t20 = tan(pi / 9);
+t5 = tan(pi / 36);
+pitch = pi / 15;
+lo = neg(0.3);
+hi = 1.9;
+height = p.z;
+rho = length(p.xy);
+around = atan(p.y, p.x);
+offset = around - pitch * floor(around / pitch + 0.5);
+qx = rho * cos(offset);
+qy = rho * sin(offset);
+held(psi) { return clamp(psi, lo, hi); }
+// At psi: xi (reduced), its first two derivatives, the height above the pitch cone and its first two derivatives.
+parts(psi) {
+  c = cos(psi);
+  s = sin(psi);
+  xw = c * qx - s * qy;
+  yw = s * qx + c * qy;
+  x1 = neg(s * qx + c * qy);
+  y1 = c * qx - s * qy;
+  x2 = s * qy - c * qx;
+  y2 = neg(s * qx + c * qy);
+  e = yw - 30;
+  f = height - 6;
+  rr = e * e + f * f;
+  r = sqrt(rr);
+  r1 = e * y1 / r;
+  r2 = (y1 * y1 + e * y2) / r - r1 * r1 / r;
+  xi0 = xw + 30 * psi - atan(f, e);
+  xi = xi0 - 2 * pi * floor(xi0 / (2 * pi) + 0.5);
+  return [xi, x1 + 30 + f * y1 / rr, x2 + f * (y2 * rr - 2 * e * y1 * y1) / (rr * rr),
+          r - 6 - xw * t5, r1 - x1 * t5, r2 - x2 * t5];
+}
+thread(psi) {
+  q = parts(psi);
+  xw = cos(psi) * qx - sin(psi) * qy;
+  g = max(abs(q[0]) - (pi / 2 - q[3] * t20), abs(q[3]) - 2.5);
+  return xw >= 0 && xw <= 52 ? g : 1000;
+}
+tipStep(psi) { q = parts(psi); return held(psi - q[4] / max(q[5], 1)); }
+flankStep(psi, sg) {
+  q = parts(psi);
+  return held(psi - (sg * q[1] + q[4] * t20) / max(sg * q[2] + q[5] * t20, 1));
+}
+cornerStep(psi, sg) {
+  q = parts(psi);
+  h1 = sg * q[1] + q[4] * t20 - q[4];
+  return held(psi - (sg * q[0] - (pi / 2 - q[3] * t20) - (q[3] - 2.5)) / (h1 < 0 ? min(h1, -1) : max(h1, 1)));
+}
+tip6(psi) { return tipStep(tipStep(tipStep(tipStep(tipStep(tipStep(psi)))))); }
+flank6(psi, sg) { return flankStep(flankStep(flankStep(flankStep(flankStep(flankStep(psi, sg), sg), sg), sg), sg), sg); }
+corner6(psi, sg) { return cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(psi, sg), sg), sg), sg), sg), sg); }
+start = held(1.7145 - 0.9446 * offset - 0.0184 * rho + 0.0274 * height);
+swept = min(thread(tip6(start)), min(min(thread(flank6(start, 1)), thread(flank6(start, neg(1)))),
+                                     min(thread(corner6(start, 1)), thread(corner6(start, neg(1))))));
+face = (height + 0.3 + (rho - 40) * 1.4 / 12) / sqrt(1 + (1.4 / 12) * (1.4 / 12));
+blank = max(max(max(40 - rho, rho - 52), neg(9) - height), face);
+cut = differenceSharp(blank, swept);
+cut.box = [[neg(52), neg(52), neg(9)], [52, 52, neg(0.3)]];
+return cut;
