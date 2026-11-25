@@ -1,0 +1,85 @@
+// A block, the box from (-6, -6, -8) to (36, 26, 0), less everything a leaning bull-nose mill passes through as a
+// frame carries it along the cubic Bezier curve with control points (0, 0), (10, 0), (20, 20), (30, 20) in the plane
+// z = 0. In the frame whose origin is the curve's point B(u), whose x axis is its tangent and whose z axis is straight
+// up, the mill is the solid of revolution about the axis through c = (0, 0, -1) along a = (sin 30, 0, cos 30): with
+// s the distance along that axis from c and r the distance from it, everything within 0.5 of the cylinder r <= 1.5,
+// 0.5 <= s <= 2.5 (a cylinder of radius 2 from s = 0 to 3, its flat end's corner rounded to 0.5, and its far end's
+// too, which stands wholly above the block). With its control points evenly spaced in x, the curve is
+// B(u) = (30 u, 60 u^2 - 40 u^3), u from 0 to 1.
+// The frame only turns about the vertical, so a point keeps its height z; it lies in the mill's frame at
+// (l(u), z), l(u) = R(-theta(u)) (q - B(u)), theta the tangent's angle, and is cut when the least over u of the
+// mill's distance there is at most 0. Within 0.5 of the mill its distance is the distance to that inner cylinder
+// less 0.5, smooth in u, so near the cut's walls the least lies at the curve's ends or where one of its pieces is
+// stationary: the side (r - 2, stationary with r^2) or the rounded corner (the distance to the circle r = 1.5,
+// s = 0.5, less 0.5). Under the flat end the distance is -s, which changes with u only as the point slides along the
+// curve, so its least is where the corner or the side takes over. Each piece's stationary u is found by six Newton
+// steps of at most 0.05 from the point of the curve nearest q (itself six Newton steps from u = x / 30), moved along
+// the curve to where the mill's axis crosses the point's height, and scored by the mill's distance itself, so one
+// that misses can only fall short. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so and cut from the block. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+qx = p.x;
+qy = p.y;
+lift = p.z + 1;
+sa = sin(pi / 6);
+ca = cos(pi / 6);
+cy(u) { return 60 * u * u - 40 * u * u * u; }
+cy1(u) { return 120 * u - 120 * u * u; }
+cy2(u) { return 120 - 240 * u; }
+speed(u) { return sqrt(900 + cy1(u) * cy1(u)); }
+turn1(u) { return 30 * cy2(u) / (900 + cy1(u) * cy1(u)); }
+turn2(u) {
+  s2 = 900 + cy1(u) * cy1(u);
+  return 30 * (neg(240) * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
+}
+local(u) {
+  a = atan(cy1(u), 30);
+  d = [qx - 30 * u, qy - cy(u)];
+  return [cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x];
+}
+local1(u) { l = local(u); return [neg(speed(u)) + turn1(u) * l.y, neg(turn1(u)) * l.x]; }
+local2(u) {
+  l = local(u);
+  l1 = local1(u);
+  return [neg(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, neg(turn2(u)) * l.x - turn1(u) * l1.x];
+}
+mill(u) {
+  l = local(u);
+  s = l.x * sa + lift * ca;
+  r = sqrt(max(l.x * l.x + l.y * l.y + lift * lift - s * s, 0));
+  d = [r - 1.5, abs(s - 1.5) - 1];
+  return length(max(d, [0, 0])) + min(max(d.x, d.y), 0) - 0.5;
+}
+held(u) { return clamp(u, 0, 1); }
+nearStep(u) {
+  dx = qx - 30 * u;
+  dy = qy - cy(u);
+  f1 = dy * cy2(u) - 900 - cy1(u) * cy1(u);
+  return held(u - (dx * 30 + dy * cy1(u)) / (f1 < 0 ? min(f1, -0.000001) : max(f1, 0.000001)));
+}
+// One capped Newton step on the side's r^2 (side = 1) or on the squared distance to the corner's circle (side = 0).
+pieceStep(u, side) {
+  l = local(u);
+  l1 = local1(u);
+  l2 = local2(u);
+  s = l.x * sa + lift * ca;
+  s1 = l1.x * sa;
+  s2 = l2.x * sa;
+  rr = max(l.x * l.x + l.y * l.y + lift * lift - s * s, 0.000000000001);
+  r = sqrt(rr);
+  rr1 = 2 * (l.x * l1.x + l.y * l1.y) - 2 * s * s1;
+  rr2 = 2 * (l1.x * l1.x + l1.y * l1.y + l.x * l2.x + l.y * l2.y) - 2 * (s1 * s1 + s * s2);
+  r1 = rr1 / (2 * r);
+  r2 = rr2 / (2 * r) - r1 * r1 / r;
+  f1 = side > 0.5 ? rr1 : 2 * ((r - 1.5) * r1 + (s - 0.5) * s1);
+  f2 = side > 0.5 ? rr2 : 2 * (r1 * r1 + (r - 1.5) * r2 + s1 * s1 + (s - 0.5) * s2);
+  return held(u - clamp(f1 / (f2 > 0.000001 ? f2 : 0.000001), neg(0.05), 0.05));
+}
+piece6(u, side) { return pieceStep(pieceStep(pieceStep(pieceStep(pieceStep(pieceStep(u, side), side), side), side), side), side); }
+nearest = nearStep(nearStep(nearStep(nearStep(nearStep(nearStep(held(qx / 30)))))));
+start = held(nearest + lift * tan(pi / 6) / speed(nearest));
+swept = min(min(mill(0), mill(1)), min(mill(piece6(start, 1)), mill(piece6(start, 0))));
+block = max(max(abs(p.x - 15) - 21, abs(p.y - 10) - 16), abs(p.z + 4) - 4);
+grooved = differenceSharp(block, swept);
+grooved.box = [[neg(6), neg(6), neg(8)], [36, 26, 0]];
+return grooved;
