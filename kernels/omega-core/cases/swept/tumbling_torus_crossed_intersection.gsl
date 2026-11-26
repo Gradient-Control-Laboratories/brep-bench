@@ -1,0 +1,104 @@
+// The regularized intersection of two torus tumbles, each its own completed sweep: the points in A and B.
+// A: The torus centered at (3, 0, 2), its axis parallel to z, its tube's centers on the circle of radius 1, its tube of
+// radius 0.22. At roll t it is turned by 0.7 t about the line A through (2, 0, 0) along z, then by -1 t about the line B
+// through q = (0, h cos l, h sin l) along u = (cos a, sin a cos l, sin a sin l), l = 45 degrees, a = 20 degrees,
+// h = 0.7071, for t from -100 to 100 degrees.
+// B: the same, but turned by +t about B.
+// A point is in what it passes through when, turned back by the roll t (undoing the turn about B, then the turn about
+// A), it is in the torus: the least, over t, of the torus's distance there. The torus is smooth, and as it tumbles past
+// a point its distance dips more than once, so that distance is sampled at 54 rolls over the range and then found by
+// ternary search about the nearest. GSL has no sweep of a solid; the solid follows from the motion by elementary
+// geometry, written so. Its box is declared on the returned value, so the mesh covers exactly the part.
+// The point x turned by angle t about the line through c along the unit direction d (Rodrigues).
+turn(x, c, d, t) {
+  v = x - c;
+  return c + v * cos(t) + cross(d, v) * sin(t) + d * (dot(d, v) * (1 - cos(t)));
+}
+torus(x) { return length([length(x.xy - [3, 0]) - 1, x.z - 2]) - 0.22; }
+lA = 45 * pi / 180; aA = 20 * pi / 180; hA = 0.7071;
+qA = [0, hA * cos(lA), hA * sin(lA)];
+uA = [cos(aA), sin(aA) * cos(lA), sin(aA) * sin(lA)];
+alongA(t) { return torus(turn(turn(p, qA, uA, 1 * t), [2, 0, 0], [0, 0, 1], -0.7 * t)); }
+loA = -100 * pi / 180;
+hiA = 100 * pi / 180;
+gapA = (hiA - loA) / 53;
+pickA(best, k) { return alongA(loA + gapA * k) < alongA(loA + gapA * best) ? k : best; }
+kA0 = pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(0, 1), 2), 3), 4), 5), 6), 7), 8), 9), 10), 11), 12), 13), 14), 15), 16), 17), 18), 19), 20), 21), 22), 23), 24), 25), 26), 27);
+kA1 = pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(pickA(kA0, 28), 29), 30), 31), 32), 33), 34), 35), 36), 37), 38), 39), 40), 41), 42), 43), 44), 45), 46), 47), 48), 49), 50), 51), 52), 53);
+thirdA(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return alongA(m1) < alongA(m2) ? [b.x, m2] : [m1, b.y];
+}
+bA0 = [max(loA + gapA * (kA1 - 1), loA), min(loA + gapA * (kA1 + 1), hiA)];
+bA1 = thirdA(bA0);
+bA2 = thirdA(bA1);
+bA3 = thirdA(bA2);
+bA4 = thirdA(bA3);
+bA5 = thirdA(bA4);
+bA6 = thirdA(bA5);
+bA7 = thirdA(bA6);
+bA8 = thirdA(bA7);
+bA9 = thirdA(bA8);
+bA10 = thirdA(bA9);
+bA11 = thirdA(bA10);
+bA12 = thirdA(bA11);
+bA13 = thirdA(bA12);
+bA14 = thirdA(bA13);
+bA15 = thirdA(bA14);
+bA16 = thirdA(bA15);
+bA17 = thirdA(bA16);
+bA18 = thirdA(bA17);
+bA19 = thirdA(bA18);
+bA20 = thirdA(bA19);
+bA21 = thirdA(bA20);
+bA22 = thirdA(bA21);
+bA23 = thirdA(bA22);
+bA24 = thirdA(bA23);
+bA25 = thirdA(bA24);
+sweepA = min(alongA((bA25.x + bA25.y) / 2), min(alongA(loA), alongA(hiA)));
+lB = 45 * pi / 180; aB = 20 * pi / 180; hB = 0.7071;
+qB = [0, hB * cos(lB), hB * sin(lB)];
+uB = [cos(aB), sin(aB) * cos(lB), sin(aB) * sin(lB)];
+alongB(t) { return torus(turn(turn(p, qB, uB, -1 * t), [2, 0, 0], [0, 0, 1], -0.7 * t)); }
+loB = -100 * pi / 180;
+hiB = 100 * pi / 180;
+gapB = (hiB - loB) / 53;
+pickB(best, k) { return alongB(loB + gapB * k) < alongB(loB + gapB * best) ? k : best; }
+kB0 = pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(0, 1), 2), 3), 4), 5), 6), 7), 8), 9), 10), 11), 12), 13), 14), 15), 16), 17), 18), 19), 20), 21), 22), 23), 24), 25), 26), 27);
+kB1 = pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(pickB(kB0, 28), 29), 30), 31), 32), 33), 34), 35), 36), 37), 38), 39), 40), 41), 42), 43), 44), 45), 46), 47), 48), 49), 50), 51), 52), 53);
+thirdB(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return alongB(m1) < alongB(m2) ? [b.x, m2] : [m1, b.y];
+}
+bB0 = [max(loB + gapB * (kB1 - 1), loB), min(loB + gapB * (kB1 + 1), hiB)];
+bB1 = thirdB(bB0);
+bB2 = thirdB(bB1);
+bB3 = thirdB(bB2);
+bB4 = thirdB(bB3);
+bB5 = thirdB(bB4);
+bB6 = thirdB(bB5);
+bB7 = thirdB(bB6);
+bB8 = thirdB(bB7);
+bB9 = thirdB(bB8);
+bB10 = thirdB(bB9);
+bB11 = thirdB(bB10);
+bB12 = thirdB(bB11);
+bB13 = thirdB(bB12);
+bB14 = thirdB(bB13);
+bB15 = thirdB(bB14);
+bB16 = thirdB(bB15);
+bB17 = thirdB(bB16);
+bB18 = thirdB(bB17);
+bB19 = thirdB(bB18);
+bB20 = thirdB(bB19);
+bB21 = thirdB(bB20);
+bB22 = thirdB(bB21);
+bB23 = thirdB(bB22);
+bB24 = thirdB(bB23);
+bB25 = thirdB(bB24);
+sweepB = min(alongB((bB25.x + bB25.y) / 2), min(alongB(loB), alongB(hiB)));
+crossed = intersectSharp(sweepA, sweepB);
+crossed.box = [[-0.16, -1.95, -2.53], [4.73, 2.83, 4.62]];
+return crossed;
