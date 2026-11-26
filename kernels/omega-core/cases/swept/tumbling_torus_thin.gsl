@@ -1,0 +1,51 @@
+// The solid a very thin torus fills as it tumbles: the torus centered at (3, 0, 2), its axis parallel to z, its tube's
+// centers on the circle of radius 1 and its tube of radius 0.015. At t it is turned by t/4 about the line A through
+// (2, 0, 0) along z and then by -t about the line B through (0, 0.5, 0.5) along x (l = 45 degrees, a = 0, h = sqrt(0.5)),
+// for t from -75 to 75 degrees: the motion of swept/tumbling-torus.
+// A point q is reached when, turned back (by t about B, then by -t/4 about A, to x(t)), it is in the torus: when the
+// least, over t, of the torus's distance at x(t) is at most 0. The torus is smooth, so that least lies at the motion's
+// ends or where the squared distance from x(t) to the circle through the tube's centers is stationary in t. As the
+// torus tumbles past a point that distance dips once or twice, so it is found by eight Newton steps from each of five
+// turns spread evenly over the motion, each step at most 0.2 and its divisor kept at least 0.01 in size (the thin
+// tube's points lie near the circle, where the point moves slowly past it); every t found is held to the motion and
+// scored by the torus's distance itself, so one that misses can only fall short. GSL has no sweep of a solid; the
+// solid follows from the motion by elementary geometry, written so. Its box is declared on the returned value, so the
+// mesh covers exactly the part.
+span = 5 * pi / 12;
+cb = [0, 0.5, 0.5];
+ca = [2, 0, 0];
+spin(u) { return [neg(u.y), u.x, 0]; }
+// The point turned back to t, and its first and second derivatives in t.
+aboutB(t) { w = p - cb; return [w.x, cos(t) * w.y - sin(t) * w.z, sin(t) * w.y + cos(t) * w.z] + cb; }
+aboutA(u, t) { a = neg(t) / 4; return [cos(a) * u.x - sin(a) * u.y, sin(a) * u.x + cos(a) * u.y, u.z]; }
+xt(t) { return aboutA(aboutB(t) - ca, t) + ca; }
+xt1(t) {
+  v = aboutB(t);
+  v1 = [0, cb.z - v.z, v.y - cb.y];
+  return aboutA(v1 - 0.25 * spin(v - ca), t);
+}
+xt2(t) {
+  v = aboutB(t);
+  v1 = [0, cb.z - v.z, v.y - cb.y];
+  v2 = [0, neg(v1.z), v1.y];
+  return aboutA(v2 - 0.5 * spin(v1) + 0.0625 * spin(spin(v - ca)), t);
+}
+torus(t) { x = xt(t); return length([length(x.xy - [3, 0]) - 1, x.z - 2]) - 0.015; }
+held(t) { return clamp(t, neg(span), span); }
+step(t) {
+  x = xt(t);
+  x1 = xt1(t);
+  x2 = xt2(t);
+  bx = x.x - 3;
+  r = max(length([bx, x.y]), 0.000000001);
+  r1 = (bx * x1.x + x.y * x1.y) / r;
+  r2 = (x1.x * x1.x + x1.y * x1.y + bx * x2.x + x.y * x2.y) / r - r1 * r1 / r;
+  g1 = 2 * (r - 1) * r1 + 2 * (x.z - 2) * x1.z;
+  g2 = 2 * r1 * r1 + 2 * (r - 1) * r2 + 2 * x1.z * x1.z + 2 * (x.z - 2) * x2.z;
+  return held(t - clamp(g1 / max(g2, 0.01), neg(0.2), 0.2));
+}
+dip(t) { return torus(step(step(step(step(step(step(step(step(t))))))))); }
+swept = min(min(torus(neg(span)), torus(span)),
+            min(min(dip(neg(span)), dip(neg(span) / 2)), min(dip(0), min(dip(span / 2), dip(span)))));
+swept.box = [[1.87, neg(1.85), neg(0.95)], [4.08, 2.27, 2.59]];
+return swept;
