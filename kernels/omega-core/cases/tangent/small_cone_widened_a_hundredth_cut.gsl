@@ -1,5 +1,11 @@
 // A cone with its base of radius 0.00075 at z = 0 and its apex 0.0015 above on the z axis, and a copy
 // with its base of radius 0.0007575, the same base plane and apex: the copy less the cone.
-cone = coneCapped([0, 0, 0], [0, 0, 0.0015], 0.00075, 0);
+// The wall is far thinner than a mesh cell, so the two cones are meshed each on its own and the cone taken from the
+// copy as meshes (meshDifference). The cone taken away runs on below the shared base, the same cone (apex at the same
+// point, radius growing as it falls) to z = -0.0003, so the two meshes share no face there; the box reaches down
+// with it, as the meshes are cut off at the box.
+cone = coneCapped([0, 0, neg(0.0003)], [0, 0, 0.0015], 0.0009, 0);
 wider = coneCapped([0, 0, 0], [0, 0, 0.0015], 0.0007575, 0);
-return differenceSharp(wider, cone);
+result = meshDifference(wider, cone);
+result.box = [[neg(0.0007575), neg(0.0007575), neg(0.0003)], [0.0007575, 0.0007575, 0.0015]];
+return result;

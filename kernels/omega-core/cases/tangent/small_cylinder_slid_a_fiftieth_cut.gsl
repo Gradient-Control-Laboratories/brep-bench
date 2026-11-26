@@ -1,4 +1,11 @@
 // A cylinder of radius 0.00075 and height 0.0015 about the z axis from z = 0, less a copy of it slid
 // 0.000015 along x.
+// The crescent left is far thinner than a mesh cell at its tips, so the two cylinders are meshed each on its own and
+// the copy taken from the cylinder as meshes (meshDifference). The copy taken away runs on past both ends, from
+// z = -0.0003 to 0.0018, so the two meshes share no face there; the box reaches out with it, over the whole copy, as
+// the meshes are cut off at the box (none of the crescent lies past its tips at x = 0.0000075).
 body = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
-return differenceSharp(body, transform.translate(body, [0.000015, 0, 0]));
+tool = cylinderCapped([0.000015, 0, neg(0.0003)], [0.000015, 0, 0.0018], 0.00075);
+result = meshDifference(body, tool);
+result.box = [[neg(0.00075), neg(0.00075), neg(0.0003)], [0.000765, 0.00075, 0.0018]];
+return result;

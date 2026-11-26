@@ -1,9 +1,15 @@
 // The box from the origin to (10, 8, 6), shelled inward to a wall 0.001 thick, open at its top: the
-// other five faces, each moved 0.001 inward, bound the cavity.
+// other five faces, each moved 0.001 inward, bound the cavity. The wall is far thinner than a mesh
+// cell, so the block and the cavity are meshed each on its own and the cavity taken from the block
+// as meshes (meshDifference): each is a plain box to the mesher, and the wall comes from the two. The
+// meshes are cut off at the box, so the box reaches 0.1 above the open top: the cavity runs out through it
+// rather than stopping on the block's top face.
 block = box([0, 0, 0], [10, 8, 6]);
 walls = [
   plane([0, 0, 0], [-1, 0, 0]), plane([10, 0, 0], [1, 0, 0]),
   plane([0, 0, 0], [0, -1, 0]), plane([0, 8, 0], [0, 1, 0]),
   plane([0, 0, 0], [0, 0, -1]),
 ];
-return differenceSharp(block, intersectSharp(walls + 0.001));
+shell = meshDifference(block, intersectSharp(walls + 0.001));
+shell.box = [[0, 0, 0], [10, 8, 6.1]];
+return shell;
