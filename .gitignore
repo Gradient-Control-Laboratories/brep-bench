@@ -2,3 +2,5 @@ site/
 __pycache__/
 results/meshes/
 results/mass/
+results/vertex/
+results/field/
