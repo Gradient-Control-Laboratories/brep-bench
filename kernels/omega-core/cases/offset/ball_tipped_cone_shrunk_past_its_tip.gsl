@@ -8,4 +8,9 @@ touch = [2 / s5, 12 - 4 / s5];
 top = [0, 13 - s5];
 section = profileXY([[-6, 0], [6, 0], touch, top, [-touch.x, touch.y]], [0, 0, 1, 1, 0]);
 tipped = transform.rotateX(revolve(section, [0, 0], [0, 1]), pi / 2);
-return tipped + 1.5;
+shrunk = tipped + 1.5;
+// The result is the plain cone of height h = 10.5 - 1.5 sqrt(5), base radius h / 2 at z = 1.5: its box, declared on the
+// returned value, so the mesh covers exactly the part.
+half = (10.5 - 1.5 * s5) / 2;
+shrunk.box = [[neg(half), neg(half), 1.5], [half, half, 12 - 1.5 * s5]];
+return shrunk;
