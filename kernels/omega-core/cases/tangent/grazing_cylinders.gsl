@@ -3,4 +3,8 @@
 // the line x = 0, z = 9.99. The solid common to both.
 alongX = cylinderCapped([-15, 0, 0], [15, 0, 0], 5);
 alongY = cylinderCapped([0, -15, 9.99], [0, 15, 9.99], 5);
-return intersectSharp(alongX, alongY);
+common = intersectSharp(alongX, alongY);
+// The common part's box, from the case's set: z from 4.99 to 5, and x and y within sqrt(25 - 4.99^2) < 0.3162 of the
+// axes, declared on the returned value, so the mesh covers exactly the part.
+common.box = [[neg(0.3162), neg(0.3162), 4.99], [0.3162, 0.3162, 5]];
+return common;
