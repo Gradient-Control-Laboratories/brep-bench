@@ -195,3 +195,4 @@
 "swept/tumbling-torus" = "no sweep of a solid (closed form: the least of the torus's distance over the tumble, at its ends and where the distance to the tube's centre circle is stationary, by Newton steps from five evenly spaced turns)"
 "swept/tumbling-cube" = "no sweep of a solid (closed form: the least of the cube's distance over the tumble, at its ends, its faces' envelopes and its edges' paths, by Newton steps from five evenly spaced turns)"
 "integration/utah-teapot" = "no Bezier surface (the rings as 2D profiles in a star radius, the spout and handle as half-lens sweeps through their rows' planes, the lip as an exclusive or of its rising and falling rows)"
+"integration/benchy" = "no B-spline surface, no loft (after occt's build: the hull net split into Bezier pieces, its half width at a height by Newton steps; the well's plan moved straight between its heights; half-spaces and cylinders); wrong, likeness 0.9592"

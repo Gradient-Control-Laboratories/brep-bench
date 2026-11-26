@@ -1,0 +1,163 @@
+// #3DBenchy, as near as a few solids come to it, written after occt's own build of the case from numbers read off the
+// reference (kernels/occt/cases/integration/benchy.py): the hull's side the reference's 12 x 6 bicubic net (rounded to
+// 0.01) and its mirror image, between a ruled stern and the planes z = 0 and z = 30, kept below the sheer (an arc of
+// radius 103.08 aft, the gunwale's plane at the bow); the deck well a ruled loft through its plan at four heights,
+// kept above the deck; the wheelhouse, its room, the roof and the cargo box each the common part of half-spaces
+// under the reference's planes; the doors, the windows, the chimney, the rod holder, the drain and the hawse pipes
+// cylinders on the reference's axes. GSL has no B-spline surface: the net, split exactly into 5 x 3 Bezier pieces
+// by raising its knots to three, has z rising with v alone and x rising along u at every v, so at a height its v
+// is found by six Newton steps, its section's x and y are Bezier curves in u, and at a point's x its u is found by
+// six Newton steps on the piece that holds it: the hull is |y| at most the section's half width there. The ruled
+// well's section at a height is its plan with each corner moved straight between the plans either side.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+height = p.z;
+qx = p.x;
+qy = p.y;
+side = abs(qy);
+bez(c0, c1, c2, c3, t) { return c0 * (1 - t) * (1 - t) * (1 - t) + 3 * c1 * t * (1 - t) * (1 - t) + 3 * c2 * t * t * (1 - t) + c3 * t * t * t; }
+bezd(c0, c1, c2, c3, t) { return 3 * ((c1 - c0) * (1 - t) * (1 - t) + 2 * (c2 - c1) * t * (1 - t) + (c3 - c2) * t * t); }
+step(c0, c1, c2, c3, w, t) { return clamp(t - (bez(c0, c1, c2, c3, t) - w) / max(bezd(c0, c1, c2, c3, t), 0.001), 0, 1); }
+// The parameter in [0, 1] where the rising cubic c reaches w.
+solve(c0, c1, c2, c3, w) {
+  t = clamp((w - c0) / (c3 - c0), 0, 1);
+  return step(c0, c1, c2, c3, w, step(c0, c1, c2, c3, w, step(c0, c1, c2, c3, w, step(c0, c1, c2, c3, w, step(c0, c1, c2, c3, w, step(c0, c1, c2, c3, w, t))))));
+}
+half(a, b, c, dd) { return (a * qx + b * qy + c * height - dd) / sqrt(a * a + b * b + c * c); }
+halfMirror(a, b, c, dd) { return (a * qx + b * side + c * height - dd) / sqrt(a * a + b * b + c * c); }
+// A cylinder from (px, py, pz) along the axis (ax, ay, az), of radius r and length h.
+cylinder(px, py, pz, ax, ay, az, r, h) {
+  k = sqrt(ax * ax + ay * ay + az * az);
+  w = [qx - px, qy - py, height - pz];
+  n = [ax / k, ay / k, az / k];
+  t = dot(w, n);
+  return max(length(w - t * n) - r, max(neg(t), t - h));
+}
+cylinderMirror(px, py, pz, ax, ay, az, r, h) {
+  k = sqrt(ax * ax + ay * ay + az * az);
+  w = [qx - px, side - py, height - pz];
+  n = [ax / k, ay / k, az / k];
+  t = dot(w, n);
+  return max(length(w - t * n) - r, max(neg(t), t - h));
+}
+
+// The hull. Its v piece and parameter at the height (held to 0 <= z <= 30).
+level = clamp(height, 0, 30);
+piece = level < 9.999379 ? 0 : (level < 20.000715 ? 1 : 2);
+across = piece < 0.5 ? solve(0, 3.31, 6.623621, 9.999379,  level) : (piece < 1.5 ? solve(9.999379, 13.296446, 16.652786, 20.000715,  level) : solve(20.000715, 23.33954, 26.67, 30,  level));
+// One row of the net taken at the height: its piece of the column, at the height's parameter.
+row(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9) { return piece < 0.5 ? bez(a0, a1, a2, a3, across) : (piece < 1.5 ? bez(a3, a4, a5, a6, across) : bez(a6, a7, a8, a9, across)); }
+x0 = row(neg(25), neg(26.58), neg(28.158397), neg(29.001724), neg(29.825393), neg(29.947863), neg(29.996481), neg(30.044966), neg(30.02), neg(30));
+y0 = row(6.5, 8.2, 9.894753, 10.999596, 12.078684, 12.595044, 13.000774, 13.405402, 13.7, 14);
+x1 = row(neg(16.67), neg(18.03), neg(19.39592), neg(19.830799), neg(20.25554), neg(19.79214), neg(19.560755), neg(19.33), neg(19.33), neg(19.33));
+y1 = row(7, 8.92, 10.837347, 12.004169, 13.143792, 13.567472, 13.83668, 14.105157, 14.22, 14.33);
+x2 = row(neg(6.95), neg(9.03), neg(11.109234), neg(11.437082), neg(11.757288), neg(10.406808), neg(9.742514), neg(9.080027), neg(9.1), neg(9.12));
+y2 = row(7.58, 9.65, 11.708998, 12.916664, 14.096179, 14.463589, 14.616962, 14.769918, 14.71, 14.65);
+x3 = row(neg(0.001391), neg(0.940695), neg(1.882036), neg(1.497526), neg(1.12198), 0.518326, 1.311224, 2.101968, 2.049906, 1.997774);
+y3 = row(7.99772, 10.35691, 12.712574, 14.002092, 15.261551, 15.50399, 15.500317, 15.496654, 15.248216, 15.003455);
+x4 = row(1.7, 1.04, 0.377276, 0.936209, 1.482113, 3.193383, 4.017771, 4.839918, 4.78, 4.72);
+y4 = row(8.1, 10.53, 12.958303, 14.267863, 15.546896, 15.758736, 15.71661, 15.674598, 15.38, 15.09);
+x5 = row(3.27, 3.01, 2.736816, 3.503653, 4.252614, 5.993674, 6.827924, 7.659905, 7.59, 7.52);
+y5 = row(7.91, 10.4, 12.88901, 14.202849, 15.486061, 15.648251, 15.566293, 15.484558, 15.16, 14.84);
+x6 = row(4.695, 4.895, 5.082182, 6.076487, 7.047614, 8.788674, 9.615403, 10.439884, 10.355, 10.27);
+y6 = row(7.525, 9.995, 12.463774, 13.744469, 14.99531, 15.112815, 15.003531, 14.894544, 14.56, 14.23);
+x7 = row(6.12, 6.78, 7.427547, 8.649321, 9.842614, 11.583674, 12.402883, 13.219864, 13.12, 13.02);
+y7 = row(7.14, 9.59, 12.038539, 13.286089, 14.504558, 14.577378, 14.440768, 14.30453, 13.96, 13.62);
+x8 = row(7.4, 8.58, 9.75368, 11.219987, 12.652113, 14.363383, 15.162703, 15.95985, 15.85, 15.74);
+y8 = row(6.57, 8.92, 11.2623, 12.436784, 13.58389, 13.61699, 13.468068, 13.319551, 12.99, 12.65);
+x9 = row(8.555, 10.24, 11.924635, 13.62369, 15.28314, 16.956345, 17.736658, 18.51485, 18.405, 18.295);
+y9 = row(5.87, 8.005, 10.139883, 11.201594, 12.238556, 12.251796, 12.105491, 11.959585, 11.655, 11.345);
+x10 = row(9.71, 11.9, 14.09559, 16.027394, 17.914166, 19.549306, 20.310613, 21.06985, 20.96, 20.85);
+y10 = row(5.17, 7.09, 9.017465, 9.966404, 10.893222, 10.886602, 10.742915, 10.599619, 10.32, 10.04);
+x11 = row(10.74, 13.42, 16.111369, 18.264136, 20.36672, 21.95552, 22.701209, 23.444871, 23.35, 23.25);
+y11 = row(4.32, 5.94, 7.558868, 8.351899, 9.126444, 9.113204, 8.988773, 8.86468, 8.63, 8.4);
+x12 = row(11.65, 14.75, 17.856204, 20.19594, 22.481136, 24.035181, 24.77981, 25.522415, 25.46, 25.395);
+y12 = row(3.35, 4.59, 5.834505, 6.443419, 7.038139, 7.026554, 6.931777, 6.837258, 6.66, 6.48);
+x13 = row(12.56, 16.08, 19.601039, 22.127745, 24.595551, 26.114841, 26.858411, 27.599959, 27.57, 27.54);
+y13 = row(2.38, 3.24, 4.110142, 4.534939, 4.949833, 4.939903, 4.874781, 4.809837, 4.69, 4.56);
+x14 = row(13.35, 17.21, 21.06999, 23.750456, 26.368439, 27.861249, 28.619172, 29.375034, 29.4, 29.43);
+y14 = row(1.27, 1.7, 2.124953, 2.336638, 2.543389, 2.546699, 2.51827, 2.489918, 2.43, 2.37);
+x15 = row(14, 18.1, 22.20282, 24.996412, 27.724883, 29.204453, 29.995874, 30.785143, 30.89, 31);
+y15 = row(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+// The section's half width at the point's x, on the u piece that holds it, and its slope.
+halfWidth(a0, a1, a2, a3, b0, b1, b2, b3) { s = solve(a0, a1, a2, a3, clamp(qx, a0, a3)); return [bez(b0, b1, b2, b3, s), bezd(b0, b1, b2, b3, s) / max(bezd(a0, a1, a2, a3, s), 0.001)]; }
+w0 = halfWidth(x0, x1, x2, x3, y0, y1, y2, y3);
+w1 = halfWidth(x3, x4, x5, x6, y3, y4, y5, y6);
+w2 = halfWidth(x6, x7, x8, x9, y6, y7, y8, y9);
+w3 = halfWidth(x9, x10, x11, x12, y9, y10, y11, y12);
+w4 = halfWidth(x12, x13, x14, x15, y12, y13, y14, y15);
+w = qx < x3 ? w0 : (qx < x6 ? w1 : (qx < x9 ? w2 : (qx < x12 ? w3 : w4)));
+hull = max(max((side - w[0]) / sqrt(1 + w[1] * w[1]), max(x0 - qx, qx - x15)), max(neg(height), height - 30));
+// Kept below the sheer: an arc of the circle about (neg(23.0812), 113.7248) of radius 103.0821 aft, lines at the bow.
+sheer = qx >= 10.22 ? 21.36 + (qx - 10.22) * (27.89 - 21.36) / (32 - 10.22)
+      : (qx >= 4.16 ? 14.307315 + (qx - 4.16) * (21.36 - 14.307315) / (10.22 - 4.16)
+                    : 113.7248 - sqrt(10625.91934 - (qx - neg(23.0812)) * (qx - neg(23.0812))));
+underSheer = max(max(height - sheer, neg(1) - height), max(qx - 32, neg(29.1765) - qx));
+// The deck well: its plan at a height, each corner moved straight between the plans at 8.6, 10.5, 12 and 28.
+between(a, b, c, dd) { return height < 10.5 ? a + (b - a) * (height - 8.6) / 1.9 : (height < 12 ? b + (c - b) * (height - 10.5) / 1.5 : c + (dd - c) * (height - 12) / 16); }
+corner0 = [between(27.77, 27.77, 27.77, 27.77), between(0, 0, 0, 0)];
+corner1 = [between(26.11, 26.11, 26.11, 26.11), between(3.67, 3.67, 3.67, 3.67)];
+corner2 = [between(21.05, 21.05, 21.05, 21.05), between(7.66, 7.66, 7.66, 7.66)];
+corner3 = [between(13.93, 13.93, 13.93, 13.93), between(11.69, 11.69, 11.69, 11.69)];
+corner4 = [between(7.41, 7.41, 8.22, 9.54), between(10.59, 10.59, 11.74, 13.63)];
+corner5 = [between(3.97, 4.37, 4.57, 4.57), between(10.91, 12.02, 12.56, 12.56)];
+corner6 = [between(0.97, 1.07, 1.11, 1.11), between(11.08, 12.2, 12.72, 12.72)];
+corner7 = [between(neg(1.92), neg(2.11), neg(2.2), neg(2.2)), between(10.89, 11.97, 12.45, 12.45)];
+corner8 = [between(neg(8.54), neg(9.38), neg(9.38), neg(9.38)), between(10.18, 11.18, 11.18, 11.18)];
+corner9 = [between(neg(17.78), neg(17.78), neg(17.78), neg(17.78)), between(10.26, 10.26, 10.26, 10.26)];
+corner10 = [between(neg(23.57), neg(25.8), neg(25.8), neg(25.8)), between(8.58, 9.39, 9.39, 9.39)];
+corner11 = [between(neg(26.17), neg(27.06), neg(27.06), neg(27.06)), between(4.62, 4.77, 4.77, 4.77)];
+corner12 = [between(neg(27.04), neg(27.6), neg(28.04), neg(28.04)), between(0, 0, 0, 0)];
+// The distance to the edge from a to b in the plan, squared, and -1 where it crosses the line through the point
+// parallel to x on the point's side, else 1: their product over the edges is the point's side of the outline.
+edge(a, b) {
+  e = b - a;
+  w = [qx, side] - a;
+  t = clamp(dot(w, e) / dot(e, e), 0, 1);
+  d = w - e * t;
+  up = side >= a[1];
+  down = side < b[1];
+  turn = e[0] * w[1] > e[1] * w[0];
+  return [dot(d, d), (up && down && turn) || (!up && !down && !turn) ? neg(1) : 1];
+}
+e0 = edge(corner1, corner0);
+e1 = edge(corner2, corner1);
+e2 = edge(corner3, corner2);
+e3 = edge(corner4, corner3);
+e4 = edge(corner5, corner4);
+e5 = edge(corner6, corner5);
+e6 = edge(corner7, corner6);
+e7 = edge(corner8, corner7);
+e8 = edge(corner9, corner8);
+e9 = edge(corner10, corner9);
+e10 = edge(corner11, corner10);
+e11 = edge(corner12, corner11);
+reach = sqrt(min(min(min(min(min(min(min(min(min(min(min(e0[0], e1[0]), e2[0]), e3[0]), e4[0]), e5[0]), e6[0]), e7[0]), e8[0]), e9[0]), e10[0]), e11[0]));
+parity = e0[1] * e1[1] * e2[1] * e3[1] * e4[1] * e5[1] * e6[1] * e7[1] * e8[1] * e9[1] * e10[1] * e11[1];
+well = max(parity * reach, max(8.6 - height, height - 28));
+// Kept above the deck: z above its line in (x, z), from (-40, 8.5) by (5.95, 8.5) and (10.12, 14.46) to (40, 23.42).
+deckLine = qx < 5.95 ? 8.5 : (qx < 10.12 ? 8.5 + (qx - 5.95) * (14.46 - 8.5) / (10.12 - 5.95) : 14.46 + (qx - 10.12) * (23.42 - 14.46) / (40 - 10.12));
+deck = max(deckLine - height, max(height - 60, abs(qx) - 40));
+boat = max(max(hull, underSheer), neg(max(well, deck)));
+// The wheelhouse, less its room and the room's upper part over the console; the roof; the cargo box; the rod holder.
+house = max(max(max(max(max(max(half(neg(0.99966), 0, neg(0.02618), 6.7751), half(0.99692, 0, neg(0.07846), 10.2992)), half(0, 0, neg(1), neg(8))), half(neg(0.05545), 0.99812, neg(0.02618), 7.1525)), half(neg(0.05545), neg(0.99812), neg(0.02618), 7.1525)), half(0, 0, 1, 36.614)),
+            neg(min(max(max(max(max(max(half(neg(0.99966), 0, neg(0.02618), 4.7751), half(neg(0.05545), 0.99812, neg(0.02618), 5.1525)), half(neg(0.05545), neg(0.99812), neg(0.02618), 5.1525)), half(0, 0, 1, 36.614)), half(0.99692, 0, neg(0.07846), 5.8069)), half(0, 0, neg(1), neg(8.5))),
+                    max(max(max(max(max(half(neg(0.99966), 0, neg(0.02618), 4.7751), half(neg(0.05545), 0.99812, neg(0.02618), 5.1525)), half(neg(0.05545), neg(0.99812), neg(0.02618), 5.1525)), half(0, 0, 1, 36.614)), half(0.99692, 0, neg(0.07846), 8.2992)), half(0, 0, neg(1), neg(20.5))))));
+roof = max(max(max(max(max(half(neg(0.09585), 0, 0.9954, 38.7973), half(0.9954, 0, 0.09585, 17.7101)), half(neg(0.9954), 0, neg(0.09585), 5.2885)), half(neg(0.05745), 0.99833, neg(0.00553), 8.8967)), half(neg(0.05745), neg(0.99833), neg(0.00553), 8.8967)), half(0.09585, 0, neg(0.9954), neg(35.7973)));
+cargo = max(max(max(max(max(half(neg(0.99619), 0, neg(0.08716), 16.7295), half(0, 0.99619, neg(0.08716), 4.7752)), half(0, neg(0.99619), neg(0.08716), 4.7752)), half(0, 0, 1, 15.5)), half(0, 0, neg(1), neg(8))), half(1, 0, 0, neg(6)));
+rod = max(cylinder(neg(29.939), 0, 22.073, 0.28046, 0, neg(0.95987), 1.75, 20), max(height - 12.87, 8 - height));
+chimney = min(cylinder(neg(4), 0, 36, 0, 0, 1, 3, 9.3), cylinder(neg(4), 0, 45.3, 0, 0, 1, 3.5, 2.7));
+whole = min(min(min(boat, house), min(roof, cargo)), min(rod, chimney));
+// The cuts: the cargo box's hold, the chimney's bore, the front and rear windows, the rod holder's bore, the drain, and on
+// each side a door (below its arch, then its arch) and a hawse pipe.
+cuts = min(min(min(min(min(min(min(min(max(max(max(max(max(half(1, 0, 0, neg(8.995)), half(neg(1), 0, 0, 15.998)), half(0, 1, 0, 3.998)), half(0, neg(1), 0, 3.998)), half(0, 0, 1, 16)), half(0, 0, neg(1), neg(6.5))),
+          cylinder(neg(4), 0, 37, 0, 0, 1, 1.5, 12)),
+          max(max(max(max(max(half(1, 0, 0, 16), half(neg(1), 0, 0, neg(9))), half(0, 1, 0, 5.25)), half(0, neg(1), 0, 5.25)), half(0, 0, 1, 34.112)), half(0, 0, neg(1), neg(24.611)))),
+          cylinder(neg(10), 0, 27.1755, 0.99966, 0, 0.02618, 4.5, 6)),
+          cylinder(neg(24.8065), 0, 4.508, neg(0.28046), 0, 0.95987, 1, 10)),
+          cylinder(neg(26.5), 0, 1.6, 1, 0, 0, 1, 6.5)),
+          max(max(max(max(max(halfMirror(neg(0.99812), neg(0.0561), neg(0.02475), 1.3166), halfMirror(0.99538, 0.0532, neg(0.07997), 4.7812)), halfMirror(0, 0, neg(1), neg(8.5))), halfMirror(0, 0, 1, 27.52)), halfMirror(0, neg(1), 0, neg(2))), halfMirror(0, 1, 0, 9.5))),
+          cylinderMirror(2.392, 2.0057, 27.5982, neg(0.05545), 1, neg(0.02618), 4.5, 8)),
+          cylinderMirror(20.6648, 1.0843, 21.4209, 0.70711, 0.6984, neg(0.11062), 2, 12));
+benchy = max(whole, neg(cuts));
+benchy.box = [[neg(29.4), neg(15.8), neg(0.05)], [31.1, 15.8, 48.1]];
+return benchy;
