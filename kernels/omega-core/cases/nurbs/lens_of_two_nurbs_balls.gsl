@@ -1,5 +1,79 @@
 // The common part of two balls of radius 5, centered at (-3, 0, 0) and (3, 0, 0), each bounded by one rational
 // B-spline surface, the standard biquadratic sphere: a lens.
-//
-// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. Each ball could be
-// written only as a sphere, which the case forbids.
+// GSL has no NURBS surface, so the face is evaluated from its own net. Its weights are products, w_i v_j, so it
+// separates: its point at (u, v) is (R(v) C(u), Z(v)), C the rational circle of the nine c_i and weights w_i, and
+// (R, Z) the rational meridian of the five (rho_j, z_j) and weights v_j, each of rational quadratic pieces between its
+// double knots. C(u) points along q's azimuth where sum B_i w_i (c_i x q) = 0, a quadratic on q's quarter solved in
+// closed form, and q's star radius is |q.xy| / |C(u)|. Every circle of the face is C scaled, so in the half plane of
+// (star radius, z) the face is the meridian, and q's distance to the face is its distance there to the meridian:
+// the nearest point on each half by eight Newton steps from two starts, signed by the meridian's outward normal.
+// No sphere or radius appears but the net's own numbers.
+// Each ball is that field about its own centre, and the lens is their common part. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+h = sqrt(2) / 2;
+// A rational quadratic piece in the plane on points (x0, y0), (x1, y1), (x2, y2) with weights 1, h, 1, at t: the
+// point, its first and its second derivative, [x, y, x', y', x'', y''].
+piece(x0, y0, x1, y1, x2, y2, t) {
+  s = 1 - t;
+  w = s * s + 2 * h * t * s + t * t;
+  w1 = neg(2) * s + h * (2 - 4 * t) + 2 * t;
+  w2 = 4 - 4 * h;
+  ax = s * s * x0 + 2 * h * t * s * x1 + t * t * x2;
+  ay = s * s * y0 + 2 * h * t * s * y1 + t * t * y2;
+  bx = neg(2) * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
+  by = neg(2) * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
+  cx = 2 * x0 - 4 * h * x1 + 2 * x2;
+  cy = 2 * y0 - 4 * h * y1 + 2 * y2;
+  mx = ax / w;
+  my = ay / w;
+  dx = (bx - mx * w1) / w;
+  dy = (by - my * w1) / w;
+  return [mx, my, dx, dy, (cx - 2 * dx * w1 - mx * w2) / w, (cy - 2 * dy * w1 - my * w2) / w];
+}
+// The star radius of (x, y): the point folded onto the circle's first quarter, c0, c1, c2 = (1, 0), (1, 1), (0, 1),
+// where C(u) points along it (sum B_i w_i (c_i x q) = 0, a quadratic solved in closed form), and |q| / |C(u)|.
+starRadius(x, y) {
+  across = abs(x);
+  aside = abs(y);
+  k1 = h * (aside - across);
+  qa = aside - 2 * k1 - across;
+  qb = 2 * (k1 - aside);
+  root = sqrt(max(qb * qb - 4 * qa * aside, 0));
+  qq = neg(0.5) * (qb + (qb < 0 ? neg(root) : root));
+  first = abs(qa) > 0.000000000001 ? qq / qa : 2;
+  second = abs(qq) > 0.000000000001 ? aside / qq : 0;
+  along = across + aside > 0.000000000001 ? clamp(first >= 0 && first <= 1 ? first : second, 0, 1) : 0;
+  c = piece(1, 0, 1, 1, 0, 1, along);
+  return sqrt(across * across + aside * aside) / sqrt(c[0] * c[0] + c[1] * c[1]);
+}
+// The nearest point to (r, z) on a half of the meridian, by Newton steps on (M - q) . M' = 0, and the signed distance
+// to it: the meridian runs from the south pole to the north round the outside, so (y', -x') faces out.
+newton(x0, y0, x1, y1, x2, y2, r, z, t) {
+  m = piece(x0, y0, x1, y1, x2, y2, t);
+  ex = m[0] - r;
+  ey = m[1] - z;
+  f = ex * m[2] + ey * m[3];
+  f1 = m[2] * m[2] + m[3] * m[3] + ex * m[4] + ey * m[5];
+  return clamp(t - f / (abs(f1) < 0.000000001 ? 0.000000001 : f1), 0, 1);
+}
+nearest(x0, y0, x1, y1, x2, y2, r, z, t) {
+  s = newton(x0, y0, x1, y1, x2, y2, r, z, newton(x0, y0, x1, y1, x2, y2, r, z, newton(x0, y0, x1, y1, x2, y2, r, z,
+      newton(x0, y0, x1, y1, x2, y2, r, z, newton(x0, y0, x1, y1, x2, y2, r, z, newton(x0, y0, x1, y1, x2, y2, r, z,
+      newton(x0, y0, x1, y1, x2, y2, r, z, newton(x0, y0, x1, y1, x2, y2, r, z, t))))))));
+  m = piece(x0, y0, x1, y1, x2, y2, s);
+  ex = r - m[0];
+  ey = z - m[1];
+  return [sqrt(ex * ex + ey * ey), ex * m[3] - ey * m[2] < 0 ? neg(1) : 1];
+}
+nearer(x, y) { return x[0] <= y[0] ? x : y; }
+// The signed distance from q (taken about the ball's centre) to the face: to the meridian of the five points
+// (rho_j, z_j) = (0, -5), (5, -5), (5, 0), (5, 5), (0, 5) in the half plane of (star radius, z).
+ball(x, y, z) {
+  r = starRadius(x, y);
+  m = nearer(nearer(nearest(0, neg(5), 5, neg(5), 5, 0, r, z, 0.25), nearest(0, neg(5), 5, neg(5), 5, 0, r, z, 0.75)),
+             nearer(nearest(5, 0, 5, 5, 0, 5, r, z, 0.25), nearest(5, 0, 5, 5, 0, 5, r, z, 0.75)));
+  return m[1] * m[0];
+}
+lens = intersectSharp(ball(p.x + 3, p.y, p.z), ball(p.x - 3, p.y, p.z));
+lens.box = [[neg(2), neg(4), neg(4)], [2, 4, 4]];
+return lens;
