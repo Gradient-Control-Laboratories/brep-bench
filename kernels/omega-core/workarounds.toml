@@ -18,6 +18,7 @@
 "geometry/saddle-drum" = "no B-spline surface (the saddle is written as its implicit equation)"
 "geometry/saddle-drum-bored" = "no B-spline surface (the saddle is written as its implicit equation)"
 "nurbs/bezier-dome" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
+"nurbs/bspline-dome" = "no B-spline surface (split exactly into Bezier patches by knot insertion; each piece's parameter by Newton steps, the dome written as its height field normalized by its gradient)"
 "nurbs/drilled-dome" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
 "nurbs/sliced-dome" = "no B-spline surface (the dome is written as its height field, normalized by its gradient)"
 "nurbs/groin-vault" = "no NURBS surface (each vault, its rows rational quadratic arcs, is written as the circular cylinder it lies on)"
