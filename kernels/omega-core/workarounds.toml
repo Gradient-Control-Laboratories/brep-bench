@@ -209,3 +209,4 @@
 "tangent/small-cone-widened-a-hundredth-cut" = "a wall thinner than a mesh cell (the two cones meshed apart and subtracted as meshes, meshDifference: needs omega-core PR 168 with local branch blake/compile-mesh-booleans 8312ac30)"
 "tangent/small-cylinder-slid-a-fiftieth-cut" = "a crescent thinner than a mesh cell at its tips (the two cylinders meshed apart and subtracted as meshes, meshDifference: needs omega-core PR 168 with local branch blake/compile-mesh-booleans 8312ac30)"
 "tangent/bore-a-micron-from-the-wall" = "a wall thinner than a mesh cell (the cylinder and the bore meshed apart and subtracted as meshes, meshDifference: needs omega-core PR 168 with local branch blake/compile-mesh-booleans 8312ac30)"
+"offset/nurbs-ball-grown" = "no NURBS surface (the face evaluated from its net: its product weights separate it into a rational circle and a rational meridian, so the offset is the distance to the meridian in the star radius plane, less 2)"

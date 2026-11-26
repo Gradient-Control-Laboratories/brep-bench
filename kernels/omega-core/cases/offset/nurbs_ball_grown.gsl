@@ -1,7 +1,75 @@
 // A ball of radius 5 on the origin whose whole surface is one rational B-spline face, the standard
 // biquadratic sphere of geometry/nurbs-sphere, grown by 2 by offsetting that face outward along its
 // normal, through the poles where its parameters pinch.
-//
-// Refused: GSL has no NURBS or any parametric surface, and it holds a solid only as a field. The
-// ball could be written only as sphere(5), which the case forbids, and a field has no face to
-// offset along a normal.
+// GSL has no NURBS surface, so the face is evaluated from its own net. Its weights are products, w_i v_j, so the face
+// separates: its point at (u, v) is (R(v) C(u), Z(v)), C the rational circle of the nine control points c_i and
+// weights w_i, and (R, Z) the rational meridian of the five points (rho_j, z_j) and weights v_j, each made of
+// rational quadratic pieces between its double knots. C(u) points along the point q's azimuth where
+// sum B_i w_i (c_i x q) = 0, a quadratic on q's quarter, solved in closed form; q's star radius is |q.xy| / |C(u)|.
+// Every circle of the face (fixed v) is C scaled by R(v), so in the half plane of (star radius, z) the face is the
+// meridian, and the distance from q to the face, along its normal, is the distance there to the meridian: the
+// nearest point on each of its two halves by eight Newton steps from two starts, signed by the meridian's outward
+// normal. The meridian runs from pole to pole, so the offset runs through the poles. The grown ball is that distance
+// less 2. Nothing here is a sphere or a radius but the net's own numbers. Its box is declared on the returned value,
+// so the mesh covers exactly the part.
+h = sqrt(2) / 2;
+// A rational quadratic piece in the plane on points (x0, y0), (x1, y1), (x2, y2) with weights 1, h, 1, at t: the
+// point, its first and its second derivative, [x, y, x', y', x'', y''].
+piece(x0, y0, x1, y1, x2, y2, t) {
+  s = 1 - t;
+  w = s * s + 2 * h * t * s + t * t;
+  w1 = neg(2) * s + h * (2 - 4 * t) + 2 * t;
+  w2 = 4 - 4 * h;
+  ax = s * s * x0 + 2 * h * t * s * x1 + t * t * x2;
+  ay = s * s * y0 + 2 * h * t * s * y1 + t * t * y2;
+  bx = neg(2) * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
+  by = neg(2) * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
+  cx = 2 * x0 - 4 * h * x1 + 2 * x2;
+  cy = 2 * y0 - 4 * h * y1 + 2 * y2;
+  mx = ax / w;
+  my = ay / w;
+  dx = (bx - mx * w1) / w;
+  dy = (by - my * w1) / w;
+  return [mx, my, dx, dy, (cx - 2 * dx * w1 - mx * w2) / w, (cy - 2 * dy * w1 - my * w2) / w];
+}
+// The star radius: q folded onto the circle's first quarter, c0, c1, c2 = (1, 0), (1, 1), (0, 1).
+across = abs(p.x);
+aside = abs(p.y);
+k0 = aside;
+k1 = h * (aside - across);
+k2 = neg(across);
+qa = k0 - 2 * k1 + k2;
+qb = 2 * (k1 - k0);
+qc = k0;
+root = sqrt(max(qb * qb - 4 * qa * qc, 0));
+qq = neg(0.5) * (qb + (qb < 0 ? neg(root) : root));
+first = abs(qa) > 0.000000000001 ? qq / qa : 2;
+second = abs(qq) > 0.000000000001 ? qc / qq : 0;
+along = across + aside > 0.000000000001 ? clamp(first >= 0 && first <= 1 ? first : second, 0, 1) : 0;
+circle = piece(1, 0, 1, 1, 0, 1, along);
+radial = sqrt(across * across + aside * aside) / sqrt(circle[0] * circle[0] + circle[1] * circle[1]);
+height = p.z;
+// The nearest point on a half of the meridian, by Newton steps on (M - q) . M' = 0, and q's signed distance to it.
+newton(x0, y0, x1, y1, x2, y2, t) {
+  m = piece(x0, y0, x1, y1, x2, y2, t);
+  ex = m[0] - radial;
+  ey = m[1] - height;
+  f = ex * m[2] + ey * m[3];
+  f1 = m[2] * m[2] + m[3] * m[3] + ex * m[4] + ey * m[5];
+  return clamp(t - f / (abs(f1) < 0.000000001 ? 0.000000001 : f1), 0, 1);
+}
+near(x0, y0, x1, y1, x2, y2, t) {
+  s = newton(x0, y0, x1, y1, x2, y2, newton(x0, y0, x1, y1, x2, y2, newton(x0, y0, x1, y1, x2, y2, newton(x0, y0, x1, y1, x2, y2,
+      newton(x0, y0, x1, y1, x2, y2, newton(x0, y0, x1, y1, x2, y2, newton(x0, y0, x1, y1, x2, y2, newton(x0, y0, x1, y1, x2, y2, t))))))));
+  m = piece(x0, y0, x1, y1, x2, y2, s);
+  ex = radial - m[0];
+  ey = height - m[1];
+  // The meridian runs from the south pole to the north round the outside, so (y', -x') faces out.
+  return [sqrt(ex * ex + ey * ey), ex * m[3] - ey * m[2] < 0 ? neg(1) : 1];
+}
+nearer(x, y) { return x[0] <= y[0] ? x : y; }
+best = nearer(nearer(near(0, neg(5), 5, neg(5), 5, 0, 0.25), near(0, neg(5), 5, neg(5), 5, 0, 0.75)),
+              nearer(near(5, 0, 5, 5, 0, 5, 0.25), near(5, 0, 5, 5, 0, 5, 0.75)));
+grown = best[1] * best[0] - 2;
+grown.box = [[neg(7), neg(7), neg(7)], [7, 7, 7]];
+return grown;
