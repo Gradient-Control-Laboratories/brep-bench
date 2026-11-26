@@ -203,3 +203,4 @@
 "swept/tumbling-torus-crossed-intersection" = "no sweep of a solid (each tumble's least distance over its roll, sampled then by ternary search; their intersection); wrong: edges where the result is a wedge narrower than a mesh cell"
 "loft/twisted-thin-blade" = "no loft (each height's section: the point turned back by its height's angle, in the rectangle)"
 "sweep/twisted-duct" = "no ruled sweep (each height's section: the quadrilateral through its corner lines, inside its four edges' half-planes)"
+"swept/fine-thread-with-sharp-crests" = "no sweep of a solid (closed form: the screwed bar's cut, carried along by the screw, at each distance from the axis)"
