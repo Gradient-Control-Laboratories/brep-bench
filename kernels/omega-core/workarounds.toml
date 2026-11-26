@@ -201,3 +201,4 @@
 "swept/tumbling-torus-crossed-union" = "no sweep of a solid (each tumble's least distance over its roll, sampled then by ternary search; their union); wrong: edges where the result is a wedge narrower than a mesh cell"
 "swept/tumbling-torus-crossed-difference" = "no sweep of a solid (each tumble's least distance over its roll, sampled then by ternary search; their difference); wrong: edges where the result is a wedge narrower than a mesh cell"
 "swept/tumbling-torus-crossed-intersection" = "no sweep of a solid (each tumble's least distance over its roll, sampled then by ternary search; their intersection); wrong: edges where the result is a wedge narrower than a mesh cell"
+"loft/twisted-thin-blade" = "no loft (each height's section: the point turned back by its height's angle, in the rectangle)"

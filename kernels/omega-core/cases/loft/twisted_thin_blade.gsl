@@ -1,0 +1,11 @@
+// A thin blade from z = 0 to z = 60: its section at height z is the rectangle 40 x 0.4 centered on the z axis,
+// turned about it right-handed by 6 degrees for every unit of height, a whole turn in all. GSL has no loft, so the
+// solid is written from its sections: the point turned back by its height's angle, in the rectangle. Its box is
+// declared on the returned value, so the mesh covers the part.
+z = clamp(p.z, 0, 60);
+a = -6 * z * pi / 180;
+u = p.x * cos(a) - p.y * sin(a);
+v = p.x * sin(a) + p.y * cos(a);
+blade = max(abs(u) - 20, abs(v) - 0.2, neg(p.z), p.z - 60);
+blade.box = [[-20.001, -20.001, 0], [20.001, 20.001, 60]];
+return blade;
