@@ -210,3 +210,7 @@
 "tangent/small-cylinder-slid-a-fiftieth-cut" = "a crescent thinner than a mesh cell at its tips (the two cylinders meshed apart and subtracted as meshes, meshDifference: needs omega-core PR 168 with local branch blake/compile-mesh-booleans 8312ac30)"
 "tangent/bore-a-micron-from-the-wall" = "a wall thinner than a mesh cell (the cylinder and the bore meshed apart and subtracted as meshes, meshDifference: needs omega-core PR 168 with local branch blake/compile-mesh-booleans 8312ac30)"
 "offset/nurbs-ball-grown" = "no NURBS surface (the face evaluated from its net: its product weights separate it into a rational circle and a rational meridian, so the offset is the distance to the meridian in the star radius plane, less 2)"
+"geometry/nurbs-sphere" = "no NURBS surface (the face evaluated from its net: product weights separate it into a rational circle and a rational meridian; the distance to the meridian in the star radius plane)"
+"geometry/nurbs-cone" = "no NURBS surface (the side evaluated from its net: the rational circle's star radius, the side the segment from the first row to the apex in that plane)"
+"fillet/nurbs-cylinder-rim" = "no NURBS surface (the side evaluated from its net: the rational circle's star radius at the first row's 5, rounded into the top as fillet/cylinder-rim is)"
+"nurbs/lens-of-two-nurbs-balls" = "no NURBS surface (each ball evaluated from its net, as geometry/nurbs-sphere, about its own centre; their common part)"
