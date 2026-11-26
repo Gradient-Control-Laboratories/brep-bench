@@ -1,4 +1,7 @@
 // A cube of side 0.001 from the origin and a copy of itself turned 1.2 degrees about the z axis, the
 // line of one of the cube's edges: the part common to both.
 cube = box([0, 0, 0], [0.001, 0.001, 0.001]);
-return intersectSharp(cube, transform.rotateZ(cube, 1.2 * pi / 180));
+result = intersectSharp(cube, transform.rotateZ(cube, 1.2 * pi / 180));
+// The result's box, from the case's set, declared on the returned value, so the mesh covers exactly the part.
+result.box = [[0, 0, 0], [0.001, 0.001, 0.001]];
+return result;

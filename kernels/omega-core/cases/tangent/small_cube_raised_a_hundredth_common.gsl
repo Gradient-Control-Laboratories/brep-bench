@@ -1,4 +1,7 @@
 // A cube of side 0.0015 from the origin, and a copy of itself raised by 0.000015 along z: the part
 // common to both.
 cube = box([0, 0, 0], [0.0015, 0.0015, 0.0015]);
-return intersectSharp(cube, transform.translate(cube, [0, 0, 0.000015]));
+result = intersectSharp(cube, transform.translate(cube, [0, 0, 0.000015]));
+// The result's box, from the case's set, declared on the returned value, so the mesh covers exactly the part.
+result.box = [[0, 0, 0.000015], [0.0015, 0.0015, 0.0015]];
+return result;

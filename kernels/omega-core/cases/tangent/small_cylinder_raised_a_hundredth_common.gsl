@@ -1,4 +1,7 @@
 // A cylinder of radius 0.00075 and height 0.0015 about the z axis from z = 0, and a copy of it raised
 // by 0.000015 along z: their common part.
 body = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
-return intersectSharp(body, transform.translate(body, [0, 0, 0.000015]));
+result = intersectSharp(body, transform.translate(body, [0, 0, 0.000015]));
+// The result's box, from the case's set, declared on the returned value, so the mesh covers exactly the part.
+result.box = [[neg(0.00075), neg(0.00075), 0.000015], [0.00075, 0.00075, 0.0015]];
+return result;
