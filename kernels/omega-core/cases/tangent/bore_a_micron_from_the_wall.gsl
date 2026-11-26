@@ -1,4 +1,8 @@
 // A cylinder of radius 5 on the z axis from z = 0 to 10, with a hole of radius 4 bored along the line
 // x = 0.999999, y = 0, the cutting cylinder running from z = -1 to z = 11.
+// The wall left at x = 5 is a micron thick, far thinner than a mesh cell, so the cylinder and the bore are meshed each
+// on its own and subtracted as meshes (meshDifference); the box reaches past both ends, where the bore runs on.
 body = cylinderCapped([0, 0, 0], [0, 0, 10], 5);
-return differenceSharp(body, cylinderCapped([0.999999, 0, -1], [0.999999, 0, 11], 4));
+bored = meshDifference(body, cylinderCapped([0.999999, 0, neg(1)], [0.999999, 0, 11], 4));
+bored.box = [[neg(5), neg(5), neg(0.5)], [5, 5, 10.5]];
+return bored;
