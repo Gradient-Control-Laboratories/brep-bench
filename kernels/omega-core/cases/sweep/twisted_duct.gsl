@@ -1,0 +1,30 @@
+// A solid duct along the y axis from y = 0 to y = 40, the square A (10, 0, -10), B (-10, 0, -10), C (-10, 0, 10),
+// D (10, 0, 10) at its start and the diamond A' (0, 40, -12), B' (-12, 40, 0), C' (0, 40, 12), D' (12, 40, 0) at
+// its end, each corner running straight to its own, each side the ruled face of the segments joining two
+// neighboring corner lines at the same y. At height y, t = y / 40, the section is the quadrilateral through
+// the corner lines' points X + t (X' - X): it is inside each of that quadrilateral's four edges, the segment
+// of the ruled face at that y. Each edge's half-plane, in the plane of the section, gives the distance to its
+// line there, divided by the length of its own gradient so that it reads as a distance across the twisted
+// face; the section is their intersection, and the ends are flat. Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+corner(a, b, t) {
+  return a + t * (b - a);
+}
+// The signed distance, in the section's xz plane, from p to the line through the corners u and v, positive on
+// the side away from the duct's axis (the corners run counterclockwise seen from +y... either way, the sign is
+// fixed by the axis being inside).
+edge(u, v) {
+  d = [v.x - u.x, v.z - u.z];
+  n = normalize([d.y, neg(d.x)]);
+  side = sign(dot([0 - u.x, 0 - u.z], n));
+  return neg(side) * dot([p.x - u.x, p.z - u.z], n);
+}
+t = clamp(p.y / 40, 0, 1);
+a = corner([10, 0, -10], [0, 40, -12], t);
+b = corner([-10, 0, -10], [-12, 40, 0], t);
+c = corner([-10, 0, 10], [0, 40, 12], t);
+d = corner([10, 0, 10], [12, 40, 0], t);
+duct = max(normalizeField(edge(a, b)), normalizeField(edge(b, c)), normalizeField(edge(c, d)),
+           normalizeField(edge(d, a)), neg(p.y), p.y - 40);
+duct.box = [[-12, 0, -12], [12, 40, 12]];
+return duct;
