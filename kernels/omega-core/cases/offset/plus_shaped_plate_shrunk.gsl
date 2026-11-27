@@ -1,0 +1,10 @@
+// The plus-shaped outline through (3, 0), (6, 0), (6, 3), (9, 3), (9, 6), (6, 6), (6, 9), (3, 9), (3, 6), (0, 6), (0, 3),
+// (3, 3), extruded 4 along +z, shrunk by 1: every point of it at least 1 from its boundary. Inside, the larger of the
+// outline's exact distance (omega-core's profileXY) and the slab's is the exact distance to the nearer boundary,
+// negated, so adding 1 shrinks it: the arms left 1 wide, the convex edges sharp, each inside corner rounded to radius
+// 1. Its box is declared on the returned value, so the mesh covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+outline = profileXY([[3, 0], [6, 0], [6, 3], [9, 3], [9, 6], [6, 6], [6, 9], [3, 9], [3, 6], [0, 6], [0, 3], [3, 3]]);
+solid = prism(outline, 0, 4) + 1;
+solid.box = [[1, 1, 1], [8, 8, 3]];
+return solid;

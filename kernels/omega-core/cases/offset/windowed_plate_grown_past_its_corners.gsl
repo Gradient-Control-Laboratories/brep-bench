@@ -1,0 +1,11 @@
+// The plate from (-20, -15, 0) to (20, 15, 4) with a window right through it, the rectangle from (-10, -7) to (10, 7)
+// with its corners rounded to radius 2, grown by 3: every point within 3 of it. The outline is the rectangle less the
+// rounded one, which lies inside it, so outside the outline the larger of their exact fields, one negated, is the
+// exact distance; the distance to the plate outside it is that of the outline by the interval of z, exact, so
+// subtracting 3 grows it. Its box is declared on the returned value, so the mesh covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+window = box2([0, 0], [8, 5]) - 2;
+solid = prism(max(box2([0, 0], [20, 15]), neg(window)), 0, 4) - 3;
+solid.box = [[-23, -18, -3], [23, 18, 7]];
+return solid;

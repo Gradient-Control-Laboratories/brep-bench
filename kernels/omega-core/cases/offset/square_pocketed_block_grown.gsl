@@ -1,0 +1,11 @@
+// The block from (0, 0, 0) to (20, 20, 6) with a square pocket from (6, 6) to (14, 14) down into its top to z = 3, grown
+// by 1: every point within 1 of it. The block is the union of its part below the floor, a box, and above it the
+// outline (the square less the pocket's, which lies inside it, so outside the outline the larger of their exact
+// fields, one negated, is the exact distance) by the interval from 3 to 6. Outside the block the nearer of the two is
+// the exact distance, so subtracting 1 grows it. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+solid = min(prism(box2([10, 10], [10, 10]), 0, 3), prism(max(box2([10, 10], [10, 10]), neg(box2([10, 10], [4, 4]))), 3, 6)) - 1;
+solid.box = [[-1, -1, -1], [21, 21, 7]];
+return solid;

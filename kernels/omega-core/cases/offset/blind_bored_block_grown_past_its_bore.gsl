@@ -1,0 +1,11 @@
+// The block from (-10, -10, 0) to (10, 10, 10) with a blind bore of radius 3 down its z axis from the top to a flat
+// floor at z = 2, grown by 4: every point within 4 of it. The block is the union of its part below the floor, a box,
+// and above it the outline (the square less the disk, which lies inside it, so outside the outline the larger of
+// their exact fields, one negated, is the exact distance) by the interval from 2 to 10. Outside the block the nearer
+// of the two is the exact distance, so subtracting 4 grows it. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+solid = min(prism(box2([0, 0], [10, 10]), 0, 2), prism(max(box2([0, 0], [10, 10]), 3 - length(p.xy)), 2, 10)) - 4;
+solid.box = [[-14, -14, -4], [14, 14, 14]];
+return solid;

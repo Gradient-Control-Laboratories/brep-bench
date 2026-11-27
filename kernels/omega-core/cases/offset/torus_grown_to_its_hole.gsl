@@ -1,0 +1,7 @@
+// A torus about the z axis, tube radius 2 about a middle circle of radius 4, grown by 2: every point within 4 of the
+// middle circle, the horn torus that just closes its hole, its surface meeting itself at the origin. The torus's field
+// is the distance to its middle circle less 2, exact everywhere, so subtracting 2 gives the grown solid. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+solid = torus(4, 2) - 2;
+solid.box = [[-8, -8, -4], [8, 8, 4]];
+return solid;

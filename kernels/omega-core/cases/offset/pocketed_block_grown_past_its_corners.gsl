@@ -1,0 +1,12 @@
+// The block from (-20, -15, 0) to (20, 15, 10) with a pocket down into its top to z = 4, the rectangle from (-10, -7)
+// to (10, 7) with its corners rounded to radius 2, grown by 3: every point within 3 of it. The block is the union of
+// its part below the floor, a box, and above it the outline (the rectangle less the rounded one, which lies inside
+// it, so outside the outline the larger of their exact fields, one negated, is the exact distance) by the interval
+// from 4 to 10. Outside the block the nearer of the two is the exact distance, so subtracting 3 grows it. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+pocket = box2([0, 0], [8, 5]) - 2;
+solid = min(prism(box2([0, 0], [20, 15]), 0, 4), prism(max(box2([0, 0], [20, 15]), neg(pocket)), 4, 10)) - 3;
+solid.box = [[-23, -18, -3], [23, 18, 13]];
+return solid;

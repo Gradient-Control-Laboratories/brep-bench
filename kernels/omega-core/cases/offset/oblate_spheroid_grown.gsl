@@ -1,0 +1,7 @@
+// The oblate spheroid (x^2 + y^2)/36 + z^2/9 <= 1 grown by 1: every point within 1 of it. The spheroid is omega-core's
+// ellipsoid, its field the exact distance to the surface, so subtracting 1 grows it: its surface moved 1 out along its
+// normals, equator at radius 7, poles at z = -4 and 4. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+solid = ellipsoid([0, 0, 0], [6, 6, 3]) - 1;
+solid.box = [[-7, -7, -4], [7, 7, 4]];
+return solid;

@@ -1,0 +1,11 @@
+// A square plate from (0, 0, 0) to (10, 10, 2) with the square hole from (3, 3) to (7, 7) through it, grown by 1: every
+// point within 1 of it. The outline is the square less the hole, which lies 3 inside it, so outside the outline the
+// larger of the square's exact field and the hole's negated is the exact distance; the distance to the plate outside
+// it is that of the outline by the interval of z, exact, so subtracting 1 rounds the convex edges and leaves the hole's
+// four upright edges sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+outline = max(box2([5, 5], [5, 5]), neg(box2([5, 5], [2, 2])));
+solid = prism(outline, 0, 2) - 1;
+solid.box = [[-1, -1, -1], [11, 11, 3]];
+return solid;

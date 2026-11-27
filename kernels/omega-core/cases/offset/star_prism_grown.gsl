@@ -1,0 +1,11 @@
+// A five-pointed star prism, its outline through ten points alternately 10 and 5 from the origin, the first at (0, 10),
+// each next 36 deg further anticlockwise, extruded 2 along +z, grown by 1/2: every point within 1/2 of it. The
+// outline's field is its exact distance (omega-core's profileXY), and the distance to the prism outside it is that of
+// the outline by the interval of z, exact, so subtracting 1/2 rounds the convex edges and leaves the five inside corners
+// sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+pt(k, s) { a = radians(90 + 36 * k); return [s * cos(a), s * sin(a)]; }
+outline = profileXY([pt(0, 10), pt(1, 5), pt(2, 10), pt(3, 5), pt(4, 10), pt(5, 5), pt(6, 10), pt(7, 5), pt(8, 10), pt(9, 5)]);
+solid = prism(outline, 0, 2) - 0.5;
+solid.box = [[neg(10 * cos(radians(18)) + 0.5), neg(10 * sin(radians(54)) + 0.5), -0.5], [10 * cos(radians(18)) + 0.5, 10.5, 2.5]];
+return solid;

@@ -1,0 +1,10 @@
+// A U-shaped plate, its outline through (0, 0), (9, 0), (9, 9), (6, 9), (6, 3), (3, 3), (3, 9), (0, 9), extruded 2 along
+// +z, grown by 1: every point within 1 of it. The outline's field is its exact distance (omega-core's profileXY), and
+// the distance to the plate outside it is that of the outline by the interval of z, exact, so subtracting 1 rounds the
+// convex edges and leaves the slot's two inside corners sharp. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+outline = profileXY([[0, 0], [9, 0], [9, 9], [6, 9], [6, 3], [3, 3], [3, 9], [0, 9]]);
+solid = prism(outline, 0, 2) - 1;
+solid.box = [[-1, -1, -1], [10, 10, 3]];
+return solid;

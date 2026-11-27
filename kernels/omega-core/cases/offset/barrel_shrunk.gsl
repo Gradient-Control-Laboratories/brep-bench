@@ -1,0 +1,9 @@
+// The barrel, the ball of radius 5 about the origin cut to -3 <= z <= 3, shrunk by 1: every point of it at least 1 from
+// its boundary. Inside an intersection of convex sets the distance to the boundary is the least of the distances to
+// each one's, so the larger of the ball's and the slab's exact fields is exact there, and adding 1 shrinks it: the
+// ball of radius 4 cut to -2 <= z <= 2, its edges sharp. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+barrel = max(length(p) - 5, abs(p.z) - 3);
+solid = barrel + 1;
+solid.box = [[-4, -4, -2], [4, 4, 2]];
+return solid;

@@ -1,0 +1,11 @@
+// The cube from (-10, -10, -10) to (10, 10, 10) less the oblate spheroid (x^2 + y^2)/36 + z^2/9 <= 1 at its middle, a
+// closed cavity, shrunk by 1: every point of it at least 1 from its boundary. Inside the solid the larger of the cube's
+// exact field and the spheroid's negated (omega-core's ellipsoid, the exact distance to its surface) is the exact
+// distance to the nearer boundary, negated, and adding 1 shrinks the cube to (-9, -9, -9)..(9, 9, 9), its edges sharp,
+// and grows the cavity to the spheroid's parallel body at 1. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+q = abs(p) - [10, 10, 10];
+cube = length(max(q, [0, 0, 0])) + min(max(max(q.x, q.y), q.z), 0);
+solid = max(cube, neg(ellipsoid([0, 0, 0], [6, 6, 3]))) + 1;
+solid.box = [[-9, -9, -9], [9, 9, 9]];
+return solid;
