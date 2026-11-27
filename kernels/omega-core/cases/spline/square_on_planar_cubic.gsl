@@ -3,9 +3,9 @@
 // ends flat and square to the curve. Its upright sides are the curve's offsets 10 to either side in the xy plane,
 // so in plan the bar is the points within 10 of the curve, cut flat at its ends, and it reaches from z = -10 to
 // z = 10. GSL has no curve sweep: the curve's nearest point, in the xy plane, is found by Newton steps on t where
-// (B(t) - q) . B'(t) = 0 from five starting points along it, keeping the nearest; where it lies past an end, the
-// upright plane square to the curve there cuts the bar flat. Its box is declared on the returned value, so the
-// mesh covers the part.
+// (B(t) - q) . B'(t) = 0 from five starting points along it, keeping the nearest; the upright planes square to the
+// curve at its ends cut the bar flat, both taken everywhere (neither reaches the rest of the bar), so the field has no
+// jump where the nearest point passes an end. Its box is declared on the returned value, so the mesh covers the part.
 c0 = [0, 0, 0]; c1 = [16, 12, 0]; c2 = [18, 26, 0]; c3 = [12, 34, 0];
 q = [p.x, p.y, 0];
 curve(t) { s = 1 - t; return c0 * (s * s * s) + c1 * (3 * t * s * s) + c2 * (3 * t * t * s) + c3 * (t * t * t); }
@@ -23,7 +23,7 @@ t = better(better(better(better(newton(0), newton(0.25)), newton(0.5)), newton(0
 plan = far(t) - 10;
 start = dot(q - c0, neg(normalize(speed(0))));
 finish = dot(q - c3, normalize(speed(1)));
-side = t < 0 ? max(plan, start) : (t > 1 ? max(plan, finish) : plan);
+side = max(plan, max(start, finish));
 bar = max(side, abs(p.z) - 10);
 bar.box = [[-10, -10, -10], [25.2, 44, 10]];
 return bar;
