@@ -1,0 +1,32 @@
+// A disc of radius 100 on the z axis, flat beneath at z = 0, its rim the cylinder rho = 100 up to z = 3 and its top the
+// sphere of radius 800 through the rim's top circle, centred on the axis at c = (0, 0, 3 - 100 sqrt 63), united with
+// the vane, every point within 2 of the segment from (22, 0) to (88, 0) from z = 1 to 31, the loop where the vane meets
+// the crown rounded to radius 2: the union grown by 2 and shrunk by 2, which fills the concave loop with the rolling
+// ball's round and leaves every convex edge sharp.
+// With a the vane's exact distance and b the crown's (the sphere's, which is exact over the disc's top), the ball's
+// centers lie where a and b are both at least 2, and the round is the points within 2 of none of them. The faces do
+// not meet square (the crown slopes under the vane), so the corner is the one of two faces at the angle whose cosine
+// k is the dot of their outward normals (the vane's horizontal, from its segment; the sphere's, from c): with
+// da = 2 - a, db = 2 - b, the nearest center lies on the corner line when da >= k db and db >= k da, at the distance
+// sqrt((da^2 + db^2 - 2 k da db)/(1 - k^2)), else on one face, da or db past it. The field is
+// max(2, min(a, b)) less that distance, unionRound's form with k = 0. Its box is declared on the returned value, so
+// the mesh covers exactly the part.
+cz = 3 - 100 * sqrt(63);
+c = [0, 0, cz];
+toSphere = p - c;
+b0 = length(toSphere) - 800;
+disc = max(max(length(p.xy) - 100, neg(p.z)), b0);
+along = clamp(p.x, 22, 88);
+fromSeg = p.xy - [along, 0];
+plan = length(fromSeg) - 2;
+dv = [plan, abs(p.z - 16) - 15];
+a = length(max(dv, [0, 0])) + min(max(dv.x, dv.y), 0);
+n1 = fromSeg / max(length(fromSeg), 0.000001);
+k = (n1.x * toSphere.x + n1.y * toSphere.y) / length(toSphere);
+da = 2 - a;
+db = 2 - disc;
+corner = sqrt(max(da * da + db * db - 2 * k * da * db, 0) / (1 - k * k));
+reach = (da >= k * db) ? ((db >= k * da) ? corner : max(da, 0)) : max(db, 0);
+solid = max(2, min(a, disc)) - reach;
+solid.box = [[-100, -100, 0], [100, 100, 31]];
+return solid;
