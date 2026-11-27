@@ -1,0 +1,16 @@
+// A circle of radius 2 swept square to 350 deg of the arc of radius 10 about the z axis, from (10, 0, 0) anticlockwise
+// seen from +z to angle 350 deg, its ends flat: omega-core's torus (exact) less the 10 deg gap between the half planes
+// through the z axis at 350 deg and 0 deg. The gap is a convex wedge times the z axis, so its distance is exact in the
+// xy plane: inside it the nearer of its two faces, outside it the distance to the nearer of its two edges (rays from
+// the axis); negated for the material. Its box is declared on the returned value, so the mesh covers exactly the part.
+q = p.xy;
+a = radians(350);
+u0 = [1, 0];
+u1 = [cos(a), sin(a)];
+f0 = q.y;
+f1 = q.x * sin(a) - q.y * cos(a);
+ray(u) { t = max(dot(q, u), 0); return length(q - u * t); }
+gap = (f0 <= 0 && f1 <= 0) ? max(f0, f1) : min(ray(u0), ray(u1));
+solid = max(torus(10, 2), neg(gap));
+solid.box = [[-12, -12, -2], [12, 12, 2]];
+return solid;

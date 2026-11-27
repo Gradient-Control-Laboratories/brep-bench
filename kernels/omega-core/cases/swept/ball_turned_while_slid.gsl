@@ -1,0 +1,20 @@
+// The solid a ball of radius 1 at (5, 0, 0) fills as it is turned right-handed about the z axis by 180t deg and slid
+// by (25t, 0, 0), t from 0 to 1: everything within 1 of its center's path, the curtate trochoid
+// c(t) = (5 cos pi t + 25t, 5 sin pi t, 0), from (5, 0, 0) to (20, 0, 0). The path curves no tighter than radius 1.75,
+// more than the ball's, so there is no fold. Its nearest point is found by Newton steps on t where
+// (c(t) - p) . c'(t) = 0 from five starts along it, held to it, keeping the nearest. GSL has no sweep of a solid; the
+// solid follows from the motion by elementary geometry, written so. Its box is declared on the returned value, so the
+// mesh covers exactly the part.
+path(t) { return [5 * cos(pi * t) + 25 * t, 5 * sin(pi * t), 0]; }
+speed(t) { return [25 - 5 * pi * sin(pi * t), 5 * pi * cos(pi * t), 0]; }
+bend(t) { return [neg(5 * pi * pi * cos(pi * t)), neg(5 * pi * pi * sin(pi * t)), 0]; }
+step(t) {
+  g = dot(path(t) - p, speed(t));
+  slope = dot(speed(t), speed(t)) + dot(path(t) - p, bend(t));
+  return clamp(t - g / max(slope, 0.000001), 0, 1);
+}
+far(t) { return length(p - path(step(step(step(step(t)))))); }
+nearest = min(min(far(0), far(0.25)), min(far(0.5), min(far(0.75), far(1))));
+solid = nearest - 1;
+solid.box = [[4, neg(1), neg(1)], [21, 6, 1]];
+return solid;

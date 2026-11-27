@@ -1,0 +1,13 @@
+// A cube between the origin and (10, 10, 10), the edge where its faces x = 10 and y = 10 meet chamfered d1 = 1 + z/5
+// along the face x = 10 and d2 = 2 along the face y = 10. With a = x - 10 and b = y - 10, the faces' distances, the
+// chamfer keeps a/d2 + b/d1 + 1 <= 0; at each height that is a line in the plane, and the left side divided by the
+// length of its gradient in (a, b) is the distance to it there (the slow change of d1 with z left out). The other
+// faces are cut sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
+d1 = 1 + p.z / 5;
+d2 = 2;
+a = p.x - 10;
+b = p.y - 10;
+bevel = (a / d2 + b / d1 + 1) / length([1 / d2, 1 / d1]);
+solid = intersectSharp([bevel, a, b, neg(p.x), neg(p.y), abs(p.z - 5) - 5]);
+solid.box = [[0, 0, 0], [10, 10, 10]];
+return solid;

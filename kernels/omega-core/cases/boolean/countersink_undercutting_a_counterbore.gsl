@@ -1,0 +1,15 @@
+// The disc of radius 100 on the z axis from z = -20 to 20, less the counterbore (radius 60, from z = 0 up through the
+// top), less the hole of radius 3.5 about the vertical line through (59.9, 0) from z = -15 up to 0, less its
+// countersink, the 90 deg cone about the same axis with its point at (59.9, 0, -4), taken no higher than z = 0. The
+// countersink's field is the 45 deg cone's, (rho' - (z + 4))/sqrt 2, exact in its half planes. Nearly half the hole
+// and the countersink lie beyond rho = 60, under the wall, where their top z = 0 is a ceiling. Its box is declared on
+// the returned value, so the mesh covers exactly the part.
+rho = length(p.xy);
+rh = length(p.xy - [59.9, 0]);
+disc = max(rho - 100, abs(p.z) - 20);
+counterbore = max(rho - 60, neg(p.z));
+hole = max(rh - 3.5, abs(p.z + 7.5) - 7.5);
+countersink = max((rh - p.z - 4) / sqrt(2), p.z);
+solid = max(disc, neg(min(counterbore, min(hole, countersink))));
+solid.box = [[-100, -100, -20], [100, 100, 20]];
+return solid;

@@ -1,0 +1,3 @@
+// A ball of radius 5 on the origin united with a ball of radius 4 on (7, 0, 0), and a ball of radius 3 on (10, 4, 0)
+// united with that.
+return unionSharp(unionSharp(sphere(5), sphere([7, 0, 0], 4)), sphere([10, 4, 0], 3));

@@ -1,0 +1,5 @@
+// A ball of radius 10 on the origin less a ball of radius 0.8 whose center is 10.4 from the origin at height 5.501, on
+// the half plane at 120 deg from +x toward +y: (rho cos 120, rho sin 120, 5.501), rho = sqrt(10.4^2 - 5.501^2). The
+// circle where the spheres meet passes about 0.00009 from the small ball's lower pole.
+rho = sqrt(10.4 * 10.4 - 5.501 * 5.501);
+return differenceSharp(sphere(10), sphere([rho * cos(radians(120)), rho * sin(radians(120)), 5.501], 0.8));

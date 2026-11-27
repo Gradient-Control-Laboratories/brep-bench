@@ -1,0 +1,15 @@
+// The block on the floor z = 0 over 9/100 <= x <= 1, 0 <= y <= 1 up to the Bezier patch S(u, v) = (s^2, v,
+// 1/2 + 3s^4/10 + s^3/1000 + v/10), s = 2u - 1 (degree 4 by 1, control points (x_i, j, z_i + j/10), x = 1, 0, -1/3,
+// 0, 1 and z = 799/1000, 401/2000, 4/5, 399/2000, 801/1000), trimmed to 13/20 <= u <= 1: there the graph of
+// f = 1/2 + 3x^2/10 + x^(3/2)/1000 + y/10, the patch's folded half a layer x^(3/2)/500 below it. Less the square hole
+// 2/5 <= x <= 7/10, 3/10 <= y <= 3/5 straight through. The top's field is z - f over the length of its gradient
+// (first-order the distance); the flat sides and the hole are cut sharp. Its box is declared on the returned value,
+// so the mesh covers exactly the part.
+x = max(p.x, 0);
+f = 0.5 + 0.3 * x * x + x * sqrt(x) / 1000 + p.y / 10;
+top = (p.z - f) / length([0.6 * x + 0.0015 * sqrt(x), 0.1, 1]);
+block = intersectSharp([top, abs(p.x - 0.545) - 0.455, abs(p.y - 0.5) - 0.5, neg(p.z)]);
+hole = max(abs(p.x - 0.55) - 0.15, abs(p.y - 0.45) - 0.15);
+solid = max(block, neg(hole));
+solid.box = [[0.09, 0, 0], [1, 1, 0.91]];
+return solid;

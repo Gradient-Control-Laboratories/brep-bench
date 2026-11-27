@@ -1,0 +1,63 @@
+// The solid of swept/cone-spun-about-a-line-through-it, ten times larger: that case's field, unchanged and in its own units, scaled by 10 about the
+// origin (transform.scale: the field read at p / 10 and multiplied by 10, so it stays a distance and every
+// clamp and Newton step inside it works at the size it was written for). The base case as it is in
+// swept/cone_spun_about_a_line_through_it.gsl follows, its comment describing it at its own size; its box, declared on the returned value, is scaled
+// with it, so the mesh covers exactly the part.
+// The solid a cone fills as it turns 150 degrees about the z axis, right-handed: the cone with axis w =
+// (cos 30, 0, sin 30), its point at -2w, opening 25 degrees about its axis to a flat base at 5w. With s = x . w the
+// distance along its axis and r the distance from it, the cone is where the greatest of r cos 25 - (s + 2) sin 25
+// (its side), s - 5 (its base) and -(s + 2) (behind its point) is at most 0; call that g.
+// A point at radius rho, angle phi and height z is reached when, turned back by some angle of the turn, it is in the
+// cone: when g is at most 0 somewhere on the arc of its circle from phi - 150 to phi degrees. The least of g along
+// that arc lies at its ends (the cone where it starts and where it stops), where g is stationary on the arc, or
+// where two of its terms are equal. The cone is symmetric in the plane y = 0, so every term is stationary there, at
+// 0 and 180 degrees; the side term is also stationary where s = -|p| sin 25, its normal passing through the origin;
+// the side and base terms are equal where (rho^2 + z^2 - s^2) cos^2 25 = ((1 + sin 25) s + 2 sin 25 - 5)^2, and the
+// side and behind terms where (rho^2 + z^2 - s^2) cos^2 25 = (sin 25 - 1)^2 (s + 2)^2, quadratics in s. Each s gives
+// the angle on the circle by s = rho cos(psi) cos 30 + z sin 30; each angle counts when it lies on the arc. So the
+// solid is where the least of g over those angles is at most 0. GSL has no sweep of a solid; the solid follows from
+// the motion by elementary geometry, written so. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+c30 = cos(pi / 6);
+s30 = sin(pi / 6);
+c25 = cos(5 * pi / 36);
+s25 = sin(5 * pi / 36);
+span = 5 * pi / 6;
+rho = length(p.xy);
+phi = atan(p.y, p.x);
+height = p.z;
+dd = rho * rho + height * height;
+coneAt(psi) {
+  s = rho * cos(psi) * c30 + height * s30;
+  r = sqrt(max(dd - s * s, 0));
+  return max(max(r * c25 - (s + 2) * s25, s - 5), neg(s + 2));
+}
+onArc(psi) { m = phi - psi; return m - 2 * pi * floor(m / (2 * pi)) <= span; }
+at(psi) { return onArc(psi) ? coneAt(psi) : 1000; }
+// Both angles whose s is the given one, when they exist and the extra test holds.
+pair(s, ok) {
+  c = (s - height * s30) / max(rho * c30, 0.000000001);
+  psi = acos(clamp(c, neg(1), 1));
+  return ok && abs(c) <= 1 ? min(at(psi), at(neg(psi))) : 1000;
+}
+ends = min(coneAt(phi), coneAt(phi - span));
+plane = min(at(0), at(pi));
+ball = pair(neg(s25) * sqrt(dd), dd >= 0);
+qa = 1 + s25;
+qb = 2 * s25 - 5;
+kk = c25 * c25;
+rimDisc = qa * qa * qb * qb - (qa * qa + kk) * (qb * qb - kk * dd);
+rimS(sg) { return (neg(qa * qb) + sg * sqrt(max(rimDisc, 0))) / (qa * qa + kk); }
+rim = min(pair(rimS(1), rimDisc >= 0 && qa * rimS(1) + qb >= 0), pair(rimS(neg(1)), rimDisc >= 0 && qa * rimS(neg(1)) + qb >= 0));
+ee = s25 - 1;
+ta = kk + ee * ee;
+tb = 4 * ee * ee;
+tipDisc = tb * tb - 4 * ta * (4 * ee * ee - kk * dd);
+tipS(sg) { return (neg(tb) + sg * sqrt(max(tipDisc, 0))) / (2 * ta); }
+tip = min(pair(tipS(1), tipDisc >= 0 && tipS(1) + 2 <= 0), pair(tipS(neg(1)), tipDisc >= 0 && tipS(neg(1)) + 2 <= 0));
+swept = min(min(ends, plane), min(ball, min(rim, tip)));
+swept.box = [[-5.91, -3.27, -1], [5.98, 5.98, 5.33]];
+original = swept;
+result = transform.scale(original, 10);
+result.box = [[neg(59.1), neg(32.7), neg(10)], [59.8, 59.8, 53.3]];
+return result;

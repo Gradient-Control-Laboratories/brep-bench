@@ -1,0 +1,20 @@
+// The solid of fillet/elliptic-section-cylinder-rim, at a hundredth of its size: that case's field, unchanged and in its own units, scaled by 0.01 about the
+// origin (transform.scale: the field read at p / 0.01 and multiplied by 0.01, so it stays a distance and every
+// clamp and Newton step inside it works at the size it was written for). The base case as it is in
+// fillet/elliptic_section_cylinder_rim.gsl follows, its comment describing it at its own size; its box, declared on the returned value, is scaled
+// with it, so the mesh covers exactly the part.
+// A cylinder of radius 5 on the z axis from z = 0 to z = 10, the rim of its top rounded unequally, 1 across the top and
+// 3 down the side, by a quarter ellipse. In each half plane through the axis, with rho the distance from it, the
+// section is the rectangle rho <= 5, 0 <= z <= 10 less the corner outside the ellipse centered at (rho, z) = (4, 7)
+// with semi-axes 1 across and 3 up: the rectangle kept where rho <= 4, or z <= 7, or inside that ellipse (omega-core's
+// exact ellipseXY, taken in the half plane). Turned round the axis. Its box is declared on the returned value, so the
+// mesh covers exactly the part.
+rho = length(p.xy);
+corner = remap(ellipseXY([4, 7], [1, 3]), [rho, p.z, 0]);
+kept = min(min(rho - 4, p.z - 7), corner);
+solid = max(max(max(rho - 5, p.z - 10), neg(p.z)), kept);
+solid.box = [[-5, -5, 0], [5, 5, 10]];
+original = solid;
+result = transform.scale(original, 0.01);
+result.box = [[neg(0.05), neg(0.05), 0], [0.05, 0.05, 0.1]];
+return result;

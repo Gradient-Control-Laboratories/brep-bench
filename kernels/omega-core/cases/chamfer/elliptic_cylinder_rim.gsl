@@ -1,0 +1,9 @@
+// An elliptic cylinder from z = 0 to z = 8 on the ellipse x^2/10^2 + y^2/6^2 = 1, the rim of its top chamfered 2 across
+// the top and 2 down the side. The ellipse's exact signed distance is omega-core's ellipseXY and the top's is z - 8;
+// they meet square, so in each plane square to the rim they are coordinates there and the chamfer is the line where
+// their sum is -2, kept below: intersectChamfer's bevel (a + b + 2)/sqrt 2, the distance to that line. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+rim = intersectChamfer(ellipseXY([0, 0], [10, 6]), p.z - 8, 2);
+solid = max(rim, neg(p.z));
+solid.box = [[-10, -6, 0], [10, 6, 8]];
+return solid;

@@ -1,0 +1,8 @@
+// The prolate spheroid (x^2 + y^2)/9 + z^2/36 <= 1 hollowed to a closed wall 1 thick: the spheroid less every point
+// more than 1 inside its surface. omega-core's ellipsoid is the exact distance e to the surface, so the cavity, the
+// inner parallel body, is e <= -1, and inside the spheroid its distance is e + 1, exact. The wall is the larger of e
+// and -(e + 1), |e + 1/2| - 1/2. Its box is declared on the returned value, so the mesh covers exactly the part.
+e = ellipsoid([0, 0, 0], [3, 3, 6]);
+solid = abs(e + 0.5) - 0.5;
+solid.box = [[-3, -3, -6], [3, 3, 6]];
+return solid;

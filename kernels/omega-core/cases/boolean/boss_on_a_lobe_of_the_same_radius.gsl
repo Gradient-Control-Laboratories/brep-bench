@@ -1,0 +1,26 @@
+// A dog-bone plate from z = 0 to 10 with a boss of radius 10 on one lobe, from z = 0 to 30. The outline is the circles
+// of radius 10 about (-30, 0) and (30, 0) and the waist |y| <= 4 between them, each of its four concave corners
+// blended by an arc of radius 6 tangent to the side and the lobe, centered at (+-(30 - 2 sqrt 39), +-10). The outline
+// is symmetric in x and y, so its field is read at (|x|, |y|): the union of the lobe and the waist, and in the
+// blend's sector (between the rays from its center c to its tangent points, down to (xb, 4) and toward (30, 0)) and
+// within 10 of c, also the outside of the blend's circle, 6 - |q - c|. On those two rays that equals the waist's and
+// the lobe's distance, so the field changes sign only on the outline; within 10 of c the sector holds only material
+// and the blend. The plate is that outline by the interval of z, the boss the cylinder, united. Its box is declared
+// on the returned value, so the mesh covers exactly the part.
+q = abs(p.xy);
+xb = 30 - 2 * sqrt(39);
+c = [xb, 10];
+lobe = length(q - [30, 0]) - 10;
+dw = abs(q) - [30, 4];
+waist = length(max(dw, [0, 0])) + min(max(dw.x, dw.y), 0);
+s0 = min(lobe, waist);
+w = q - c;
+toLobe = ([30, 0] - c) / 16;
+inBlend = (w.x >= 0) && (w.x * toLobe.y - w.y * toLobe.x >= 0) && (length(w) <= 10);
+plan = inBlend ? min(s0, 6 - length(w)) : s0;
+d = [plan, abs(p.z - 5) - 5];
+plate = length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+boss = max(length(p.xy - [30, 0]) - 10, abs(p.z - 15) - 15);
+solid = min(plate, boss);
+solid.box = [[-40, -10, 0], [40, 10, 30]];
+return solid;

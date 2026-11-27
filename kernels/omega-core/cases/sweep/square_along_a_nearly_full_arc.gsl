@@ -1,0 +1,19 @@
+// A square of side 2 swept square to 350 deg of the arc of radius 10 about the z axis, from (10, 0, 0) anticlockwise
+// seen from +z to angle 350 deg, its ends flat: the flat ring 9 <= rho <= 11, -1 <= z <= 1 (the exact distance to the
+// square in each half plane through the axis) less the 10 deg gap between the half planes at 350 deg and 0 deg. The
+// gap is a convex wedge times the z axis, so its distance is exact in the xy plane: inside it the nearer of its two
+// faces, outside it the distance to the nearer of its two edges (rays from the axis); negated for the material. Its
+// box is declared on the returned value, so the mesh covers exactly the part.
+q = p.xy;
+a = radians(350);
+u0 = [1, 0];
+u1 = [cos(a), sin(a)];
+f0 = q.y;
+f1 = q.x * sin(a) - q.y * cos(a);
+ray(u) { t = max(dot(q, u), 0); return length(q - u * t); }
+gap = (f0 <= 0 && f1 <= 0) ? max(f0, f1) : min(ray(u0), ray(u1));
+d = [abs(length(q) - 10) - 1, abs(p.z) - 1];
+ring = length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
+solid = max(ring, neg(gap));
+solid.box = [[-11, -11, -1], [11, 11, 1]];
+return solid;

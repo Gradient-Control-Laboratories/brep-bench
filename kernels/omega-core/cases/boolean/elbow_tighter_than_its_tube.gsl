@@ -1,0 +1,14 @@
+// A round tube of radius 20 turned a quarter turn about the y axis, its center line the circle of radius 18 from
+// (0, 0, 18) to (18, 0, 0) (+z turned toward +x), with a straight leg of length 40 at each end: the first about the
+// line y = 0, z = 18 from x = -40 to 0, the second about x = 18, y = 0 from z = -40 to 0. In each half plane through
+// the y axis at angle phi from +z, a point at distance s from the axis lies in the disk turned to phi when
+// (s - 18)^2 + y^2 <= 20^2. The disk reaches 2 past the axis, onto the half plane at phi + 180 deg, but for phi from 0
+// to 90 deg that part, x and z both <= 0 within 2 of the axis, lies inside the first leg (there y^2 + (z - 18)^2 <=
+// y^2 + (18 + s)^2 <= 20^2), so the turn is the spindle torus's tube on its own side cut to the quarter x >= 0,
+// z >= 0. United with the legs. Its box is declared on the returned value, so the mesh covers exactly the part.
+turn = max(length([length(p.xz) - 18, p.y]) - 20, max(neg(p.x), neg(p.z)));
+first = max(length([p.y, p.z - 18]) - 20, abs(p.x + 20) - 20);
+second = max(length([p.x - 18, p.y]) - 20, abs(p.z + 20) - 20);
+solid = min(turn, min(first, second));
+solid.box = [[-40, -20, -40], [38, 20, 38]];
+return solid;

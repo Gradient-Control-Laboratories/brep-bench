@@ -1,0 +1,11 @@
+// The solid of singular/sectors-sharing-an-apex, ten times larger: that case's field, unchanged and in its own units, scaled by 10 about
+// the origin (transform.scale: the field read at p / 10 and multiplied by 10, so it stays a distance). The base
+// case as it is in singular/sectors_sharing_an_apex.gsl follows, its comment describing it at its own size.
+// A spherical sector is the part of a ball of radius 10 within 45 degrees of a cone's axis, the
+// cone's apex at the ball's center. The first is about +z; the second is the first turned 60 degrees
+// about the y axis, so its axis runs along (sin 60, 0, cos 60). The solid common to both.
+first = intersectSharp(sphere(10), cone([0, 0, 0], [0, 0, 1], pi / 4));
+second = transform.rotateY(first, pi / 3);
+original = intersectSharp(first, second);
+result = transform.scale(original, 10);
+return result;

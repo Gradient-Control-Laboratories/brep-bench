@@ -1,0 +1,28 @@
+// The solid of swept/ball-screwed-round-a-tight-helix, ten times larger: that case's field, unchanged and in its own units, scaled by 10 about the
+// origin (transform.scale: the field read at p / 10 and multiplied by 10, so it stays a distance and every
+// clamp and Newton step inside it works at the size it was written for). The base case as it is in
+// swept/ball_screwed_round_a_tight_helix.gsl follows, its comment describing it at its own size; its box, declared on the returned value, is scaled
+// with it, so the mesh covers exactly the part.
+// The solid a ball of radius 2 fills as its center runs along the helix of radius 1.5 about the z axis from (1.5, 0, 0),
+// right-handed, rising 3 a turn, for two turns: everything within 2 of that arc. The helix curves tighter than the
+// ball, so a point can be near it at several places: its nearest point is found by Newton steps on the angle theta
+// where (c(theta) - p) . c'(theta) = 0 from nine starts along the arc, held to it, keeping the nearest. GSL has no
+// sweep of a solid; the solid follows from the motion by elementary geometry, written so. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+rise = 3 / (2 * pi);
+helix(t) { return [1.5 * cos(t), 1.5 * sin(t), rise * t]; }
+tangent(t) { return [-1.5 * sin(t), 1.5 * cos(t), rise]; }
+step(t) {
+  g = dot(helix(t) - p, tangent(t));
+  slope = dot(tangent(t), tangent(t)) + dot(helix(t) - p, [-1.5 * cos(t), -1.5 * sin(t), 0]);
+  return clamp(t - g / max(slope, 0.000001), 0, 4 * pi);
+}
+far(t) { return length(p - helix(step(step(step(step(t)))))); }
+nearest = min(min(min(far(0), far(pi / 2)), min(far(pi), far(3 * pi / 2))),
+              min(min(far(2 * pi), far(5 * pi / 2)), min(min(far(3 * pi), far(7 * pi / 2)), far(4 * pi))));
+tube = nearest - 2;
+tube.box = [[-3.5, -3.5, -2], [3.5, 3.5, 8]];
+original = tube;
+result = transform.scale(original, 10);
+result.box = [[neg(35), neg(35), neg(20)], [35, 35, 80]];
+return result;

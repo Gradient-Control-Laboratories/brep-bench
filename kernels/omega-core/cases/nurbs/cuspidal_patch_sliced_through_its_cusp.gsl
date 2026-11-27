@@ -1,0 +1,13 @@
+// The block on the floor z = 0 over 1/100 <= x <= 1, 0 <= y <= 1 up to the Bezier patch S(u, v) = (s^2, v,
+// 1/2 + s^3 + v/10), s = 2u - 1 (degree 3 by 1, control points (x_i, j, z_i + j/10), x = 1, -1/3, -1/3, 1 and
+// z = -1/2, 3/2, -1/2, 3/2), trimmed to 11/20 <= u <= 1: there the graph of f = 1/2 + x^(3/2) + y/10. Cut by the plane
+// z = 11y/10, the part on or below it kept. The top's field is z - f over the length of its gradient (first-order the
+// distance; f is smooth over the face, x >= 1/100), the plane's exact; the five flat sides are cut sharp. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+x = max(p.x, 0);
+f = 0.5 + x * sqrt(x) + p.y / 10;
+top = (p.z - f) / length([1.5 * sqrt(x), 0.1, 1]);
+slice = (p.z - 1.1 * p.y) / length([1.1, 1]);
+solid = intersectSharp([top, slice, abs(p.x - 0.505) - 0.495, abs(p.y - 0.5) - 0.5, neg(p.z)]);
+solid.box = [[0.01, 0, 0], [1, 1, 1.6]];
+return solid;

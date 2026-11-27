@@ -1,0 +1,6 @@
+// The box from (0, 0, 0) to (10, 6, 4) slid level along (8, 5, 0) without turning: the prism from z = 0 to 4 over the
+// hexagon the rectangle sweeps, through (0, 0), (10, 0), (18, 5), (18, 11), (8, 11) and (0, 6). Its box is declared on
+// the returned value, so the mesh covers exactly the part.
+solid = extrude(profileXY([[0, 0], [10, 0], [18, 5], [18, 11], [8, 11], [0, 6]]), 0, 4);
+solid.box = [[0, 0, 0], [18, 11, 4]];
+return solid;

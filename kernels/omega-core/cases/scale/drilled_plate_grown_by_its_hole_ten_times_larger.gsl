@@ -1,0 +1,19 @@
+// The solid of offset/drilled-plate-grown-by-its-hole, ten times larger: that case's field, unchanged and in its own
+// units, scaled by 10 about the origin (transform.scale: the field read at p / 10 and multiplied by 10, so it stays a
+// distance). The base case as it is in offset/drilled_plate_grown_by_its_hole.gsl follows, its comment describing it at
+// its own size; its box, declared on the returned value, is scaled with it, so the mesh covers exactly the part.
+// The plate from (-10, -10, 0) to (10, 10, 4) with a hole of radius 3 drilled through it along z, grown by 3, exactly the hole's radius: every point
+// within 3 of it. The outline is the square less the disk, which lies inside it, so outside the outline the larger of
+// the square's exact field and the disk's negated is the exact distance; the distance to the plate outside it is that
+// of the outline by the interval of z, exact, so subtracting 3 grows it: the hole filled, and over each end a dimple,
+// the inside of a tube of radius 3 about the rim. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+outline = max(box2([0, 0], [10, 10]), 3 - length(p.xy));
+base = prism(outline, 0, 4) - 3;
+base.box = [[-13, -13, -3], [13, 13, 7]];
+original = base;
+result = transform.scale(original, 10);
+result.box = [[neg(130), neg(130), neg(30)], [130, 130, 70]];
+return result;

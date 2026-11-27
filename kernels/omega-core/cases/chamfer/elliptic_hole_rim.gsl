@@ -1,0 +1,9 @@
+// A plate from (-15, -10, 0) to (15, 10, 4) with a hole right through it on the ellipse x^2/6^2 + y^2/3^2 = 1, the
+// hole's rim on the top chamfered 1 out across the top and 1 down the wall. The ellipse's exact signed distance is
+// omega-core's ellipseXY, negated for the material outside it; it and the top, z - 4, meet square, so the chamfer is
+// intersectChamfer's bevel where their sum is -1: z <= 3 + s, s the distance out from the ellipse. The bottom rim and
+// the plate's sides are cut sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
+rim = intersectChamfer(neg(ellipseXY([0, 0], [6, 3])), p.z - 4, 1);
+solid = intersectSharp([rim, abs(p.x) - 15, abs(p.y) - 10, neg(p.z)]);
+solid.box = [[-15, -10, 0], [15, 10, 4]];
+return solid;

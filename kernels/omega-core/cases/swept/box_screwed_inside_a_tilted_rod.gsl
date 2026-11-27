@@ -1,0 +1,40 @@
+// The solid of swept/box-screwed-inside-a-rod, turned rigidly about the origin so that its axis is (1, 2, 2)/3: with u = (2, -2, 1)/3,
+// v = (2, 1, -2)/3 and w = (1, 2, 2)/3, square to one another and right-handed, the point that case puts at (x, y, z)
+// is here at x u + y v + z w, so the field here is that case's read at (p.u, p.v, p.w), a rotation, which keeps it a
+// distance. The base case as it is in swept/box_screwed_inside_a_rod.gsl follows, its comment describing it in its own frame. Its box is
+// the turned base box's bounds, declared on the returned value.
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a small box passes through, screwed about
+// the z axis, right-handed, rising 4 a turn, from a turn of 0 to one of 720 degrees, wholly inside the rod: the box
+// 2.5 <= x <= 3.5, -0.5 <= y <= 0.5, 2 <= z <= 3. The result is the rod with a sealed helical cavity.
+//
+// At distance rho from the axis the box covers the angles psi from its plane with 2.5 <= rho cos(psi) <= 3.5 and
+// |rho sin(psi)| <= 0.5: within alphaOut = min(acos(2.5 / rho), asin(0.5 / rho)) of it, and beyond
+// alphaIn = acos(3.5 / rho) once rho passes 3.5, an arc either side. So it covers a point (rho, phi, z) at the turns t
+// that put it within one of those arcs (phi - t, give or take a whole turn) and its height between 2 and 3 above
+// the screw's rise 4 t / (2 pi), within the program's turns: the point is cut where those intervals overlap. The
+// overlap, as an arc at radius rho, is the field. GSL has no sweep of a solid; the solid follows from the motion by
+// elementary geometry, written so and cut from the rod. Its box is declared on the returned value, so the mesh
+// covers exactly the part.
+rho = length(p.xy);
+r = max(rho, 2.5);
+alphaOut = min(acos(min(2.5 / r, 1)), asin(min(0.5 / r, 1)));
+alphaIn = acos(min(3.5 / r, 1));
+phi = atan(p.y, p.x);
+lo = max(2 * pi * (p.z - 3) / 4, 0);
+hi = min(2 * pi * (p.z - 2) / 4, 4 * pi);
+arc(a, from, to) { return min(a + to, hi) - max(a + from, lo); }
+covered(k) {
+  a = phi + 2 * pi * k;
+  return max(arc(a, alphaIn, alphaOut), arc(a, neg(alphaOut), neg(alphaIn)));
+}
+k0 = floor((2 * pi * (p.z - 2.5) / 4 - phi) / (2 * pi) + 0.5);
+overlap = max(covered(k0 - 1), max(covered(k0), covered(k0 + 1)));
+tunnel = max(2.5 - rho, neg(overlap) * rho);
+rod = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), tunnel);
+original = rod;
+frameU = [2, neg(2), 1] / 3;
+frameV = [2, 1, neg(2)] / 3;
+frameW = [1, 2, 2] / 3;
+finished = remap(original, [dot(p, frameU), dot(p, frameV), dot(p, frameW)]);
+finished.box = [[neg(6.67), neg(5), neg(5)], [13.34, 18.34, 18.34]];
+return finished;

@@ -1,0 +1,17 @@
+// The solid of shell/bored-frustum-sealed-below-its-opening, with every length 3.1 times as long: that case's field, unchanged and in its own units, scaled by 3.1 about
+// the origin (transform.scale: the field read at p / 3.1 and multiplied by 3.1, so it stays a distance). The base
+// case as it is in shell/bored_frustum_sealed_below_its_opening.gsl follows, its comment describing it at its own size.
+// A cone frustum, base radius 6 at z = 0, top radius 3 at z = 4, bored along its axis by a hole of
+// radius 1, shelled inward to a wall 1 thick, open at its top. The walls are the side, the base and
+// the bore, each moved 1 inward (the bore's face looks toward the axis, so inward is away from it).
+// The moved side meets the moved bore below the top, so the cavity closes before it reaches the
+// opening: nothing is cut through the top.
+side = cone([0, 0, 8], [0, 0, -1], asin(0.6));
+base = plane([0, 0, 0], [0, 0, -1]);
+top = plane([0, 0, 4], [0, 0, 1]);
+bore = cylinderZ([0, 0, 0], 1);
+block = differenceSharp(intersectSharp(side, base, top), bore);
+cavity = intersectSharp(side + 1, base + 1, -bore + 1);
+original = differenceSharp(block, cavity);
+result = transform.scale(original, 3.1);
+return result;

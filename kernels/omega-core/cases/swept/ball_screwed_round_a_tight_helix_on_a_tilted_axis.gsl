@@ -1,0 +1,30 @@
+// The solid of swept/ball-screwed-round-a-tight-helix, turned rigidly about the origin so that its axis is (1, 2, 2)/3: with u = (2, -2, 1)/3,
+// v = (2, 1, -2)/3 and w = (1, 2, 2)/3, square to one another and right-handed, the point that case puts at (x, y, z)
+// is here at x u + y v + z w, so the field here is that case's read at (p.u, p.v, p.w), a rotation, which keeps it a
+// distance. The base case as it is in swept/ball_screwed_round_a_tight_helix.gsl follows, its comment describing it in its own frame. Its box is
+// the turned base box's bounds, declared on the returned value.
+// The solid a ball of radius 2 fills as its center runs along the helix of radius 1.5 about the z axis from (1.5, 0, 0),
+// right-handed, rising 3 a turn, for two turns: everything within 2 of that arc. The helix curves tighter than the
+// ball, so a point can be near it at several places: its nearest point is found by Newton steps on the angle theta
+// where (c(theta) - p) . c'(theta) = 0 from nine starts along the arc, held to it, keeping the nearest. GSL has no
+// sweep of a solid; the solid follows from the motion by elementary geometry, written so. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+rise = 3 / (2 * pi);
+helix(t) { return [1.5 * cos(t), 1.5 * sin(t), rise * t]; }
+tangent(t) { return [-1.5 * sin(t), 1.5 * cos(t), rise]; }
+step(t) {
+  g = dot(helix(t) - p, tangent(t));
+  slope = dot(tangent(t), tangent(t)) + dot(helix(t) - p, [-1.5 * cos(t), -1.5 * sin(t), 0]);
+  return clamp(t - g / max(slope, 0.000001), 0, 4 * pi);
+}
+far(t) { return length(p - helix(step(step(step(step(t)))))); }
+nearest = min(min(min(far(0), far(pi / 2)), min(far(pi), far(3 * pi / 2))),
+              min(min(far(2 * pi), far(5 * pi / 2)), min(min(far(3 * pi), far(7 * pi / 2)), far(4 * pi))));
+tube = nearest - 2;
+original = tube;
+frameU = [2, neg(2), 1] / 3;
+frameV = [2, 1, neg(2)] / 3;
+frameW = [1, 2, 2] / 3;
+result = remap(original, [dot(p, frameU), dot(p, frameV), dot(p, frameW)]);
+result.box = [[neg(5.34), neg(4.84), neg(4.84)], [7.34, 8.84, 8.84]];
+return result;

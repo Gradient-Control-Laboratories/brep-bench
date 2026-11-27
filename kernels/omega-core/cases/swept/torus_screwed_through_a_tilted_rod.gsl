@@ -1,0 +1,45 @@
+// The solid of swept/torus-screwed-through-rod, turned rigidly about the origin so that its axis is (1, 2, 2)/3: with u = (2, -2, 1)/3,
+// v = (2, 1, -2)/3 and w = (1, 2, 2)/3, square to one another and right-handed, the point that case puts at (x, y, z)
+// is here at x u + y v + z w, so the field here is that case's read at (p.u, p.v, p.w), a rotation, which keeps it a
+// distance. The base case as it is in swept/torus_screwed_through_rod.gsl follows, its comment describing it in its own frame. Its box is
+// the turned base box's bounds, declared on the returned value.
+// The rod of radius 5 about the z axis from z = 0 to z = 20 less everything a wheel passes through, screwed about the z
+// axis, right-handed, rising 30 a turn, from wholly below the rod to wholly above it: the torus centered at (11.5, 0, 0), its axis (0, cos h, -sin h),
+// h = atan(2 pi 5.5 / 30), its tube's centers on the circle of radius 6, its tube of radius 2.
+// What the tool passes through, screwed about the z axis (turning by t and rising 30 t / 2 pi), is the points it
+// reaches at some turn t: the least, over t, of its distance with the point screwed back by t. The tool passes
+// wholly through the rod, so within the rod only the turns near a point matter: from the turn that brings the
+// point round to the tool's plane at the tool's height, t is found by ternary search over a turn about it. GSL
+// has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
+// rod. Its box is declared on the returned value, so the mesh covers exactly the part.
+lead = 30;
+h = atan(2 * pi * 5.5 / 30);
+axis = [0, cos(h), neg(sin(h))];
+tool(q) {
+  w = q - [11.5, 0, 0];
+  a = dot(w, axis);
+  return length([length(w - axis * a) - 6, a]) - 2;
+}
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+along(t) { return tool(back(t)); }
+phi = atan(p.y, p.x);
+seed = phi + 2 * pi * floor((2 * pi * p.z / lead - phi) / (2 * pi) + 0.5);
+third(b) {
+  m1 = b.x + (b.y - b.x) / 3;
+  m2 = b.y - (b.y - b.x) / 3;
+  return along(m1) < along(m2) ? [b.x, m2] : [m1, b.y];
+}
+b0 = [seed - pi, seed + pi];
+b1 = third(b0); b2 = third(b1); b3 = third(b2); b4 = third(b3); b5 = third(b4); b6 = third(b5); b7 = third(b6);
+b8 = third(b7); b9 = third(b8); b10 = third(b9); b11 = third(b10); b12 = third(b11); b13 = third(b12);
+b14 = third(b13); b15 = third(b14); b16 = third(b15); b17 = third(b16); b18 = third(b17); b19 = third(b18);
+b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = third(b23); b25 = third(b24);
+b26 = third(b25); b27 = third(b26); b28 = third(b27); b29 = third(b28); b30 = third(b29);
+threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), along((b30.x + b30.y) / 2));
+original = threaded;
+frameU = [2, neg(2), 1] / 3;
+frameV = [2, 1, neg(2)] / 3;
+frameW = [1, 2, 2] / 3;
+result = remap(original, [dot(p, frameU), dot(p, frameV), dot(p, frameW)]);
+result.box = [[neg(6.67), neg(5), neg(5)], [13.34, 18.34, 18.34]];
+return result;

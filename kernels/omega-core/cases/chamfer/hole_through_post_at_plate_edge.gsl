@@ -1,0 +1,14 @@
+// The plate from (-50, -50, 0) to (50, 50, 20) united with the post, the cylinder of radius 15 about the vertical
+// line through (45, 0) from z = 0 to 40, drilled right through along the post's axis by a hole of radius 6, both rims
+// of the hole chamfered 1.5 along each face at 45 deg. The bottom face is one plane, z = 0, across the plate and the
+// post's overhanging foot, so the lower rim is the bevel of the hole's wall and that plane, unbroken across x = 50;
+// the upper is the bevel of the wall and the post's top, z = 40. Each wall and face meet square, so intersectChamfer's
+// bevel, (a + b + 1.5)/sqrt 2, is the countersink cone. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+r = length(p.xy - [45, 0]);
+plate = max(max(abs(p.x) - 50, abs(p.y) - 50), abs(p.z - 10) - 10);
+post = max(r - 15, abs(p.z - 20) - 20);
+wall = 6 - r;
+solid = intersectSharp([min(plate, post), intersectChamfer(wall, p.z - 40, 1.5), intersectChamfer(wall, neg(p.z), 1.5)]);
+solid.box = [[-50, -50, 0], [60, 50, 40]];
+return solid;

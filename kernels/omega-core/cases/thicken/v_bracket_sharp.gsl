@@ -1,0 +1,10 @@
+// The sheet of the floor, (0, 0, 0) to (10, 8, 0), and the wall rising from the y axis at 60 deg over it to
+// (5, y, 5 sqrt 3), thickened by 1 to the outside of the crease with the corner kept sharp: in every plane y = const
+// the hexagon through (0, 0), (10, 0), (10, -1), (-sqrt 3, -1), (5 - sqrt 3/2, 5 sqrt 3 + 1/2) and (5, 5 sqrt 3), as
+// (x, z), from y = 0 to 8. Written as omega-core's profileXY (its points listed anticlockwise in (x, z), as profileXY
+// takes them) extruded along z and read at (x, z, y), a swap of axes, which keeps it a distance. Its box is declared on the returned value, so the mesh covers exactly the part.
+s3 = sqrt(3);
+bracket = extrude(profileXY([[5, 5 * s3], [5 - s3 / 2, 5 * s3 + 0.5], [neg(s3), -1], [10, -1], [10, 0], [0, 0]]), 0, 8);
+solid = remap(bracket, [p.x, p.z, p.y]);
+solid.box = [[neg(s3), 0, -1], [10, 8, 5 * s3 + 0.5]];
+return solid;
