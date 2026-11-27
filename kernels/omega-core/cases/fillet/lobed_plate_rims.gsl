@@ -1,0 +1,25 @@
+// A plate from z = 0 to 12 on an outline of six lobes, arcs of the circles of radius 8 about the points 40 from the
+// axis at 0, 60, ... 300 deg, and six hollows, arcs of the circles of radius 30 about the points D = 20 sqrt 3 +
+// 6 sqrt 29 out at 30, 90, ... 330 deg, each touching the two lobes beside it, both rims rounded to radius 1. The
+// outline's exact signed distance is read in one twelfth of the plane, folded by its symmetry to angles 0 to 30 deg:
+// there the line through the lobe's center C and the hollow's H, the normal at their tangent point, parts the lobe's
+// side, where the distance is |q - C| - 8, from the hollow's, where it is 30 - |q - H|; the two agree on that line.
+// Rounding both rims to radius 1 keeps, by the spec's set, the points within 1 of the outline's region shrunk by 1
+// times z from 1 to 11: the outline's distance plus 1 is the exact distance to the shrunk region (its convex arcs are
+// wider than 1), and its product with the interval of z, less 1, is the rounded plate. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+r = length(p.xy);
+phi = atan(p.y, p.x);
+sixth = pi / 3;
+folded = abs(phi - sixth * floor(phi / sixth + 0.5));
+q = [r * cos(folded), r * sin(folded)];
+D = 20 * sqrt(3) + 6 * sqrt(29);
+C = [40, 0];
+H = [D * cos(pi / 6), D * sin(pi / 6)];
+e = (H - C) / 38;
+lobeSide = e.x * (q.y - C.y) - e.y * (q.x - C.x) <= 0;
+outline = lobeSide ? length(q - C) - 8 : 30 - length(q - H);
+d = [outline + 1, abs(p.z - 6) - 5];
+solid = length(max(d, [0, 0])) + min(max(d.x, d.y), 0) - 1;
+solid.box = [[-48, -48, 0], [48, 48, 12]];
+return solid;
