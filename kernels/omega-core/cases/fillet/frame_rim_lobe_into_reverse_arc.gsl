@@ -1,0 +1,50 @@
+// A block from z = 0 to 10 on the plan bounded by the tangent chain of thirteen pieces the spec lists, anticlockwise
+// from (5, 0): the south side, the concave dip about (30, -5), the lobe, the lower half circle of radius 10 about
+// (45, -5), the rise, the concave reverse arc about (60, 0), the step at y = 5, and the corners of radius 5 about
+// (75, 10), (75, 35), (5, 35) and (5, 5) with the sides between, its top rim rounded to radius 2.
+// The outline's exact signed distance in the plane: each piece gives its own, a straight piece from its nearest
+// point (clamped to it), an arc from its circle where the point's direction from the center lies within the arc's
+// span and else from its nearer end, each signed by the outward normal at that nearest point (the chain runs
+// anticlockwise; sense is +1 on a convex arc, run anticlockwise about its center, -1 on a concave one), and the
+// nearest piece's is kept, with its sign.
+// By the spec's set the rounded top rim keeps the points within 2 of the plan shrunk by 2 times z <= 8: the outline's
+// distance plus 2 is the exact distance to the shrunk plan (every convex arc is wider than 2), and its product with
+// the half line of z, less 2, is the block rounded above; the bottom is cut sharp. Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+q = p.xy;
+cross2(a, b) { return a.x * b.y - a.y * b.x; }
+signedFrom(h, n) { off = q - h; return dot(off, n) >= 0 ? length(off) : neg(length(off)); }
+line(a, b) {
+  u = b - a;
+  t = clamp(dot(q - a, u) / dot(u, u), 0, 1);
+  return signedFrom(a + u * t, [u.y, neg(u.x)] / length(u));
+}
+arc(c, r, s, e, sense) {
+  w = q - c;
+  within = sense * cross2(s - c, w) >= 0 && sense * cross2(w, e - c) >= 0;
+  fromS = signedFrom(s, (s - c) * sense / r);
+  fromE = signedFrom(e, (e - c) * sense / r);
+  return within ? sense * (length(w) - r) : (abs(fromS) <= abs(fromE) ? fromS : fromE);
+}
+beyond(v) { return v >= 0 ? v : 1000; }
+inner(v) { return v < 0 ? neg(v) : 1000; }
+k0 = line([5, 0], [30, 0]);
+k1 = arc([30, neg(5)], 5, [30, 0], [35, neg(5)], neg(1));
+k2 = arc([45, neg(5)], 10, [35, neg(5)], [55, neg(5)], 1);
+k3 = line([55, neg(5)], [55, 0]);
+k4 = arc([60, 0], 5, [55, 0], [60, 5], neg(1));
+k5 = line([60, 5], [75, 5]);
+k6 = arc([75, 10], 5, [75, 5], [80, 10], 1);
+k7 = line([80, 10], [80, 35]);
+k8 = arc([75, 35], 5, [80, 35], [75, 40], 1);
+k9 = line([75, 40], [5, 40]);
+k10 = arc([5, 35], 5, [5, 40], [0, 35], 1);
+k11 = line([0, 35], [0, 5]);
+k12 = arc([5, 5], 5, [0, 5], [5, 0], 1);
+outside = min(min(min(min(beyond(k0), beyond(k1)), min(beyond(k2), beyond(k3))), min(min(beyond(k4), beyond(k5)), min(beyond(k6), beyond(k7)))), min(min(min(beyond(k8), beyond(k9)), min(beyond(k10), beyond(k11))), beyond(k12)));
+inside = min(min(min(min(inner(k0), inner(k1)), min(inner(k2), inner(k3))), min(min(inner(k4), inner(k5)), min(inner(k6), inner(k7)))), min(min(min(inner(k8), inner(k9)), min(inner(k10), inner(k11))), inner(k12)));
+outline = outside <= inside ? outside : neg(inside);
+e = [outline + 2, p.z - 8];
+solid = max(length(max(e, [0, 0])) + min(max(e.x, e.y), 0) - 2, neg(p.z));
+solid.box = [[0, neg(15), 0], [80, 40, 10]];
+return solid;
