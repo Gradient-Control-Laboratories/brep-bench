@@ -1,0 +1,21 @@
+// A wedge 6 high, z = 0 to 6, on the triangle (0, 0), (10, 0), (10, 10 tan 5 deg), its knife edge along the z axis,
+// where its faces y = 0 and y = x tan 5 deg meet at 5 deg, rounded with a fillet of radius 0.1. The faces' wedge with
+// that edge rounded is the union of every ball of radius 0.1 inside it: the wedge shrunk by 0.1 (the same wedge, its
+// apex moved along the bisector to 0.1 / sin 2.5 deg from the edge) grown by 0.1, the points within 0.1 of it. The
+// distance to the shrunk wedge is exact: inside it the nearer of its two faces, outside it the distance to the nearer
+// of its two edges (rays from its apex). The wedge's end x = 10 and its top and bottom are cut sharp. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+r = 0.1;
+half = radians(2.5);
+apex = [cos(half), sin(half)] * (r / sin(half));
+u1 = [1, 0];
+u2 = [cos(2 * half), sin(2 * half)];
+q = p.xy;
+// Signed distances to the shrunk wedge's faces, positive outside: below y = r, and above its upper face.
+f1 = apex.y - q.y;
+f2 = (q.y - apex.y) * cos(2 * half) - (q.x - apex.x) * sin(2 * half);
+ray(u) { t = max(dot(q - apex, u), 0); return length(q - apex - u * t); }
+core = (f1 <= 0 && f2 <= 0) ? max(f1, f2) : min(ray(u1), ray(u2));
+solid = intersectSharp([core - r, p.x - 10, abs(p.z - 3) - 3]);
+solid.box = [[2.19, 0, 0], [10, 10 * tan(radians(5)), 6]];
+return solid;

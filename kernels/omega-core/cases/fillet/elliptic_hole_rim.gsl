@@ -1,0 +1,9 @@
+// A plate from (-15, -10, 0) to (15, 10, 4) with a hole right through it on the ellipse x^2/6^2 + y^2/3^2 = 1, the
+// hole's rim on the top rounded to radius 1. The ellipse's exact signed distance is omega-core's ellipseXY, negated
+// for the material outside it, so the round of it and the top, which meet square, is the ball of radius 1 rolled
+// round the rim, its center on the ellipse's outer parallel curve at distance 1. The bottom rim and the plate's sides
+// are cut sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
+rim = intersectRound(neg(ellipseXY([0, 0], [6, 3])), p.z - 4, 1);
+solid = intersectSharp([rim, abs(p.x) - 15, abs(p.y) - 10, neg(p.z)]);
+solid.box = [[-15, -10, 0], [15, 10, 4]];
+return solid;

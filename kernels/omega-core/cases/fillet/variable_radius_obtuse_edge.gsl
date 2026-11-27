@@ -1,0 +1,25 @@
+// A regular hexagonal prism from z = 0 to 10 on the hexagon of side 6 with corners at (6 cos 60k deg, 6 sin 60k deg),
+// its edge at (6, 0), where two sides meet at 120 deg, rounded with a radius growing along it, r = 1 + 3z/10. Each
+// horizontal section of the round is an arc of radius r: the two sides' wedge at that corner, shrunk by r (the same
+// wedge, its apex moved in along the bisector to 6 - 2r/sqrt 3) and grown by r, the points within r of it. The
+// distance to the shrunk wedge is exact in the plane: inside it the nearer of its two faces, outside it the distance
+// to the nearer of its two edges (rays from its apex). The wedge holds the whole hexagon, which is cut sharp, and the
+// ends. Its box is declared on the returned value, so the mesh covers exactly the part.
+r = 1 + 0.3 * p.z;
+s3 = sqrt(3);
+q = p.xy;
+// The hexagon: within its apothem 3 sqrt 3 of the center along each of its six sides' normals.
+side(k) { a = radians(30 + 60 * k); return q.x * cos(a) + q.y * sin(a) - 3 * s3; }
+hexagon = max(max(max(side(0), side(1)), max(side(2), side(3))), max(side(4), side(5)));
+apex = [6 - 2 * r / s3, 0];
+n1 = [s3 / 2, 0.5];
+n2 = [s3 / 2, neg(0.5)];
+u1 = [neg(0.5), s3 / 2];
+u2 = [neg(0.5), neg(s3 / 2)];
+f1 = dot(q - apex, n1);
+f2 = dot(q - apex, n2);
+ray(u) { t = max(dot(q - apex, u), 0); return length(q - apex - u * t); }
+core = (f1 <= 0 && f2 <= 0) ? max(f1, f2) : min(ray(u1), ray(u2));
+solid = max(max(hexagon, core - r), abs(p.z - 5) - 5);
+solid.box = [[neg(6), neg(3 * s3), 0], [6, 3 * s3, 10]];
+return solid;

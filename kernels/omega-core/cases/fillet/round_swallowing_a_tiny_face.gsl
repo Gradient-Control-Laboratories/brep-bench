@@ -1,0 +1,9 @@
+// A block from (0, 0, 0) to (10, 10, 5) whose upright edge at x = y = 10 is broken by a flat 0.00014 wide at 45 deg,
+// the two edges where the flat meets the sides rounded together to radius 1. The ball of radius 1 rolled into that
+// corner touches the sides x = 10 and y = 10 and passes 0.41 clear of the flat, so the flat is gone: the block with that
+// upright edge rounded to radius 1, the round of its two sides, which meet square. Its other faces are cut sharp. Its
+// box is declared on the returned value, so the mesh covers exactly the part.
+edge = intersectRound(p.x - 10, p.y - 10, 1);
+solid = intersectSharp([edge, neg(p.x), neg(p.y), abs(p.z - 2.5) - 2.5]);
+solid.box = [[0, 0, 0], [10, 10, 5]];
+return solid;

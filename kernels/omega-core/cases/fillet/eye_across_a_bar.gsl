@@ -1,0 +1,21 @@
+// A bar, the box from (-40, -8, -5) to (40, 8, 5), joined to an eye, the cylinder of radius 14 about the y axis from
+// y = -8 to 8, the four concave edges where the eye's side meets the bar's top and bottom rounded to radius 3,
+// filling. The solid is its section in the xz plane extruded 16 along y. By symmetry the section is taken in the
+// quarter |x|, |z|: the rectangle and the disk, and the round, the circle of radius 3 about (15, 8), tangent to the
+// bar's top at (15, 5) and to the eye at 14/17 of the way to its center. Between the rays from that center through
+// its two points of tangency the section also holds everything outside that circle; on those rays the circle's
+// distance equals the bar's and the eye's, so the field runs on without a jump. Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+q = [abs(p.x), abs(p.z)];
+bar = max(q.x - 40, q.y - 5);
+eye = length(q) - 14;
+base = min(bar, eye);
+centre = [15, 8];
+w = q - centre;
+// Between the ray straight down (to (15, 5)) and the ray toward the origin (to the eye): w turned no further than those.
+toEye = neg(centre) / 17;
+between = (w.x <= 0) && (w.x * toEye.y - w.y * toEye.x <= 0);
+section = between ? min(base, 3 - length(w)) : base;
+solid = max(section, abs(p.y) - 8);
+solid.box = [[-40, -8, -14], [40, 8, 14]];
+return solid;

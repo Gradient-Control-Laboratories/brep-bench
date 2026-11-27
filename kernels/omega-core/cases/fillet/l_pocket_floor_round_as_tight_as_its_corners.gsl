@@ -1,0 +1,21 @@
+// A block from (-20, -20, 0) to (20, 20, 8) with an L-shaped pocket cut 5 deep into its top, its outline through
+// (-12, -12), (12, -12), (12, 0), (0, 0), (0, 12), (-12, 12) with the five convex corners rounded to radius 1 and the
+// re-entrant one to radius 3 about (3, 3), the rim of its floor rounded to radius 1, filling. Rounding the floor's rim
+// fills the solid's concave edges, so it rounds the pocket's convex ones: the pocket, taken as reaching up past the
+// top, becomes the union of every ball of radius 1 inside it, the pocket shrunk by 1 grown by 1. Shrunk, it is the L
+// moved in by 1, through (-11, -11), (11, -11), (11, -1), (-1, -1), (-1, 11), (-11, 11), its convex corners sharp and
+// its re-entrant one rounded to radius 4 about (3, 3), from z = 4 up. In the plane that L is the union of two
+// rectangles and, in the square from (-1, -1) to (3, 3), everything outside the circle of radius 4 about (3, 3); on the
+// square's sides through (3, 3) the circle's distance equals the rectangles', and on its other two sides both are
+// inside, so the field changes sign nowhere it should not. Its
+// distance in space is that of the L by the half line of z. The block is that cut from it, its top rim and the
+// pocket's top rim sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
+rect(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
+rects = min(rect([0, neg(6)], [11, 5]), rect([neg(6), 0], [5, 11]));
+w = p.xy - [3, 3];
+plan = (w.x <= 0 && w.y <= 0 && w.x >= neg(4) && w.y >= neg(4)) ? min(rects, 4 - length(w)) : rects;
+d = [plan, 4 - p.z];
+pocket = length(max(d, [0, 0])) + min(max(d.x, d.y), 0) - 1;
+solid = max(max(max(abs(p.x) - 20, abs(p.y) - 20), abs(p.z - 4) - 4), neg(pocket));
+solid.box = [[-20, -20, 0], [20, 20, 8]];
+return solid;

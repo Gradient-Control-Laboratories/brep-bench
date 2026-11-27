@@ -1,0 +1,13 @@
+// A block from (-40, -30, 0) to (40, 30, 16) with a pocket cut down into its top, the rectangle from (-25, -15) to
+// (25, 15) with its corners rounded to radius 4, 10 deep, the rim of its floor rounded to radius 4, filling. Rounding
+// the floor's rim fills the solid's concave edges, so it rounds the pocket's convex ones: the pocket, taken as reaching
+// up past the top, becomes the union of every ball of radius 4 inside it, the pocket shrunk by 4 (the box from
+// (-21, -11, 10) up, its corners sharp) grown by 4. Its distance is exact: the box's. The block is that cut from it,
+// its top rim and the pocket's top rim sharp. Its box is declared on the returned value, so the mesh covers exactly
+// the part.
+q = [abs(p.x) - 21, abs(p.y) - 11, 10 - p.z];
+core = length(max(q, [0, 0, 0])) + min(max(max(q.x, q.y), q.z), 0);
+pocket = core - 4;
+solid = max(max(max(abs(p.x) - 40, abs(p.y) - 30), abs(p.z - 8) - 8), neg(pocket));
+solid.box = [[-40, -30, 0], [40, 30, 16]];
+return solid;

@@ -1,0 +1,8 @@
+// A cube of side 10 between the origin and (10, 10, 10), the edge where its faces x = 10 and y = 10 meet rounded with a
+// radius shrinking along it to nothing, 2 - z/5: each horizontal section of the round is a quarter circle of that
+// radius, which is 0 at the top, where the round comes to a point at the cube's corner. The round's radius is a field
+// like any other. Its box is declared on the returned value, so the mesh covers exactly the part.
+edge = intersectRound(p.x - 10, p.y - 10, 2 - p.z / 5);
+solid = intersectSharp([edge, neg(p.x), neg(p.y), abs(p.z - 5) - 5]);
+solid.box = [[0, 0, 0], [10, 10, 10]];
+return solid;

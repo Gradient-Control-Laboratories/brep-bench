@@ -1,0 +1,22 @@
+// A prism 6 high, z = 0 to 6, on the pentagon (0, 0), (8, 0), (8, 5), (4, 5 + 4 tan 0.5 deg), (0, 5): a block whose top
+// is two faces tilted 0.5 deg up to a ridge along x = 4, meeting at 179 deg, the ridge rounded with a fillet of radius
+// 180. The roof's two faces with that ridge rounded is the union of every ball of radius 180 under both: the region
+// under them shrunk by 180 (the same, its ridge moved down the bisector to 180 / sin 89.5 deg below) grown by 180, the
+// points within 180 of it. The distance to the shrunk region is exact: inside it the nearer of its two faces, outside
+// it the distance to the nearer of its two edges (rays from its ridge). The block's sides and floor are cut sharp.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+r = 180;
+tilt = radians(0.5);
+ridge = [4, 5 + 4 * tan(tilt)];
+apex = ridge - [0, r / cos(tilt)];
+u1 = [neg(cos(tilt)), neg(sin(tilt))];
+u2 = [cos(tilt), neg(sin(tilt))];
+q = p.xy;
+// Signed distances to the shrunk faces, positive above them: the face falling to -x and the one falling to +x.
+f1 = (q.y - apex.y) * cos(tilt) - (q.x - apex.x) * sin(tilt);
+f2 = (q.y - apex.y) * cos(tilt) + (q.x - apex.x) * sin(tilt);
+ray(u) { t = max(dot(q - apex, u), 0); return length(q - apex - u * t); }
+core = (f1 <= 0 && f2 <= 0) ? max(f1, f2) : min(ray(u1), ray(u2));
+solid = intersectSharp([core - r, abs(p.x - 4) - 4, neg(p.y), abs(p.z - 3) - 3]);
+solid.box = [[0, 0, 0], [8, 5 + 4 * tan(tilt), 6]];
+return solid;

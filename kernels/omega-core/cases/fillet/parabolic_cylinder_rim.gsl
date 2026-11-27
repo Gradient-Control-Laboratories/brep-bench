@@ -1,0 +1,14 @@
+// A cylinder of radius 5 on the z axis from z = 0 to 10, the rim of its top blended by a parabola tangent to the top 2
+// in and to the side 2 down: in each half plane through the axis, with rho the distance from it, the quadratic Bezier
+// on (3, 10), (5, 10), (5, 8), which is rho = 3 + 4t - 2t^2, z = 10 - 2t^2, so (rho - z + 7)^2 = 8 (10 - z). The
+// section is the rectangle rho <= 5, 0 <= z <= 10 kept where rho <= 3, or z <= 8, or on the parabola's inner side,
+// the implicit equation divided by its gradient's length (first-order the distance). Turned round the axis. Its box is
+// declared on the returned value, so the mesh covers exactly the part.
+rho = length(p.xy);
+k = rho - p.z + 7;
+g = k * k - 8 * (10 - p.z);
+corner = g / length([2 * k, 8 - 2 * k]);
+kept = min(min(rho - 3, p.z - 8), corner);
+solid = max(max(max(rho - 5, p.z - 10), neg(p.z)), kept);
+solid.box = [[-5, -5, 0], [5, 5, 10]];
+return solid;

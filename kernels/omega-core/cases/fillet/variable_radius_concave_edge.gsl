@@ -1,0 +1,10 @@
+// An L-shaped block, the L through (0, 0), (20, 0), (20, 4), (6, 4), (6, 12), (0, 12) as (x, z), from y = 0 to 10, its
+// inside edge, where the foot's top z = 4 meets the upright's face x = 6, rounded with a radius growing along it,
+// 1 + y/5, filling. The L is its box less the corner above z = 4 and past x = 6: the box cut to the union of the half
+// spaces z <= 4 and x <= 6, and that union's filling round, of two faces meeting square, is a quarter circle of the
+// radius in each plane y = c. The round's radius is a field like any other. Its box is declared on the returned
+// value, so the mesh covers exactly the part.
+corner = unionRound(p.z - 4, p.x - 6, 1 + p.y / 5);
+solid = intersectSharp([corner, abs(p.x - 10) - 10, abs(p.y - 5) - 5, abs(p.z - 6) - 6]);
+solid.box = [[0, 0, 0], [20, 10, 12]];
+return solid;

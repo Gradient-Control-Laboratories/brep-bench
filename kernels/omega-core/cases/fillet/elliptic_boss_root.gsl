@@ -1,0 +1,9 @@
+// A plate from (-20, -15, 0) to (20, 15, 4) and the elliptic boss on x^2/10^2 + y^2/6^2 = 1 standing on it to z = 10,
+// the boss's root rounded to radius 2, filling. The ellipse's exact signed distance is omega-core's ellipseXY, so the
+// filling round of it and the plate's top, which meet square, is the ball of radius 2 rolled round the corner, its
+// center on the ellipse's outer parallel curve at distance 2. The boss's top and the plate's sides are cut sharp.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+root = unionRound(ellipseXY([0, 0], [10, 6]), p.z - 4, 2);
+solid = intersectSharp([root, p.z - 10, abs(p.x) - 20, abs(p.y) - 15, neg(p.z)]);
+solid.box = [[-20, -15, 0], [20, 15, 10]];
+return solid;

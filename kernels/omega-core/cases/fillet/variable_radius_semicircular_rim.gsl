@@ -1,0 +1,11 @@
+// The half of the cylinder of radius 5 on the z axis, z = 0 to 6, where x >= 0, the half circle where its side meets
+// its top rounded with a radius growing with the angle phi round the axis from +x, r = 3/2 + phi/pi: 1 at phi = -90 deg,
+// 2 at 90 deg. In the half plane at each phi the round is the round of the side and the top, which meet square: a
+// quarter circle of radius r. The round's radius is a field like any other (phi held to the half, which the cut x >= 0
+// keeps). The flat face and the bottom are cut sharp. Its box is declared on the returned value, so the mesh covers
+// exactly the part.
+phi = clamp(atan(p.y, p.x), neg(pi / 2), pi / 2);
+rim = intersectRound(length(p.xy) - 5, p.z - 6, 1.5 + phi / pi);
+solid = intersectSharp([rim, neg(p.x), neg(p.z)]);
+solid.box = [[0, neg(5), 0], [5, 5, 6]];
+return solid;

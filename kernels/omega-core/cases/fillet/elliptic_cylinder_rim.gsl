@@ -1,0 +1,9 @@
+// An elliptic cylinder from z = 0 to z = 8 on the ellipse x^2/10^2 + y^2/6^2 = 1, the rim of its top rounded to
+// radius 2. The ellipse's exact signed distance is omega-core's ellipseXY, so the round of it and the top, which meet
+// square, is the ball of radius 2 rolled round the inside of the rim, its center on the ellipse's inner parallel curve
+// at distance 2 (smooth: the ellipse's least radius of curvature, 3.6, is more than 2). Its box is declared on the
+// returned value, so the mesh covers exactly the part.
+rim = intersectRound(ellipseXY([0, 0], [10, 6]), p.z - 8, 2);
+solid = max(rim, neg(p.z));
+solid.box = [[-10, -6, 0], [10, 6, 8]];
+return solid;

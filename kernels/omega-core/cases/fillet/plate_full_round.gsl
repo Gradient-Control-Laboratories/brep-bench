@@ -1,0 +1,9 @@
+// A plate from the origin to (40, 30, 6), all twelve edges rounded to radius 3, half its thickness: the union of every
+// ball of radius 3 inside it, the plate shrunk by 3 (the flat rectangle 34 x 24 at z = 3, from (3, 3) to (37, 27))
+// grown by 3, the points within 3 of that rectangle. Its distance is exact: the box's, of half-sizes 17, 12 and 0.
+// Its box is declared on the returned value, so the mesh covers exactly the part.
+q = abs(p - [20, 15, 3]) - [17, 12, 0];
+core = length(max(q, [0, 0, 0])) + min(max(max(q.x, q.y), q.z), 0);
+solid = core - 3;
+solid.box = [[0, 0, 0], [40, 30, 6]];
+return solid;
