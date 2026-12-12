@@ -1,0 +1,10 @@
+// A solid torus about the z axis, middle circle radius 50000 and tube radius 30000 (tangent/villarceau-half-torus ten
+// thousand times larger), cut by the plane 3x - 4z = 0, keeping the points with z <= 3x/4: the half-space through the
+// origin whose outward normal is (-3, 0, 4). The plane is bitangent, touching the torus at (32000, 0, 24000) and
+// (-32000, 0, -24000).
+// Its box is declared on the returned value: without one omega-core looks for the part only within 1024 of the origin.
+// FAILS on omega c1d19b20: eval's returnBoxReach takes a box coordinate of 5e4 or more as unbounded, so the declared
+// box is set aside and the 1024 search finds nothing.
+solid = intersectSharp(torus(50000, 30000), plane([0, 0, 0], [-3, 0, 4]));
+solid.box = [[-80000, -80000, -30000], [80000, 80000, 30000]];
+return solid;

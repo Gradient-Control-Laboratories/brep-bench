@@ -1,0 +1,12 @@
+// The solid common to two cylinders of radius 3 and length 20 crossing square at c = (600000, -800000, 0), the first
+// along u = (2, 3, 6)/7, the second along v = (3, -6, 2)/7, each from c - 10 u to c + 10 u along its own direction:
+// a Steinmetz bicylinder a million from the origin, written where it is, neither cylinder's end reached.
+// Its box is declared on the returned value: without one omega-core looks for the part only within 1024 of the origin.
+// FAILS on omega c1d19b20: eval's returnBoxReach takes a box coordinate of 5e4 or more as unbounded, so the declared
+// box is set aside and the 1024 search finds nothing.
+c = [600000, -800000, 0];
+u = [2, 3, 6] / 7;
+v = [3, -6, 2] / 7;
+solid = intersectSharp(cylinderCapped(c - u * 10, c + u * 10, 3), cylinderCapped(c - v * 10, c + v * 10, 3));
+solid.box = [[599994.5, -800005.5, -5.5], [600005.5, -799994.5, 5.5]];
+return solid;

@@ -1,0 +1,8 @@
+// A ball of radius 5 on (600000, -800000, 0) united with a ball of radius 4 on (600002, -799997, 6), 7 from it along
+// (2, 3, 6)/7: a solid a few units across with every coordinate about a million, written where it is.
+// Its box is declared on the returned value: without one omega-core looks for the part only within 1024 of the origin.
+// FAILS on omega c1d19b20: eval's returnBoxReach takes a box coordinate of 5e4 or more as unbounded, so the declared
+// box is set aside and the 1024 search finds nothing.
+solid = unionSharp(sphere([600000, -800000, 0], 5), sphere([600002, -799997, 6], 4));
+solid.box = [[599995, -800005, -5], [600006, -799993, 10]];
+return solid;

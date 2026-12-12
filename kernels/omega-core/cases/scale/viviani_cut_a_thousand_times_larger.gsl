@@ -1,0 +1,5 @@
+// A ball of radius 10000 on the origin, less a cylinder of radius 5000 whose axis is the line x = 5000, y = 0, from
+// z = -12000 to z = 12000 (tangent/viviani-cut a thousand times larger). The cylinder's wall touches the sphere
+// from inside at (10000, 0, 0).
+return differenceSharp(sphere(10000), cylinderCapped([5000, 0, -12000], [5000, 0, 12000], 5000));
+
