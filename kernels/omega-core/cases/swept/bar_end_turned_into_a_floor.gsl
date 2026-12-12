@@ -10,8 +10,8 @@
 // nearest point of a line clamped to the segment's ends. GSL has no sweep of a solid; the solid follows from the
 // motion by elementary geometry, written so and cut from the block. Its box is declared on the returned value, so
 // the mesh covers exactly the part.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 c5 = cos(pi / 36);
 s5 = sin(pi / 36);
 c20 = cos(pi / 9);
@@ -19,8 +19,8 @@ s20 = sin(pi / 9);
 rho = length(p.xy);
 height = p.z;
 // The flat end's slice at height z: a = -z / sin 20, b over the range that keeps (a', b') in the rectangle.
-a = neg(height) / s20;
-blo = max(neg(a * c5) / s5, (a * s5 - 2) / c5);
+a = -height / s20;
+blo = max(-(a * c5) / s5, (a * s5 - 2) / c5);
 bhi = min((3 - a * c5) / s5, (2 + a * s5) / c5);
 endReach = blo > bhi ? 100 : length([10 + a * c20, clamp(0, blo, max(blo, bhi))]);
 // The inner side's slice at height z: the point (10 + z tan 20 - b' sin 5 / cos 20, b' cos 5) for b' over the range

@@ -11,6 +11,6 @@ step(t) { return clamp(t - (bez(t, 0, 8, 19, 24) - z) / max(bezSpeed(t, 0, 8, 19
 t = step(step(step(step(step(z / 24)))));
 halfX = bez(t, 12, 18, 15, 3);
 halfY = bez(t, 3.2, -2.8, 0.2, 12.2);
-slab = max(abs(p.x) - halfX, abs(p.y) - halfY, neg(p.z), p.z - 24);
+slab = max(abs(p.x) - halfX, abs(p.y) - halfY, -p.z, p.z - 24);
 slab.box = [[-16.2, -12.2, 0], [16.2, 12.2, 24]];
 return slab;

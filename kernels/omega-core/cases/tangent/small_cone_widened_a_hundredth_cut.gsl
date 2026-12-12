@@ -4,8 +4,8 @@
 // copy as meshes (meshDifference). The cone taken away runs on below the shared base, the same cone (apex at the same
 // point, radius growing as it falls) to z = -0.0003, so the two meshes share no face there; the box reaches down
 // with it, as the meshes are cut off at the box.
-cone = coneCapped([0, 0, neg(0.0003)], [0, 0, 0.0015], 0.0009, 0);
+cone = coneCapped([0, 0, -0.0003], [0, 0, 0.0015], 0.0009, 0);
 wider = coneCapped([0, 0, 0], [0, 0, 0.0015], 0.0007575, 0);
 result = meshDifference(wider, cone);
-result.box = [[neg(0.0007575), neg(0.0007575), neg(0.0003)], [0.0007575, 0.0007575, 0.0015]];
+result.box = [[-0.0007575, -0.0007575, -0.0003], [0.0007575, 0.0007575, 0.0015]];
 return result;

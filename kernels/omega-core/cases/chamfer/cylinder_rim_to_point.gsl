@@ -4,4 +4,4 @@
 up = [0, 0, 1];
 outward = [1, 0, 0];
 rim = intersectChamferNormalized(p.z - 10, length(p.xy) - 5, chamferDepthFromSetback(5, up, outward), up, outward);
-return max(rim, neg(p.z));
+return max(rim, -p.z);

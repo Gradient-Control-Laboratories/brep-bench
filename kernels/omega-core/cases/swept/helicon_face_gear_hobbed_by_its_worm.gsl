@@ -36,7 +36,7 @@ parts(psi) {
   x1 = 30 - s * qx - c * qy;
   y1 = c * qx - s * qy;
   x2 = s * qy - c * qx;
-  y2 = neg(s * qx + c * qy);
+  y2 = -(s * qx + c * qy);
   e = bigY - 30;
   f = height - 10;
   rr = e * e + f * f;
@@ -69,10 +69,10 @@ corner6(psi, sg) { return cornerStep(cornerStep(cornerStep(cornerStep(cornerStep
 fitted = 2.0706 - 0.851 * offset - 0.027 * rho + 0.036 * height;
 early = held(fitted - 0.27);
 late = held(fitted + 0.27);
-flanks = min(min(thread(flank6(early, 1)), thread(flank6(early, neg(1)))), min(thread(flank6(late, 1)), thread(flank6(late, neg(1)))));
-corners = min(min(thread(corner6(early, 1)), thread(corner6(early, neg(1)))), min(thread(corner6(late, 1)), thread(corner6(late, neg(1)))));
+flanks = min(min(thread(flank6(early, 1)), thread(flank6(early, -1))), min(thread(flank6(late, 1)), thread(flank6(late, -1))));
+corners = min(min(thread(corner6(early, 1)), thread(corner6(early, -1))), min(thread(corner6(late, 1)), thread(corner6(late, -1))));
 swept = min(thread(held(asin(min(30 / rho, 1)) - offset)), min(flanks, corners));
 blank = max(max(rho - 52, 40 - rho), abs(height + 2) - 4);
 cut = differenceSharp(blank, swept);
-cut.box = [[neg(52), neg(52), neg(6)], [52, 52, 2]];
+cut.box = [[-52, -52, -6], [52, 52, 2]];
 return cut;

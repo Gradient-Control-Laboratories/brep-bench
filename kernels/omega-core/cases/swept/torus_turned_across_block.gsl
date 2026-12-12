@@ -6,15 +6,15 @@
 // eighteen angles and then found by ternary search about the nearest. GSL has no sweep of a solid; the solid follows
 // from the motion by elementary geometry, written so and cut from the block. Its box is declared on the returned
 // value, so the mesh covers exactly the part.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 axis = [0, sin(25 * pi / 180), cos(25 * pi / 180)];
 tool(q) {
   w = q - [5, 0, 0];
   h = dot(w, axis);
   return length([length(w - axis * h) - 2.5, h]) - 2;
 }
-turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
+turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, -s * p.x + c * p.y, p.z]; }
 along(t) { return tool(turned(t)); }
 lo = -140 * pi / 180;
 hi = 140 * pi / 180;

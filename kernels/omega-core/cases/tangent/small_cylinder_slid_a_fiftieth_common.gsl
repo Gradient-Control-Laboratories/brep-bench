@@ -3,5 +3,5 @@
 body = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
 result = intersectSharp(body, transform.translate(body, [0.000015, 0, 0]));
 // The result's box, from the case's set, declared on the returned value, so the mesh covers exactly the part.
-result.box = [[0.000015 - 0.00075, neg(0.00075), 0], [0.00075, 0.00075, 0.0015]];
+result.box = [[0.000015 - 0.00075, -0.00075, 0], [0.00075, 0.00075, 0.0015]];
 return result;

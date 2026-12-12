@@ -5,9 +5,9 @@
 // GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so.
 // Its box is declared on the returned value, so the mesh covers exactly the part.
 diamond(q) { return (abs(q.x - 6) + abs(q.y) - 2) / sqrt(2); }
-turnedBack(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y]; }
-ring = max(max(length(p.xy) - 8, 4 - length(p.xy)), max(neg(p.x), neg(p.y)));
+turnedBack(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, -s * p.x + c * p.y]; }
+ring = max(max(length(p.xy) - 8, 4 - length(p.xy)), max(-p.x, -p.y));
 plan = min(ring, min(diamond(p.xy), diamond(turnedBack(pi / 2))));
-swept = max(plan, max(neg(p.z), p.z - 3));
+swept = max(plan, max(-p.z, p.z - 3));
 swept.box = [[-2, -2, 0], [8, 8, 3]];
 return swept;

@@ -14,6 +14,6 @@ arc = remap(bezierQuadRound([3, 0, 0], [3, 3, 0], [0, 3, 0]), folded);
 u = max(3 - folded.x, 0);
 w = max(3 - folded.y, 0);
 inside = folded.x < 3 && folded.y < 3 && sqrt(u / 3) + sqrt(w / 3) > 1;
-ring = inside ? neg(arc) : arc;
+ring = inside ? -arc : arc;
 ring.box = [[-13, -13, -3], [13, 13, 3]];
 return ring;

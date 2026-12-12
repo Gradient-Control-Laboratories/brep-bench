@@ -6,8 +6,8 @@
 // follows from the motion by elementary geometry, written as the block within that cone. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
 a = pi / 9;
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 inner = (length(p.xy) - 10 - p.z * tan(a)) * cos(a);
 cut = intersectSharp(sector, inner);
 cut.box = [[4, 0, -1], [10.37, 9.0, 1]];

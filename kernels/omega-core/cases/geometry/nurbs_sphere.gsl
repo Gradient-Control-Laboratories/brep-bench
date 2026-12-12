@@ -15,12 +15,12 @@ h = sqrt(2) / 2;
 piece(x0, y0, x1, y1, x2, y2, t) {
   s = 1 - t;
   w = s * s + 2 * h * t * s + t * t;
-  w1 = neg(2) * s + h * (2 - 4 * t) + 2 * t;
+  w1 = -2 * s + h * (2 - 4 * t) + 2 * t;
   w2 = 4 - 4 * h;
   ax = s * s * x0 + 2 * h * t * s * x1 + t * t * x2;
   ay = s * s * y0 + 2 * h * t * s * y1 + t * t * y2;
-  bx = neg(2) * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
-  by = neg(2) * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
+  bx = -2 * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
+  by = -2 * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
   cx = 2 * x0 - 4 * h * x1 + 2 * x2;
   cy = 2 * y0 - 4 * h * y1 + 2 * y2;
   mx = ax / w;
@@ -38,7 +38,7 @@ starRadius(x, y) {
   qa = aside - 2 * k1 - across;
   qb = 2 * (k1 - aside);
   root = sqrt(max(qb * qb - 4 * qa * aside, 0));
-  qq = neg(0.5) * (qb + (qb < 0 ? neg(root) : root));
+  qq = -0.5 * (qb + (qb < 0 ? -root : root));
   first = abs(qa) > 0.000000000001 ? qq / qa : 2;
   second = abs(qq) > 0.000000000001 ? aside / qq : 0;
   along = across + aside > 0.000000000001 ? clamp(first >= 0 && first <= 1 ? first : second, 0, 1) : 0;
@@ -62,17 +62,17 @@ nearest(x0, y0, x1, y1, x2, y2, r, z, t) {
   m = piece(x0, y0, x1, y1, x2, y2, s);
   ex = r - m[0];
   ey = z - m[1];
-  return [sqrt(ex * ex + ey * ey), ex * m[3] - ey * m[2] < 0 ? neg(1) : 1];
+  return [sqrt(ex * ex + ey * ey), ex * m[3] - ey * m[2] < 0 ? -1 : 1];
 }
 nearer(x, y) { return x[0] <= y[0] ? x : y; }
 // The signed distance from q (taken about the ball's centre) to the face: to the meridian of the five points
 // (rho_j, z_j) = (0, -5), (5, -5), (5, 0), (5, 5), (0, 5) in the half plane of (star radius, z).
 ball(x, y, z) {
   r = starRadius(x, y);
-  m = nearer(nearer(nearest(0, neg(5), 5, neg(5), 5, 0, r, z, 0.25), nearest(0, neg(5), 5, neg(5), 5, 0, r, z, 0.75)),
+  m = nearer(nearer(nearest(0, -5, 5, -5, 5, 0, r, z, 0.25), nearest(0, -5, 5, -5, 5, 0, r, z, 0.75)),
              nearer(nearest(5, 0, 5, 5, 0, 5, r, z, 0.25), nearest(5, 0, 5, 5, 0, 5, r, z, 0.75)));
   return m[1] * m[0];
 }
 solid = ball(p.x, p.y, p.z);
-solid.box = [[neg(5), neg(5), neg(5)], [5, 5, 5]];
+solid.box = [[-5, -5, -5], [5, 5, 5]];
 return solid;

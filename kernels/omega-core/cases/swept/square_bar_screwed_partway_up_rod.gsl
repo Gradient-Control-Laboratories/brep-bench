@@ -19,7 +19,7 @@ covered(k) {
 }
 k0 = floor((2 * pi * p.z / 6 - phi) / (2 * pi) + 0.5);
 overlap = max(covered(k0 - 1), max(covered(k0), covered(k0 + 1)));
-groove = max(4 - rho, neg(overlap) * rho);
+groove = max(4 - rho, -overlap * rho);
 threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), groove);
 threaded.box = [[-5, -5, 0], [5, 5, 20]];
 return threaded;

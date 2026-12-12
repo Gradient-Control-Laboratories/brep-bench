@@ -6,5 +6,5 @@ apex = [0, 0, 10];
 solid = intersectSharp(cone(apex, [0, 0, -1], atan(5 / 10)), plane([0, 0, 0], [0, 0, -1]));
 half = differenceSharp(solid, plane([0, 0, 0], [1, 0, 0]));
 // Its box, declared on the returned value, so the mesh covers exactly the part.
-half.box = [[0, neg(5), 0], [5, 5, 10]];
+half.box = [[0, -5, 0], [5, 5, 10]];
 return half;

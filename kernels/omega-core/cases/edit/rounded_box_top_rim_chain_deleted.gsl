@@ -29,8 +29,8 @@ rim(w, t, ds) {
   return w.x > -1 ? (t.x > -1 ? (dropped(i, ds) > 0.5 ? sharp : [intersectRound(w.x, t.x, 1), i, 0]) : sharp) : sharp;
 }
 solid(x, ds) {
-  return mx(leaf(neg(x.z), 5, ds),
-            rim(walls(leaf(neg(x.x), 0, ds), leaf(x.x - 20, 1, ds), leaf(neg(x.y), 2, ds), leaf(x.y - 12, 3, ds)), leaf(x.z - 8, 4, ds), ds));
+  return mx(leaf(-x.z, 5, ds),
+            rim(walls(leaf(-x.x, 0, ds), leaf(x.x - 20, 1, ds), leaf(-x.y, 2, ds), leaf(x.y - 12, 3, ds)), leaf(x.z - 8, 4, ds), ds));
 }
 h = sqrt(0.5);
 k = 3 - sqrt(2) - h;

@@ -8,7 +8,7 @@ first = intersectSharp([box([0, -5, -5], [50, 5, 5]), plane([40, 0, 0], miter)])
 along = [-1 / 2, s3 / 2, 0];
 across = [s3 / 2, 1 / 2, 0];
 second = intersectSharp([abs(dot(p - [40, 0, 0], across)) - 5, abs(p.z) - 5,
-                         plane([40, 0, 0], neg(miter)), plane([20, 20 * s3, 0], along)]);
+                         plane([40, 0, 0], -miter), plane([20, 20 * s3, 0], along)]);
 elbow = unionSharp(first, second);
 elbow.box = [[0, -5, -5], [40 + 5 * s3, 20 * s3 + 5 * s3 / 2, 5]];
 return elbow;

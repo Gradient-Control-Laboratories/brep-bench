@@ -16,39 +16,39 @@
 // solid follows from the motion by elementary geometry, written so and cut from the blank. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
 span = pi / 3;
-nPlus = [neg(0.192131851094), 0.938783996321, 0.285954471982];
-nMinus = [neg(0.192131851094), neg(0.938783996321), 0.285954471982];
-nTip = [neg(0.51245873728), 0, 0.858711850731];
-nBase = [0.379494238217, 0, neg(0.925194100262)];
+nPlus = [-0.192131851094, 0.938783996321, 0.285954471982];
+nMinus = [-0.192131851094, -0.938783996321, 0.285954471982];
+nTip = [-0.51245873728, 0, 0.858711850731];
+nBase = [0.379494238217, 0, -0.925194100262];
 // The point turned back by t, and its first and second derivatives in t.
 pair(t) {
-  a = neg(t) / 2;
+  a = -t / 2;
   return [cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y];
 }
 xt(t) {
   v = pair(t);
-  b = neg(t);
+  b = -t;
   return [v.x, cos(b) * v.y - sin(b) * p.z, sin(b) * v.y + cos(b) * p.z];
 }
 xt1(t) {
   v = pair(t);
-  b = neg(t);
-  y1p = neg(v.x) / 2;
-  return [v.y / 2, sin(b) * v.y + cos(b) * p.z + cos(b) * y1p, neg(cos(b)) * v.y + sin(b) * p.z + sin(b) * y1p];
+  b = -t;
+  y1p = -v.x / 2;
+  return [v.y / 2, sin(b) * v.y + cos(b) * p.z + cos(b) * y1p, -cos(b) * v.y + sin(b) * p.z + sin(b) * y1p];
 }
 xt2(t) {
   v = pair(t);
-  b = neg(t);
-  y1p = neg(v.x) / 2;
-  y1pp = neg(v.y) / 4;
-  return [neg(v.x) / 4, neg(cos(b)) * v.y + 2 * sin(b) * y1p + sin(b) * p.z + cos(b) * y1pp,
-          neg(sin(b)) * v.y - 2 * cos(b) * y1p - cos(b) * p.z + sin(b) * y1pp];
+  b = -t;
+  y1p = -v.x / 2;
+  y1pp = -v.y / 4;
+  return [-v.x / 4, -cos(b) * v.y + 2 * sin(b) * y1p + sin(b) * p.z + cos(b) * y1pp,
+          -sin(b) * v.y - 2 * cos(b) * y1p - cos(b) * p.z + sin(b) * y1pp];
 }
 tooth(t) {
   x = xt(t);
   return max(max(dot(x, nPlus), dot(x, nMinus)), max(dot(x, nTip), dot(x, nBase)));
 }
-held(t) { return clamp(t, neg(span), span); }
+held(t) { return clamp(t, -span, span); }
 faceStep(t, n) { return held(t - dot(xt1(t), n) / max(dot(xt2(t), n), 1)); }
 edgeStep(t, n) {
   h1 = dot(xt1(t), n);
@@ -59,7 +59,7 @@ edge8(t, n) { return edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeS
 start = held(0.576 * atan(p.y, p.x));
 faces = min(min(tooth(face8(start, nPlus)), tooth(face8(start, nMinus))), tooth(face8(start, nTip)));
 edges = min(tooth(edge8(start, nPlus - nTip)), tooth(edge8(start, nMinus - nTip)));
-swept = min(min(tooth(neg(span)), tooth(span)), min(faces, edges));
+swept = min(min(tooth(-span), tooth(span)), min(faces, edges));
 // The blank: the quadrilateral in (rho, z), its corners counterclockwise.
 side(q, a, b) {
   e = b - a;
@@ -73,7 +73,7 @@ c2 = [18.372447, 15.894427];
 c3 = [21.683489, 9.272343];
 rz = [length(p.xy), p.z];
 rim = min(min(side(rz, c0, c1), side(rz, c1, c2)), min(side(rz, c2, c3), side(rz, c3, c0)));
-blank = inside(rz, c0, c1) && inside(rz, c1, c2) && inside(rz, c2, c3) && inside(rz, c3, c0) ? neg(rim) : rim;
+blank = inside(rz, c0, c1) && inside(rz, c1, c2) && inside(rz, c2, c3) && inside(rz, c3, c0) ? -rim : rim;
 cut = differenceSharp(blank, swept);
-cut.box = [[neg(30.9), neg(30.9), 9.27], [30.9, 30.9, 20.37]];
+cut.box = [[-30.9, -30.9, 9.27], [30.9, 30.9, 20.37]];
 return cut;

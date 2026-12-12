@@ -12,10 +12,10 @@
 span = 5 * pi / 12;
 cb = [0, 0.5, 0.5];
 ca = [2, 0, 0];
-spin(u) { return [neg(u.y), u.x, 0]; }
+spin(u) { return [-u.y, u.x, 0]; }
 // The point turned back to t, and its first and second derivatives in t.
 aboutB(t) { w = p - cb; return [w.x, cos(t) * w.y - sin(t) * w.z, sin(t) * w.y + cos(t) * w.z] + cb; }
-aboutA(u, t) { a = neg(t) / 4; return [cos(a) * u.x - sin(a) * u.y, sin(a) * u.x + cos(a) * u.y, u.z]; }
+aboutA(u, t) { a = -t / 4; return [cos(a) * u.x - sin(a) * u.y, sin(a) * u.x + cos(a) * u.y, u.z]; }
 xt(t) { return aboutA(aboutB(t) - ca, t) + ca; }
 xt1(t) {
   v = aboutB(t);
@@ -25,11 +25,11 @@ xt1(t) {
 xt2(t) {
   v = aboutB(t);
   v1 = [0, cb.z - v.z, v.y - cb.y];
-  v2 = [0, neg(v1.z), v1.y];
+  v2 = [0, -v1.z, v1.y];
   return aboutA(v2 - 0.5 * spin(v1) + 0.0625 * spin(spin(v - ca)), t);
 }
 torus(t) { x = xt(t); return length([length(x.xy - [3, 0]) - 1, x.z - 2]) - 0.5; }
-held(t) { return clamp(t, neg(span), span); }
+held(t) { return clamp(t, -span, span); }
 step(t) {
   x = xt(t);
   x1 = xt1(t);
@@ -40,10 +40,10 @@ step(t) {
   r2 = (x1.x * x1.x + x1.y * x1.y + bx * x2.x + x.y * x2.y) / r - r1 * r1 / r;
   g1 = 2 * (r - 1) * r1 + 2 * (x.z - 2) * x1.z;
   g2 = 2 * r1 * r1 + 2 * (r - 1) * r2 + 2 * x1.z * x1.z + 2 * (x.z - 2) * x2.z;
-  return held(t - clamp(g1 / max(g2, 1), neg(0.2), 0.2));
+  return held(t - clamp(g1 / max(g2, 1), -0.2, 0.2));
 }
 dip(t) { return torus(step(step(step(step(step(step(step(step(t))))))))); }
-swept = min(min(torus(neg(span)), torus(span)),
-            min(min(dip(neg(span)), dip(neg(span) / 2)), min(dip(0), min(dip(span / 2), dip(span)))));
-swept.box = [[1.44, neg(2.26), neg(1.38)], [4.51, 2.69, 3.01]];
+swept = min(min(torus(-span), torus(span)),
+            min(min(dip(-span), dip(-span / 2)), min(dip(0), min(dip(span / 2), dip(span)))));
+swept.box = [[1.44, -2.26, -1.38], [4.51, 2.69, 3.01]];
 return swept;

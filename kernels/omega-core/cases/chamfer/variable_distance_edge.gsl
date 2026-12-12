@@ -8,6 +8,6 @@ d2 = 2;
 a = p.x - 10;
 b = p.y - 10;
 bevel = (a / d2 + b / d1 + 1) / length([1 / d2, 1 / d1]);
-solid = intersectSharp([bevel, a, b, neg(p.x), neg(p.y), abs(p.z - 5) - 5]);
+solid = intersectSharp([bevel, a, b, -p.x, -p.y, abs(p.z - 5) - 5]);
 solid.box = [[0, 0, 0], [10, 10, 10]];
 return solid;

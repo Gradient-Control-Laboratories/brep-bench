@@ -10,9 +10,9 @@ rod(q) {
   d = [abs(q.x - 1) - 4, length(q.yz) - 0.5];
   return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
 }
-turnedBack(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
+turnedBack(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, -s * p.x + c * p.y, p.z]; }
 // Between the directions at angles a and b (less than half a turn apart, a to b counterclockwise).
-between(a, b) { return max(neg(cos(a) * p.y - sin(a) * p.x), neg(sin(b) * p.x - cos(b) * p.y)); }
+between(a, b) { return max(-(cos(a) * p.y - sin(a) * p.x), -(sin(b) * p.x - cos(b) * p.y)); }
 slab = abs(p.z) - 0.5;
 armA = max(max(between(0, 2 * pi / 3), slab), length(p) - sqrt(25.25));
 armB = max(max(between(pi, 5 * pi / 3), slab), length(p) - sqrt(9.25));

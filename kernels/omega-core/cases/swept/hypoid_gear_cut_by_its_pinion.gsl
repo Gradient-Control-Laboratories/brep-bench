@@ -24,40 +24,40 @@ k = 7 / 15;
 gh = [2, 0, 1] / s5;
 farEnd = 15 * s5 + 2;
 nearEnd = 15 * s5 - 12;
-nPlus = [neg(0.192131851094), 0.938783996321, 0.285954471982];
-nMinus = [neg(0.192131851094), neg(0.938783996321), 0.285954471982];
-nTip = [neg(0.51245873728), 0, 0.858711850731];
-nBase = [0.379494238217, 0, neg(0.925194100262)];
+nPlus = [-0.192131851094, 0.938783996321, 0.285954471982];
+nMinus = [-0.192131851094, -0.938783996321, 0.285954471982];
+nTip = [-0.51245873728, 0, 0.858711850731];
+nBase = [0.379494238217, 0, -0.925194100262];
 cp = cos(phi);
 sp = sin(phi);
 turnBack(v) { return [cp * v.x + sp * v.y, cp * v.y - sp * v.x, v.z]; }
 // The point turned back by the gear, then by the pinion about its axis, then by phi; and its derivatives in t.
-gearBack(t) { a = neg(k * t); return [cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y - 12, p.z]; }
+gearBack(t) { a = -(k * t); return [cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y - 12, p.z]; }
 xt(t) {
   w = gearBack(t);
-  b = neg(t);
+  b = -t;
   return turnBack([w.x, cos(b) * w.y - sin(b) * w.z + 12, sin(b) * w.y + cos(b) * w.z]);
 }
 xt1(t) {
   w = gearBack(t);
-  v1 = [k * (w.y + 12), neg(k) * w.x];
-  b = neg(t);
+  v1 = [k * (w.y + 12), -k * w.x];
+  b = -t;
   return turnBack([v1.x, cos(b) * v1.y + sin(b) * w.y + cos(b) * w.z, sin(b) * v1.y - cos(b) * w.y + sin(b) * w.z]);
 }
 xt2(t) {
   w = gearBack(t);
-  v1 = [k * (w.y + 12), neg(k) * w.x];
-  v2 = [neg(k * k) * w.x, neg(k * k) * (w.y + 12)];
-  b = neg(t);
+  v1 = [k * (w.y + 12), -k * w.x];
+  v2 = [-(k * k) * w.x, -(k * k) * (w.y + 12)];
+  b = -t;
   return turnBack([v2.x, 2 * sin(b) * v1.y + cos(b) * v2.y - cos(b) * w.y + sin(b) * w.z,
-                   neg(2) * cos(b) * v1.y + sin(b) * v2.y - sin(b) * w.y - cos(b) * w.z]);
+                   -2 * cos(b) * v1.y + sin(b) * v2.y - sin(b) * w.y - cos(b) * w.z]);
 }
 tooth(t) {
   x = xt(t);
   s = dot(x, gh);
   return max(max(max(dot(x, nPlus), dot(x, nMinus)), max(dot(x, nTip), dot(x, nBase))), max(s - farEnd, nearEnd - s));
 }
-held(t) { return clamp(t, neg(span), span); }
+held(t) { return clamp(t, -span, span); }
 // A face's envelope: Newton on the derivative of its distance n . x(t).
 faceStep(t, n) { return held(t - dot(xt1(t), n) / max(dot(xt2(t), n), 1)); }
 face6(t, n) { return faceStep(faceStep(faceStep(faceStep(faceStep(faceStep(t, n), n), n), n), n), n); }
@@ -70,26 +70,26 @@ edge6(t, n, off) { return edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(edgeStep(
 az = atan(p.y, p.x) - phi;
 rho = length(p.xy);
 fit(c) { return held(c.x * az + c.y * rho + c.z * p.z + c.w); }
-fPlus = fit([1.45425, 0.08223, neg(0.12294), neg(0.50548)]);
+fPlus = fit([1.45425, 0.08223, -0.12294, -0.50548]);
 faces = min(min(tooth(face6(held(fPlus - 0.4), nPlus)), tooth(face6(held(fPlus + 0.4), nPlus))),
-            min(tooth(face6(fit([2.10589, neg(0.02538), 0.14654, neg(1.30617)]), nMinus)),
-                tooth(face6(fit([2.97765, 0.04211, 0.01317, neg(1.18833)]), nTip))));
-plusOut = fit([neg(2.12575), 0.07621, neg(0.08292), neg(0.6183)]);
-plusTip = fit([neg(5.46138), neg(0.11744), 0.22857, neg(0.36994)]);
-minusTip = fit([neg(3.3529), 0.08136, neg(0.11588), neg(0.29666)]);
+            min(tooth(face6(fit([2.10589, -0.02538, 0.14654, -1.30617]), nMinus)),
+                tooth(face6(fit([2.97765, 0.04211, 0.01317, -1.18833]), nTip))));
+plusOut = fit([-2.12575, 0.07621, -0.08292, -0.6183]);
+plusTip = fit([-5.46138, -0.11744, 0.22857, -0.36994]);
+minusTip = fit([-3.3529, 0.08136, -0.11588, -0.29666]);
 plusBase = fit([0.713, 0, 0, 0.102]);
 wide = min(min(min(tooth(edge6(held(plusOut - 0.4), nPlus - gh, farEnd)), tooth(edge6(held(plusOut + 0.4), nPlus - gh, farEnd))),
                min(tooth(edge6(held(plusTip - 0.4), nPlus - nTip, 0)), tooth(edge6(held(plusTip + 0.4), nPlus - nTip, 0)))),
            min(tooth(edge6(held(minusTip - 0.4), nMinus - nTip, 0)), tooth(edge6(held(minusTip + 0.4), nMinus - nTip, 0))));
 rare = min(min(tooth(edge6(held(plusBase - 0.5), nPlus - nBase, 0)), tooth(edge6(plusBase, nPlus - nBase, 0))),
            tooth(edge6(held(plusBase + 0.5), nPlus - nBase, 0)));
-ends = min(min(tooth(edge6(fit([neg(2.71375), neg(0.14699), neg(0.05744), 3.47093]), nPlus + gh, neg(nearEnd))),
-               tooth(edge6(fit([neg(2.87944), neg(0.07847), neg(0.07352), 3.67843]), nMinus - gh, farEnd))),
-           min(tooth(edge6(fit([2.61253, neg(0.13628), neg(0.14034), 4.17324]), nMinus + gh, neg(nearEnd))),
-               min(tooth(edge6(fit([0.50206, neg(0.02813), neg(0.15245), 3.211]), nBase - gh, farEnd)),
-                   tooth(edge6(fit([0.36348, neg(0.25983), 0.13863, 3.93431]), nBase + gh, neg(nearEnd))))));
-baseMinus = tooth(edge6(fit([3.73753, neg(0.06782), neg(0.4533), 5.98565]), nMinus - nBase, 0));
-swept = min(min(min(tooth(neg(span)), tooth(span)), min(faces, wide)), min(min(rare, ends), baseMinus));
+ends = min(min(tooth(edge6(fit([-2.71375, -0.14699, -0.05744, 3.47093]), nPlus + gh, -nearEnd)),
+               tooth(edge6(fit([-2.87944, -0.07847, -0.07352, 3.67843]), nMinus - gh, farEnd))),
+           min(tooth(edge6(fit([2.61253, -0.13628, -0.14034, 4.17324]), nMinus + gh, -nearEnd)),
+               min(tooth(edge6(fit([0.50206, -0.02813, -0.15245, 3.211]), nBase - gh, farEnd)),
+                   tooth(edge6(fit([0.36348, -0.25983, 0.13863, 3.93431]), nBase + gh, -nearEnd)))));
+baseMinus = tooth(edge6(fit([3.73753, -0.06782, -0.4533, 5.98565]), nMinus - nBase, 0));
+swept = min(min(min(tooth(-span), tooth(span)), min(faces, wide)), min(min(rare, ends), baseMinus));
 // The blank: the quadrilateral in (rho, z), its corners counterclockwise.
 side(q, a, b) {
   e = b - a;
@@ -103,7 +103,7 @@ c2 = [18.372447, 15.894427];
 c3 = [21.683489, 9.272343];
 rz = [rho, p.z];
 rim = min(min(side(rz, c0, c1), side(rz, c1, c2)), min(side(rz, c2, c3), side(rz, c3, c0)));
-blank = inside(rz, c0, c1) && inside(rz, c1, c2) && inside(rz, c2, c3) && inside(rz, c3, c0) ? neg(rim) : rim;
+blank = inside(rz, c0, c1) && inside(rz, c1, c2) && inside(rz, c2, c3) && inside(rz, c3, c0) ? -rim : rim;
 cut = differenceSharp(blank, swept);
-cut.box = [[neg(30.9), neg(30.9), 9.27], [30.9, 30.9, 20.37]];
+cut.box = [[-30.9, -30.9, 9.27], [30.9, 30.9, 20.37]];
 return cut;

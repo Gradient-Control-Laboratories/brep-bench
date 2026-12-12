@@ -9,14 +9,14 @@ r = 180;
 tilt = radians(0.5);
 ridge = [4, 5 + 4 * tan(tilt)];
 apex = ridge - [0, r / cos(tilt)];
-u1 = [neg(cos(tilt)), neg(sin(tilt))];
-u2 = [cos(tilt), neg(sin(tilt))];
+u1 = [-cos(tilt), -sin(tilt)];
+u2 = [cos(tilt), -sin(tilt)];
 q = p.xy;
 // Signed distances to the shrunk faces, positive above them: the face falling to -x and the one falling to +x.
 f1 = (q.y - apex.y) * cos(tilt) - (q.x - apex.x) * sin(tilt);
 f2 = (q.y - apex.y) * cos(tilt) + (q.x - apex.x) * sin(tilt);
 ray(u) { t = max(dot(q - apex, u), 0); return length(q - apex - u * t); }
 core = (f1 <= 0 && f2 <= 0) ? max(f1, f2) : min(ray(u1), ray(u2));
-solid = intersectSharp([core - r, abs(p.x - 4) - 4, neg(p.y), abs(p.z - 3) - 3]);
+solid = intersectSharp([core - r, abs(p.x - 4) - 4, -p.y, abs(p.z - 3) - 3]);
 solid.box = [[0, 0, 0], [8, 5 + 4 * tan(tilt), 6]];
 return solid;

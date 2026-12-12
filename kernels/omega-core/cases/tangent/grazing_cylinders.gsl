@@ -6,5 +6,5 @@ alongY = cylinderCapped([0, -15, 9.99], [0, 15, 9.99], 5);
 common = intersectSharp(alongX, alongY);
 // The common part's box, from the case's set: z from 4.99 to 5, and x and y within sqrt(25 - 4.99^2) < 0.3162 of the
 // axes, declared on the returned value, so the mesh covers exactly the part.
-common.box = [[neg(0.3162), neg(0.3162), 4.99], [0.3162, 0.3162, 5]];
+common.box = [[-0.3162, -0.3162, 4.99], [0.3162, 0.3162, 5]];
 return common;

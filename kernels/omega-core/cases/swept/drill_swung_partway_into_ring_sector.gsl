@@ -2,8 +2,8 @@
 // 118 degrees whose point is (10, 0, -0.8): the cylinder cut to the cone, r <= (z + 0.8) tan(59).
 // The block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 <= angle <= 60 degrees: its two flat sides are the half
 // planes at 0 and 60 degrees.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 // What the drill passes through, in closed form. The drill is a solid of revolution about its axis, at distance
 // 10 from the z axis, so at each height it is a disc of the drill's radius there about a point of the circle of
 // radius 10; turned from -140 to 30 degrees those discs fill the points within that radius of the arc the axis
@@ -13,7 +13,7 @@ sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(
 // the block. Its box is declared on the returned value, so the mesh covers exactly the part.
 a = 59 * pi / 180;
 profile(r, z) { return max(r - 1, z - 3, (r - (z + 0.8) * tan(a)) * cos(a)); }
-t0 = neg(140) * pi / 180;
+t0 = -140 * pi / 180;
 t1 = 30 * pi / 180;
 e0 = [cos(t0), sin(t0)];
 e1 = [cos(t1), sin(t1)];

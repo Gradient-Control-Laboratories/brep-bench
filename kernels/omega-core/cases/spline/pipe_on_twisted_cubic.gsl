@@ -19,7 +19,7 @@ far(t) { return length(p - curve(clamp(t, 0, 1))); }
 better(a, b) { return far(b) < far(a) ? b : a; }
 t = better(better(better(better(newton(0), newton(0.25)), newton(0.5)), newton(0.75)), newton(1));
 tube = far(t) - 8;
-start = dot(p - c0, neg(normalize(speed(0))));
+start = dot(p - c0, -normalize(speed(0)));
 finish = dot(p - c3, normalize(speed(1)));
 pipe = max(tube, max(start, finish));
 pipe.box = [[-8, -8, -8], [32.2, 17.3, 24]];

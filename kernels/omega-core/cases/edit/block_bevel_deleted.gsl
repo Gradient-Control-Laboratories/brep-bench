@@ -12,8 +12,8 @@ leaf(v, i, ds) { return [v, i, dropped(i, ds)]; }
 mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
 face(i, x) {
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10
-    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (x.x + x.z - 27) / sqrt(2))))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 20 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 10
+    : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 10 : (x.x + x.z - 27) / sqrt(2))))));
 }
 solid(x, ds) {
   return mx(mx(mx(leaf(face(0, x), 0, ds), leaf(face(1, x), 1, ds)), mx(leaf(face(2, x), 2, ds), leaf(face(3, x), 3, ds))),

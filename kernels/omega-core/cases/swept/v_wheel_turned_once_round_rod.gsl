@@ -36,14 +36,14 @@ step(w, sg, lo, hi) {
   q1 = (big * bp - w) / q;
   q2 = (bp * bp - 1 - q1 * q1) / q;
   side = s * s20 - w * c20;
-  f1 = neg(2 * (14 - q) * q1) - 2 * side / c20;
+  f1 = -(2 * (14 - q) * q1) - 2 * side / c20;
   f2 = 2 * q1 * q1 - 2 * (14 - q) * q2 + 2 / (c20 * c20);
   return clamp(w - f1 / max(f2, 0.000001), lo, hi);
 }
 flank(lo, hi, sg) { return reachAt(step(step(step(wr, sg, lo, hi), sg, lo, hi), sg, lo, hi), sg); }
 rim = abs(wr) > 10 ? 100 : length([14 - sqrt(max(100 - wr * wr, 0)), wr * c20]);
 upper = flank((height - 10 - sb * c20) / s20, wr, 1);
-lower = flank(wr, (height - 10 + sb * c20) / s20, neg(1));
+lower = flank(wr, (height - 10 + sb * c20) / s20, -1);
 grooved = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), min(rim, min(upper, lower)) - rho);
 grooved.box = [[-5, -5, 0], [5, 5, 20]];
 return grooved;

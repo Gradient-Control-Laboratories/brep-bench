@@ -5,7 +5,7 @@
 // z = -0.0003 to 0.0018, so the two meshes share no face there; the box reaches out with it, over the whole copy, as
 // the meshes are cut off at the box (none of the crescent lies past its tips at x = 0.0000075).
 body = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
-tool = cylinderCapped([0.000015, 0, neg(0.0003)], [0.000015, 0, 0.0018], 0.00075);
+tool = cylinderCapped([0.000015, 0, -0.0003], [0.000015, 0, 0.0018], 0.00075);
 result = meshDifference(body, tool);
-result.box = [[neg(0.00075), neg(0.00075), neg(0.0003)], [0.000765, 0.00075, 0.0018]];
+result.box = [[-0.00075, -0.00075, -0.0003], [0.000765, 0.00075, 0.0018]];
 return result;

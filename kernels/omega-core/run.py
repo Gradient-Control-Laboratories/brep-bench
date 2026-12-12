@@ -18,6 +18,10 @@ A case omega-core cannot express is a file of comments only, saying why: the run
 paragraph that begins `Refused:` as the refusal, in its own words. A source that `gsl compile`
 rejects is a fault of the implementation, not a refusal: the runner prints what the compiler said
 and exits non-zero, so the harness records a crash. Needs `omega-core`.
+
+`gsl compile` runs in a process group of its own, watched by a small process that kills the group
+should the runner end before it: the harness ends a case over its time limit by killing the runner
+alone, and `gsl` and the `compile` it starts would otherwise run on, slowing the cases after it.
 """
 import json
 import os
@@ -41,6 +45,45 @@ def pause():
     if os.environ.get("BREP_BENCH_WARM") and hasattr(signal, "SIGSTOP"):
         sys.stdout.flush()
         os.kill(os.getpid(), signal.SIGSTOP)
+
+
+# The watcher: reads the process group to watch from its first line, then waits for the rest of its
+# input, which ends when the runner closes the pipe or is killed, and kills the group.
+WATCHER = """
+import os, signal, sys
+group = int(sys.stdin.readline() or 0)
+sys.stdin.read()
+if group > 0:
+    try:
+        os.killpg(group, signal.SIGKILL)
+    except OSError:
+        pass
+"""
+
+
+def watcher():
+    """A process that kills the process group it is sent once this runner's end of the
+    pipe closes, however the runner ends. Started before the runner's first pause, so it is not
+    timed."""
+    read, write = os.pipe()
+    w = subprocess.Popen([sys.executable, "-I", "-c", WATCHER], stdin=read, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.close(read)
+    return w, os.fdopen(write, "w")
+
+
+def compile_watched(w, to_watcher, argv):
+    """Run `argv` in a process group of its own, which the watcher kills if this runner is killed
+    first; once it has exited, the watcher is ended without killing anything."""
+    p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         start_new_session=True)
+    to_watcher.write(f"{p.pid}\n")
+    to_watcher.flush()
+    stdout, stderr = p.communicate()
+    w.kill()
+    w.wait()
+    to_watcher.close()
+    return subprocess.CompletedProcess(argv, p.returncode, stdout, stderr)
 
 
 def source_of(case_id):
@@ -78,12 +121,13 @@ def main():
     with open(path) as f:
         why = refusal(f.read())
     gsl = omega_core.executable()
+    w, to_watcher = watcher() if why is None else (None, None)
     pause()
     if why is not None:
         reply = {"status": "refused", "reason": why}
     else:
-        done = subprocess.run([gsl, "compile", "-t", "stl", "--no-meta", "-o", out_stl, path],
-                              capture_output=True, text=True)
+        done = compile_watched(w, to_watcher,
+                               [gsl, "compile", "-t", "stl", "--no-meta", "-o", out_stl, path])
         if done.returncode != 0:
             sys.stderr.write(done.stderr)
             sys.exit(done.returncode)

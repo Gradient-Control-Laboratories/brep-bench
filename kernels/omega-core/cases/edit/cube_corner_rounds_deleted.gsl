@@ -22,8 +22,8 @@ rounded(a, b, c, ds) {
   return n < 1.5 ? sharp : (dropped(i, ds) > 0.5 ? sharp : [intersectRound([a.x, b.x, c.x], 2), i, 0]);
 }
 solid(x, ds) {
-  return mx(mx(leaf(neg(x.x), 0, ds), leaf(neg(x.y), 1, ds)),
-            mx(leaf(neg(x.z), 2, ds), rounded(leaf(x.x - 10, 3, ds), leaf(x.y - 10, 4, ds), leaf(x.z - 10, 5, ds), ds)));
+  return mx(mx(leaf(-x.x, 0, ds), leaf(-x.y, 1, ds)),
+            mx(leaf(-x.z, 2, ds), rounded(leaf(x.x - 10, 3, ds), leaf(x.y - 10, 4, ds), leaf(x.z - 10, 5, ds), ds)));
 }
 s = sqrt(2);
 c = 2 / sqrt(3);

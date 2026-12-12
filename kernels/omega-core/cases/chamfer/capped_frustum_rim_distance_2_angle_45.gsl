@@ -1,4 +1,4 @@
 // A frustum about the z axis, radius 2 at z = 0 to 4 at z = 3, capped by the ball of radius 5 about the origin, its
 // rim chamfered 2 down the cone at 45° to the cone's side: a flat chamfer by distance and angle.
 side = (length(p.xy) - 2) * 3 / sqrt(13) - p.z * 2 / sqrt(13);
-return max(intersectChamferAngleSteps(side, length(p) - 5, 2, radians(45), 5), neg(p.z));
+return max(intersectChamferAngleSteps(side, length(p) - 5, 2, radians(45), 5), -p.z);

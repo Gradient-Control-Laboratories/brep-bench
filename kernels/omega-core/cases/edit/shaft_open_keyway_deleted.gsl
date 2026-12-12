@@ -8,8 +8,8 @@
 // faces drops from its own parent, so the faces round the gap run on along their own surfaces until they
 // meet: at each point the parent takes its next-closest face.
 face(i, x) {
-  return i < 0.5 ? length([x.x, x.y]) - 5 : (i < 1.5 ? neg(x.z) : (i < 2.5 ? x.z - 20
-    : (i < 3.5 ? 1 - x.x : (i < 4.5 ? x.x + 1 : (i < 5.5 ? neg(x.y) - 3 : x.z - 8)))));
+  return i < 0.5 ? length([x.x, x.y]) - 5 : (i < 1.5 ? -x.z : (i < 2.5 ? x.z - 20
+    : (i < 3.5 ? 1 - x.x : (i < 4.5 ? x.x + 1 : (i < 5.5 ? -x.y - 3 : x.z - 8)))));
 }
 gone(i, d) { return min(min(abs(i - d.x), abs(i - d.y)), min(abs(i - d.z), abs(i - d.w))) < 0.5 ? 1 : 0; }
 leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }

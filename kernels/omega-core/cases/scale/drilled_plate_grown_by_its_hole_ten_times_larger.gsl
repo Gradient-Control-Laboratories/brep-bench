@@ -15,5 +15,5 @@ base = prism(outline, 0, 4) - 3;
 base.box = [[-13, -13, -3], [13, 13, 7]];
 original = base;
 result = transform.scale(original, 10);
-result.box = [[neg(130), neg(130), neg(30)], [130, 130, 70]];
+result.box = [[-130, -130, -30], [130, 130, 70]];
 return result;

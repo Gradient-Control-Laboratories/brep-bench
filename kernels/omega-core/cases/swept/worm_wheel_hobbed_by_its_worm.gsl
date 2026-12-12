@@ -18,7 +18,7 @@
 t20 = tan(pi / 9);
 centre = 84 * pi / 180;
 pitch = pi / 15;
-lo = neg(0.6);
+lo = -0.6;
 hi = 0.9;
 height = p.z;
 rho = length(p.xy);
@@ -36,11 +36,11 @@ parts(psi) {
   x1 = 30 - s * qx - c * qy;
   y1 = c * qx - s * qy;
   x2 = s * qy - c * qx;
-  y2 = neg(s * qx + c * qy);
+  y2 = -(s * qx + c * qy);
   dd = 40 - bigY;
   rr = dd * dd + height * height;
   r = sqrt(rr);
-  r1 = neg(dd * y1) / r;
+  r1 = -(dd * y1) / r;
   r2 = (y1 * y1 - dd * y2) / r - r1 * r1 / r;
   xi = bigX - pi + atan(height, dd);
   xi1 = x1 + height * y1 / rr;
@@ -63,10 +63,10 @@ cornerStep(psi, sg) {
 flank6(psi, sg) { return flankStep(flankStep(flankStep(flankStep(flankStep(flankStep(psi, sg), sg), sg), sg), sg), sg); }
 corner6(psi, sg) { return cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(psi, sg), sg), sg), sg), sg), sg); }
 start = held(pi / 30 - offset);
-flanks = min(thread(flank6(start, 1)), thread(flank6(start, neg(1))));
-corners = min(thread(corner6(start, 1)), thread(corner6(start, neg(1))));
+flanks = min(thread(flank6(start, 1)), thread(flank6(start, -1)));
+corners = min(thread(corner6(start, 1)), thread(corner6(start, -1)));
 swept = min(min(min(thread(lo), thread(hi)), thread(held(atan(qx, qy)))), min(flanks, corners));
 blank = max(rho - 32, abs(height) - 6);
 cut = differenceSharp(blank, swept);
-cut.box = [[neg(32), neg(32), neg(6)], [32, 32, 6]];
+cut.box = [[-32, -32, -6], [32, 32, 6]];
 return cut;

@@ -14,12 +14,12 @@ mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
 rounded(a, b, c, r, ds) {
   sharp = mx(mx(a, b), c);
-  i = c.x > neg(r) ? (a.x > neg(r) ? 6 : (b.x > neg(r) ? 7 : -1)) : -1;
+  i = c.x > -r ? (a.x > -r ? 6 : (b.x > -r ? 7 : -1)) : -1;
   return i < 0 ? sharp : (dropped(i, ds) > 0.5 ? sharp : [intersectRound([a.x, b.x, c.x], r), i, 0]);
 }
 solid(x, ds) {
-  return mx(mx(leaf(neg(x.x), 0, ds), leaf(x.x - 20, 1, ds)),
-            mx(leaf(neg(x.z), 4, ds), rounded(leaf(neg(x.y), 2, ds), leaf(x.y - 10, 3, ds), leaf(x.z - 10, 5, ds), 2, ds)));
+  return mx(mx(leaf(-x.x, 0, ds), leaf(x.x - 20, 1, ds)),
+            mx(leaf(-x.z, 4, ds), rounded(leaf(-x.y, 2, ds), leaf(x.y - 10, 3, ds), leaf(x.z - 10, 5, ds), 2, ds)));
 }
 first = solid([10, 2 - sqrt(2), 8 + sqrt(2)], [-1]).y;
 second = solid([10, 8 + sqrt(2), 8 + sqrt(2)], [-1]).y;

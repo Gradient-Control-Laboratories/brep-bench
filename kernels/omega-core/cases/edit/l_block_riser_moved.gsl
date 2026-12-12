@@ -8,8 +8,8 @@
 // surface), so moving the riser out of the solid adds -10, and the faces beside it are trimmed or run on to
 // meet it.
 face(i, x) {
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 40 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 20
-    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 30 : (i < 6.5 ? x.x - 15 : x.z - 10))))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 40 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 20
+    : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 30 : (i < 6.5 ? x.x - 15 : x.z - 10))))));
 }
 leaf(i, x, m, d) { return [face(i, x) + (abs(i - m) < 0.5 ? d : 0), i, 0]; }
 mx(a, b) { return a.x >= b.x ? a : b; }

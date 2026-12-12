@@ -11,14 +11,14 @@
 // rod. Its box is declared on the returned value, so the mesh covers exactly the part.
 lead = 30;
 h = atan(2 * pi * 4.5 / 30);
-axis = [0, cos(h), neg(sin(h))];
+axis = [0, cos(h), -sin(h)];
 tool(q) {
   w = q - [14, 0, 0];
   a = dot(w, axis);
   r = length(w - axis * a);
   return max(7.5 - r, (r - 10 + sqrt(3) * abs(a)) / 2);
 }
-back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, -s * q.x + c * q.y, q.z]; }
 along(t) { return tool(back(t)); }
 phi = atan(p.y, p.x);
 seed = phi + 2 * pi * floor((2 * pi * p.z / lead - phi) / (2 * pi) + 0.5);

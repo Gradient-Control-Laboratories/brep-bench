@@ -27,8 +27,8 @@ qy = p.y;
 bez(c0, c1, c2, c3, t) { return c0 * (1 - t) * (1 - t) * (1 - t) + 3 * c1 * t * (1 - t) * (1 - t) + 3 * c2 * t * t * (1 - t) + c3 * t * t * t; }
 bezd(c0, c1, c2, c3, t) { return 3 * ((c1 - c0) * (1 - t) * (1 - t) + 2 * (c2 - c1) * t * (1 - t) + (c3 - c2) * t * t); }
 bezdd(c0, c1, c2, c3, t) { return 6 * ((c2 - 2 * c1 + c0) * (1 - t) + (c3 - 2 * c2 + c1) * t); }
-guard(x, f) { return x < 0 ? min(x, neg(f)) : max(x, f); }
-xor(a, b) { return max(min(a, b), neg(max(a, b))); }
+guard(x, f) { return x < 0 ? min(x, -f) : max(x, f); }
+xor(a, b) { return max(min(a, b), -max(a, b)); }
 
 // The star radius with quarter curve parameter k.
 starStep(a, b, k, v) {
@@ -72,8 +72,8 @@ ringRadius = starRadius(0.56);
 side = height >= 0.9 ? radial(1.5, 1.75, 2, 2, 2.4, 1.875, 1.35, 0.9, 0, 1, ringRadius, height)
      : (height >= 0.15 ? radial(2, 2, 1.5, 1.5, 0.9, 0.45, 0.225, 0.15, 0, 1, ringRadius, height)
                        : radial(1.5, 1.5, 1.425, 0, 0.15, 0.075, 0, 0, 0, 0.5, ringRadius, height));
-dish = neg(upright(1.5, 1.5, 1.425, 0, 0.15, 0.075, 0, 0, 0.5, 1, ringRadius, height));
-rimInner = neg(radial(1.4, 1.3375, 1.4375, 1.5, 2.4, 2.53125, 2.53125, 2.4, 0, 0.36, ringRadius, height));
+dish = -upright(1.5, 1.5, 1.425, 0, 0.15, 0.075, 0, 0, 0.5, 1, ringRadius, height);
+rimInner = -radial(1.4, 1.3375, 1.4375, 1.5, 2.4, 2.53125, 2.53125, 2.4, 0, 0.36, ringRadius, height);
 rimTop = upright(1.4, 1.3375, 1.4375, 1.5, 2.4, 2.53125, 2.53125, 2.4, 0.36, 1, ringRadius, height);
 body = max(max(side, dish), min(height - 2.4, max(rimInner, rimTop)));
 
@@ -99,15 +99,15 @@ row(a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, d0, d1, d2, d3, w0, w1, w2, 
 }
 spoutRow(u) { return row(1.7, 2.6, 2.3, 2.7, 1.425, 1.425, 2.1, 2.4, 1.7, 3.1, 2.4, 3.3, 0.6, 0.825, 2.025, 2.4, 0.66, 0.66, 0.25, 0.25, u); }
 lipRow(u) { return row(2.7, 2.8, 2.9, 2.8, 2.4, 2.475, 2.475, 2.4, 3.3, 3.525, 3.45, 3.2, 2.4, 2.49375, 2.5125, 2.4, 0.25, 0.25, 0.15, 0.15, u); }
-upperRow(u) { return row(neg(1.6), neg(2.3), neg(2.7), neg(2.7), 2.025, 2.025, 2.025, 1.8, neg(1.5), neg(2.5), neg(3), neg(3), 2.25, 2.25, 2.25, 1.8, 0.3, 0.3, 0.3, 0.3, u); }
-lowerRow(u) { return row(neg(2.7), neg(2.7), neg(2.5), neg(2), 1.8, 1.575, 1.125, 0.9, neg(3), neg(3), neg(2.65), neg(1.9), 1.8, 1.35, 0.9375, 0.6, 0.3, 0.3, 0.3, 0.3, u); }
+upperRow(u) { return row(-1.6, -2.3, -2.7, -2.7, 2.025, 2.025, 2.025, 1.8, -1.5, -2.5, -3, -3, 2.25, 2.25, 2.25, 1.8, 0.3, 0.3, 0.3, 0.3, u); }
+lowerRow(u) { return row(-2.7, -2.7, -2.5, -2, 1.8, 1.575, 1.125, 0.9, -3, -3, -2.65, -1.9, 1.8, 1.35, 0.9375, 0.6, 0.3, 0.3, 0.3, 0.3, u); }
 // The point's offset from row r's plane, (q - A) x (C - A) in xz, and its first two derivatives in u.
 offset(r) { return (qx - r[0]) * (r[3] - r[1]) - (height - r[1]) * (r[2] - r[0]); }
 offset1(r) {
-  return neg(r[5]) * (r[3] - r[1]) + r[6] * (r[2] - r[0]) + (qx - r[0]) * (r[8] - r[6]) - (height - r[1]) * (r[7] - r[5]);
+  return -r[5] * (r[3] - r[1]) + r[6] * (r[2] - r[0]) + (qx - r[0]) * (r[8] - r[6]) - (height - r[1]) * (r[7] - r[5]);
 }
 offset2(r) {
-  return neg(r[9]) * (r[3] - r[1]) + r[10] * (r[2] - r[0]) - 2 * (r[5] * (r[8] - r[6]) - r[6] * (r[7] - r[5]))
+  return -r[9] * (r[3] - r[1]) + r[10] * (r[2] - r[0]) - 2 * (r[5] * (r[8] - r[6]) - r[6] * (r[7] - r[5]))
        + (qx - r[0]) * (r[12] - r[10]) - (height - r[1]) * (r[11] - r[9]);
 }
 // The point against row r's lens, in the row's plane; at least its distance from the plane where it lies off it.
@@ -125,7 +125,7 @@ lens(r) {
   g = f / sqrt(fx * fx + fy * fy + 0.01);
   return off < 0.0001 ? g : max(g, off);
 }
-rootStep(r, u, lo, hi) { return clamp(u - clamp(offset(r) / guard(offset1(r), 0.0001), neg(0.25), 0.25), lo, hi); }
+rootStep(r, u, lo, hi) { return clamp(u - clamp(offset(r) / guard(offset1(r), 0.0001), -0.25, 0.25), lo, hi); }
 spoutStep(u, lo, hi) { return rootStep(spoutRow(u), u, lo, hi); }
 lipStep(u, lo, hi) { return rootStep(lipRow(u), u, lo, hi); }
 upperStep(u, lo, hi) { return rootStep(upperRow(u), u, lo, hi); }
@@ -135,7 +135,7 @@ lipAt(u, lo, hi) { return lens(lipRow(lipStep(lipStep(lipStep(lipStep(lipStep(li
 upperAt(u) { return lens(upperRow(upperStep(upperStep(upperStep(upperStep(upperStep(upperStep(upperStep(upperStep(u, 0, 1), 0, 1), 0, 1), 0, 1), 0, 1), 0, 1), 0, 1), 0, 1))); }
 lowerAt(u) { return lens(lowerRow(lowerStep(lowerStep(lowerStep(lowerStep(lowerStep(lowerStep(lowerStep(lowerStep(u, 0, 1), 0, 1), 0, 1), 0, 1), 0, 1), 0, 1), 0, 1), 0, 1))); }
 // Where the point's offset from the lip's rows is greatest.
-splitStep(u) { r = lipRow(u); return clamp(u - clamp(offset1(r) / guard(offset2(r), 0.0001), neg(0.05), 0.05), 0.3, 0.7); }
+splitStep(u) { r = lipRow(u); return clamp(u - clamp(offset1(r) / guard(offset2(r), 0.0001), -0.05, 0.05), 0.3, 0.7); }
 split = splitStep(splitStep(splitStep(splitStep(splitStep(splitStep(splitStep(splitStep(0.51))))))));
 
 // The spout: the rising rows (the lower patch, then the lip to the split) less what the falling rows sweep back.
@@ -147,5 +147,5 @@ spout = xor(rising, falling);
 handle = height >= 1.8 ? min(min(upperAt(0.2), upperAt(0.5)), upperAt(0.8)) : min(min(lowerAt(0.2), lowerAt(0.5)), lowerAt(0.8));
 
 teapot = min(min(body, lid), min(spout, handle));
-teapot.box = [[neg(3.02), neg(2.03), neg(0.02)], [3.45, 2.03, 3.17]];
+teapot.box = [[-3.02, -2.03, -0.02], [3.45, 2.03, 3.17]];
 return teapot;

@@ -1,4 +1,4 @@
 // The floor and the wall of angle-bracket-sharp, thickened 1 to the inside of the crease: the wall shell lays inside
 // the quadrant x >= 0, z >= 0, where the moved faces cross and trim each other; cut by the walls the open edges sweep.
-quadrant = max(neg(p.x), neg(p.z));
+quadrant = max(-p.x, -p.z);
 return max(shell(quadrant, 1, -1), max(p.x - 10, p.z - 10, abs(p.y - 4) - 4));

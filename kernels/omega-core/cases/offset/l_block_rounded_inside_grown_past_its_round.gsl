@@ -8,7 +8,7 @@
 prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
 l = profileXY([[0, 0], [20, 0], [20, 5], [5, 5], [5, 15], [0, 15]]);
 w = p.xy - [9, 9];
-outline = (w.x <= 0 && w.y <= 0 && w.x >= neg(4) && w.y >= neg(4)) ? min(l, 4 - length(w)) : l;
+outline = (w.x <= 0 && w.y <= 0 && w.x >= -4 && w.y >= -4) ? min(l, 4 - length(w)) : l;
 solid = prism(outline, 0, 8) - 5;
 solid.box = [[-5, -5, -5], [25, 20, 13]];
 return solid;

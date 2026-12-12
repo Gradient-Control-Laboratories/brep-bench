@@ -8,6 +8,6 @@ rho = length(p.xy);
 k = sqrt(1 + 49 / 25);
 groove = max((22 + 1.4 * p.z - rho) / k, (22 - 1.4 * p.z - rho) / k);
 body = unionSharp(cylinderCapped([0, 0, -14], [0, 0, 14], 12), cylinderCapped([0, 0, -9], [0, 0, 9], 28));
-pulley = max(differenceSharp(body, cylinderCapped([0, 0, -15], [0, 0, 15], 6)), neg(groove));
+pulley = max(differenceSharp(body, cylinderCapped([0, 0, -15], [0, 0, 15], 6)), -groove);
 pulley.box = [[-28, -28, -14], [28, 28, 14]];
 return pulley;

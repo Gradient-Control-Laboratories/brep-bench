@@ -3,6 +3,6 @@
 // radius, which is 0 at the top, where the round comes to a point at the cube's corner. The round's radius is a field
 // like any other. Its box is declared on the returned value, so the mesh covers exactly the part.
 edge = intersectRound(p.x - 10, p.y - 10, 2 - p.z / 5);
-solid = intersectSharp([edge, neg(p.x), neg(p.y), abs(p.z - 5) - 5]);
+solid = intersectSharp([edge, -p.x, -p.y, abs(p.z - 5) - 5]);
 solid.box = [[0, 0, 0], [10, 10, 10]];
 return solid;

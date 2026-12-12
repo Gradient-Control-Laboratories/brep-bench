@@ -8,6 +8,6 @@ x = max(p.x, 0);
 f = 0.5 + x * sqrt(x) + p.y / 10;
 top = (p.z - f) / length([1.5 * sqrt(x), 0.1, 1]);
 slice = (p.z - 1.1 * p.y) / length([1.1, 1]);
-solid = intersectSharp([top, slice, abs(p.x - 0.505) - 0.495, abs(p.y - 0.5) - 0.5, neg(p.z)]);
+solid = intersectSharp([top, slice, abs(p.x - 0.505) - 0.495, abs(p.y - 0.5) - 0.5, -p.z]);
 solid.box = [[0.01, 0, 0], [1, 1, 1.6]];
 return solid;

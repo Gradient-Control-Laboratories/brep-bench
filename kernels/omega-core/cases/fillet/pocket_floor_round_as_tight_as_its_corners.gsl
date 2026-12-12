@@ -8,6 +8,6 @@
 q = [abs(p.x) - 21, abs(p.y) - 11, 10 - p.z];
 core = length(max(q, [0, 0, 0])) + min(max(max(q.x, q.y), q.z), 0);
 pocket = core - 4;
-solid = max(max(max(abs(p.x) - 40, abs(p.y) - 30), abs(p.z - 8) - 8), neg(pocket));
+solid = max(max(max(abs(p.x) - 40, abs(p.y) - 30), abs(p.z - 8) - 8), -pocket);
 solid.box = [[-40, -30, 0], [40, 30, 16]];
 return solid;

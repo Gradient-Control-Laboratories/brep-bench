@@ -11,6 +11,6 @@ f0 = q.y;
 f1 = q.x * sin(a) - q.y * cos(a);
 ray(u) { t = max(dot(q, u), 0); return length(q - u * t); }
 gap = (f0 <= 0 && f1 <= 0) ? max(f0, f1) : min(ray(u0), ray(u1));
-solid = max(torus(10, 2), neg(gap));
+solid = max(torus(10, 2), -gap);
 solid.box = [[-12, -12, -2], [12, 12, 2]];
 return solid;

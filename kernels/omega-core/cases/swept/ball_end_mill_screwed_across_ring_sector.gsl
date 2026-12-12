@@ -7,17 +7,17 @@
 // follows from the motion by elementary geometry, written so and cut from the block. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
 sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 2,
-                         dot(p.xy, [neg(sin(pi / 6)), cos(pi / 6)]), dot(p.xy, [neg(sin(pi / 6)), neg(cos(pi / 6))])]);
+                         dot(p.xy, [-sin(pi / 6), cos(pi / 6)]), dot(p.xy, [-sin(pi / 6), -cos(pi / 6)])]);
 lead = 3;
 lo = -60 * pi / 180;
 hi = 60 * pi / 180;
 tool(q) {
   w = q - [10, 0, 0];
   r = length(w.xy);
-  stem = max(r - 1, max(neg(w.z), w.z - 3));
+  stem = max(r - 1, max(-w.z, w.z - 3));
   return min(length(w) - 1, stem);
 }
-back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, -s * q.x + c * q.y, q.z]; }
 along(t) { return tool(back(t)); }
 gap = (hi - lo) / 17;
 pick(best, k) { return along(lo + gap * k) < along(lo + gap * best) ? k : best; }

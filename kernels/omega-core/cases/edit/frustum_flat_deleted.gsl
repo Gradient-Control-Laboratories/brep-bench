@@ -9,7 +9,7 @@
 // point the parent takes its next-closest face.
 face(i, x) {
   r = length([x.x, x.y]);
-  return (i < 0.5 ? neg(x.z) : (i < 1.5 ? x.z - 20 : (i < 2.5 ? (r + 3 * x.z / 20 - 6) / sqrt(1 + 9 / 400) : neg(x.y) - 4)));
+  return (i < 0.5 ? -x.z : (i < 1.5 ? x.z - 20 : (i < 2.5 ? (r + 3 * x.z / 20 - 6) / sqrt(1 + 9 / 400) : -x.y - 4)));
 }
 gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
 leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }

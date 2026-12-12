@@ -17,8 +17,8 @@ rounded(a, b, r, i, ds) {
   return dropped(i, ds) > 0.5 ? sharp : (a.x < r ? (b.x < r ? [unionRound(a.x, b.x, r), i, 0] : sharp) : sharp);
 }
 solid(x, ds) {
-  return mx(mx(mx(leaf(neg(x.x), 0, ds), leaf(neg(x.y), 1, ds)), mx(leaf(x.x - 20, 2, ds), leaf(x.y - 15, 3, ds))),
-            mx(mx(leaf(neg(x.z), 4, ds), leaf(x.z - 8, 5, ds)), rounded(leaf(x.x - 5, 6, ds), leaf(x.y - 5, 7, ds), 2, 8, ds)));
+  return mx(mx(mx(leaf(-x.x, 0, ds), leaf(-x.y, 1, ds)), mx(leaf(x.x - 20, 2, ds), leaf(x.y - 15, 3, ds))),
+            mx(mx(leaf(-x.z, 4, ds), leaf(x.z - 8, 5, ds)), rounded(leaf(x.x - 5, 6, ds), leaf(x.y - 5, 7, ds), 2, 8, ds)));
 }
 picked = solid([7 - sqrt(2), 7 - sqrt(2), 4], [-1]).y;
 edited = solid(p, [picked]).x;

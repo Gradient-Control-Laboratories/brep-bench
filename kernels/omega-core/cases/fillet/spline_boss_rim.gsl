@@ -8,8 +8,8 @@
 // (smooth: every convex radius of curvature is more than 1). The bottom is cut sharp. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
 q = p.xy;
-bs(a, b, c, f, t) { s = 1 - t; return (a * s * s * s + b * (3 * t * t * t - 6 * t * t + 4) + c * (neg(3) * t * t * t + 3 * t * t + 3 * t + 1) + f * t * t * t) / 6; }
-bs1(a, b, c, f, t) { s = 1 - t; return (neg(3) * s * s * a + b * (9 * t * t - 12 * t) + c * (neg(9) * t * t + 6 * t + 3) + 3 * t * t * f) / 6; }
+bs(a, b, c, f, t) { s = 1 - t; return (a * s * s * s + b * (3 * t * t * t - 6 * t * t + 4) + c * (-3 * t * t * t + 3 * t * t + 3 * t + 1) + f * t * t * t) / 6; }
+bs1(a, b, c, f, t) { s = 1 - t; return (-3 * s * s * a + b * (9 * t * t - 12 * t) + c * (-9 * t * t + 6 * t + 3) + 3 * t * t * f) / 6; }
 bs2(a, b, c, f, t) { return (6 * (1 - t) * a + b * (18 * t - 12) + c * (6 - 18 * t) + 6 * t * f) / 6; }
 step(a, b, c, f, t) {
   off = bs(a, b, c, f, t) - q;
@@ -19,7 +19,7 @@ step(a, b, c, f, t) {
 signedAt(a, b, c, f, t) {
   off = q - bs(a, b, c, f, t);
   tg = bs1(a, b, c, f, t);
-  return dot(off, [tg.y, neg(tg.x)]) >= 0 ? length(off) : neg(length(off));
+  return dot(off, [tg.y, -tg.x]) >= 0 ? length(off) : -length(off);
 }
 settle(a, b, c, f) {
   t1 = step(a, b, c, f, 0.5);
@@ -28,14 +28,14 @@ settle(a, b, c, f) {
   t4 = step(a, b, c, f, t3);
   return signedAt(a, b, c, f, t4);
 }
-p0 = [neg(10), neg(5)];
-p1 = [0, neg(7)];
-p2 = [10, neg(5)];
+p0 = [-10, -5];
+p1 = [0, -7];
+p2 = [10, -5];
 p3 = [12, 4];
 p4 = [4, 7];
 p5 = [0, 3];
-p6 = [neg(4), 7];
-p7 = [neg(12), 4];
+p6 = [-4, 7];
+p7 = [-12, 4];
 s0 = settle(p0, p1, p2, p3);
 s1 = settle(p1, p2, p3, p4);
 s2 = settle(p2, p3, p4, p5);
@@ -45,11 +45,11 @@ s5 = settle(p5, p6, p7, p0);
 s6 = settle(p6, p7, p0, p1);
 s7 = settle(p7, p0, p1, p2);
 beyond(v) { return v >= 0 ? v : 1000; }
-within(v) { return v < 0 ? neg(v) : 1000; }
+within(v) { return v < 0 ? -v : 1000; }
 outside = min(min(min(beyond(s0), beyond(s1)), min(beyond(s2), beyond(s3))), min(min(beyond(s4), beyond(s5)), min(beyond(s6), beyond(s7))));
 inside = min(min(min(within(s0), within(s1)), min(within(s2), within(s3))), min(min(within(s4), within(s5)), min(within(s6), within(s7))));
-outline = outside <= inside ? outside : neg(inside);
+outline = outside <= inside ? outside : -inside;
 rim = intersectRound(outline, p.z - 6, 1);
-solid = max(rim, neg(p.z));
+solid = max(rim, -p.z);
 solid.box = [[-11, -7, 0], [11, 7, 6]];
 return solid;

@@ -19,7 +19,7 @@ rounded(a, b, r, i, ds) {
 }
 solid(x, ds) {
   rho = length([x.x, x.y]);
-  return mx(mx(leaf(rho - 8, 0, ds), leaf(neg(x.z) - 4, 1, ds)),
+  return mx(mx(leaf(rho - 8, 0, ds), leaf(-x.z - 4, 1, ds)),
             rounded(leaf(x.z, 2, ds), mx(leaf(rho - 3, 3, ds), leaf(x.z - 8, 4, ds)), 1, 5, ds));
 }
 picked = solid([4 - sqrt(0.5), 0, 1 - sqrt(0.5)], [-1]).y;

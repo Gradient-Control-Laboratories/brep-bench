@@ -8,7 +8,7 @@ squareSection(q, half) {
   return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
 }
 q = [length(p.xy) - 30, p.z];
-section = max(squareSection(q, 9), neg(squareSection(q, 7)));
+section = max(squareSection(q, 9), -squareSection(q, 7));
 duct = intersectSharp([section, plane([0, 0, 0], [-1, 0, 0]), plane([0, 0, 0], [0, -1, 0])]);
 duct.box = [[0, 0, -9], [39, 39, 9]];
 return duct;

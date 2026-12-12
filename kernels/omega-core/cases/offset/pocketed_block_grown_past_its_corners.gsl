@@ -7,6 +7,6 @@
 prism(plan, z0, z1) { d = [plan, abs(p.z - (z0 + z1) / 2) - (z1 - z0) / 2]; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
 box2(c, h) { d = abs(p.xy - c) - h; return length(max(d, [0, 0])) + min(max(d.x, d.y), 0); }
 pocket = box2([0, 0], [8, 5]) - 2;
-solid = min(prism(box2([0, 0], [20, 15]), 0, 4), prism(max(box2([0, 0], [20, 15]), neg(pocket)), 4, 10)) - 3;
+solid = min(prism(box2([0, 0], [20, 15]), 0, 4), prism(max(box2([0, 0], [20, 15]), -pocket), 4, 10)) - 3;
 solid.box = [[-23, -18, -3], [23, 18, 13]];
 return solid;

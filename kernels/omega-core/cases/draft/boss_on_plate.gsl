@@ -1,5 +1,5 @@
 // A plate from (-20, -20, 0) to (20, 20, 5) and on it a boss of radius 8 about the z axis up to z = 17, its side
 // drafted 4° inward, pull +z, neutral plane z = 5: the boss's circle drafted into a cone, run down into the plate.
 plate = box([-20, -20, 0], [20, 20, 5]);
-boss = max(draft.horizontalCurve(length(p.xy) - 8, p.z - 5, radians(4)), p.z - 17, neg(p.z));
+boss = max(draft.horizontalCurve(length(p.xy) - 8, p.z - 5, radians(4)), p.z - 17, -p.z);
 return unionSharp(plate, boss);

@@ -19,15 +19,15 @@ wedge(q, a, u, w) {
   lineW = abs(w.x * v.y - w.y * v.x);
   rayU = dot(v, u) > 0 ? lineU : length(v);
   rayW = dot(v, w) > 0 ? lineW : length(v);
-  return inside ? neg(min(lineU, lineW)) : min(rayU, rayW);
+  return inside ? -min(lineU, lineW) : min(rayU, rayW);
 }
 side = normalize([10.6873 - 33.8409, 8.2949 - 3.9308]);
-mirrored = [side.x, neg(side.y)];
+mirrored = [side.x, -side.y];
 f = 15.9 / sqrt(2);
 folded = [max(abs(p.x), abs(p.z)), min(abs(p.x), abs(p.z))];
 arm = wedge(folded, [33.1, 0], side, mirrored) - 4;
-gap = wedge(folded, [f, f], neg(side), [neg(side.y), neg(side.x)]) - 3;
-outline = max(neg(gap), min(arm, length(folded) - 20));
-handle = max(outline + max(p.y, 0) * tan(2 * pi / 180), neg(p.y), p.y - 12);
+gap = wedge(folded, [f, f], -side, [-side.y, -side.x]) - 3;
+outline = max(-gap, min(arm, length(folded) - 20));
+handle = max(outline + max(p.y, 0) * tan(2 * pi / 180), -p.y, p.y - 12);
 handle.box = [[-37.1, 0, -37.1], [37.1, 12, 37.1]];
 return handle;

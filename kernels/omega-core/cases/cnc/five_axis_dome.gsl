@@ -90,7 +90,7 @@ hole(lon) { w = along(lon); return max(max(w.x - 2.5, (w.x - (w.y - 30)) * sqrt(
 both(lon) { return min(seat(lon), hole(lon)); }
 points = min(min(min(both(15), both(45)), min(both(75), both(105))), min(min(both(135), both(165)), min(both(195), both(225))));
 spots = min(points, min(min(both(255), both(285)), min(both(315), both(345))));
-blank = max(max(length(p.xy) - 50, neg(p.z)), p.z - 45);
+blank = max(max(length(p.xy) - 50, -p.z), p.z - 45);
 cut = differenceSharp(blank, min(min(rough, finish), spots));
 cut.box = [[-50, -50, 0], [50, 50, 45]];
 return cut;

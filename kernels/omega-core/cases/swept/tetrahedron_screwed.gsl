@@ -5,12 +5,12 @@
 // turns, t is found by ternary search over a turn about it. The tetrahedron is the intersection of its four faces'
 // half-spaces. GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so. Its
 // box is declared on the returned value, so the mesh covers exactly the part.
-face(a, b, c, d) { m = normalize(cross(b - a, c - a)); return dot(m, d - a) > 0 ? neg(m) : m; }
+face(a, b, c, d) { m = normalize(cross(b - a, c - a)); return dot(m, d - a) > 0 ? -m : m; }
 v0 = [5, 1, 1]; v1 = [5, -1, -1]; v2 = [3, 1, -1]; v3 = [3, -1, 1];
 n0 = face(v1, v2, v3, v0); n1 = face(v0, v2, v3, v1); n2 = face(v0, v1, v3, v2); n3 = face(v0, v1, v2, v3);
 tool(q) { return max(max(dot(q - v1, n0), dot(q - v0, n1)), max(dot(q - v0, n2), dot(q - v0, n3))); }
 lead = 5;
-back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, -s * q.x + c * q.y, q.z]; }
 along(t) { return tool(back(t)); }
 phi = atan(p.y, p.x);
 seed = phi + 2 * pi * floor((2 * pi * p.z / lead - phi) / (2 * pi) + 0.5);
@@ -31,7 +31,7 @@ found = (b30.x + b30.y) / 2;
 // still the least over the motion, as no turn gives less.
 h = lead / (2 * pi);
 plane(t, o, m) { return dot(back(t) - o, m); }
-slope(t, m) { q = back(t); return dot(m, [q.y, neg(q.x), neg(h)]); }
+slope(t, m) { q = back(t); return dot(m, [q.y, -q.x, -h]); }
 cross2(t, oa, ma, ob, mb) {
   den = slope(t, ma) - slope(t, mb);
   return t - (plane(t, oa, ma) - plane(t, ob, mb)) / (den < 0 ? min(den, -0.000001) : max(den, 0.000001));

@@ -12,7 +12,7 @@
 // with the distance across the plane. The program is the least of its moves. GSL has no sweep of a solid; the solid
 // follows from the motion by elementary geometry, written so and cut from the plate. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
-f(x, y) { return neg(5) + 4 * sin(pi * x / 50) * sin(pi * y / 40); }
+f(x, y) { return -5 + 4 * sin(pi * x / 50) * sin(pi * y / 40); }
 cross2(a, b) { return a.x * b.y - a.y * b.x; }
 // The distance in a plane to the segment from a to b.
 seg(w, a, b) {
@@ -45,14 +45,14 @@ run(y) {
 }
 // Between passes: from the end of the pass at y to the start of the next, at x = 105 after an even pass, -5 after an
 // odd one.
-over(y) { x = y / 2 - 2 * floor(y / 4) < 0.5 ? 105 : neg(5); return move([x, y, f(x, y)], [x, y + 2, f(x, y + 2)]); }
+over(y) { x = y / 2 - 2 * floor(y / 4) < 0.5 ? 105 : -5; return move([x, y, f(x, y)], [x, y + 2, f(x, y + 2)]); }
 both(y) { return min(min(run(y), run(y + 2)), min(over(y), over(y + 2))); }
 eight(y) { return min(min(both(y), both(y + 4)), min(both(y + 8), both(y + 12))); }
 passes = min(min(min(eight(0), eight(16)), min(eight(32), eight(48))), min(eight(64), run(80)));
 // The plunge and the rise: the axis slid along itself over (-5, 0) and (-5, 80), from 3 above the lowest tip, -5,
 // to 30 above the highest, 5.
-column(c) { return length([length(p.xy - c), max(max(p.z - 35, neg(2) - p.z), 0)]); }
-mill = min(passes, min(column([neg(5), 0]), column([neg(5), 80]))) - 3;
+column(c) { return length([length(p.xy - c), max(max(p.z - 35, -2 - p.z), 0)]); }
+mill = min(passes, min(column([-5, 0]), column([-5, 80]))) - 3;
 cut = differenceSharp(box([0, 0, -20], [100, 80, 0]), mill);
 cut.box = [[0, 0, -20], [100, 80, 0]];
 return cut;

@@ -7,9 +7,9 @@
 rho = length(p.xy);
 rh = length(p.xy - [59.9, 0]);
 disc = max(rho - 100, abs(p.z) - 20);
-counterbore = max(rho - 60, neg(p.z));
+counterbore = max(rho - 60, -p.z);
 hole = max(rh - 3.5, abs(p.z + 7.5) - 7.5);
 countersink = max((rh - p.z - 4) / sqrt(2), p.z);
-solid = max(disc, neg(min(counterbore, min(hole, countersink))));
+solid = max(disc, -min(counterbore, min(hole, countersink)));
 solid.box = [[-100, -100, -20], [100, 100, 20]];
 return solid;

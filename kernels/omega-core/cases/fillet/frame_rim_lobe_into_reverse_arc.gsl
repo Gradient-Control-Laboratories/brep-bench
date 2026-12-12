@@ -13,11 +13,11 @@
 // returned value, so the mesh covers exactly the part.
 q = p.xy;
 cross2(a, b) { return a.x * b.y - a.y * b.x; }
-signedFrom(h, n) { off = q - h; return dot(off, n) >= 0 ? length(off) : neg(length(off)); }
+signedFrom(h, n) { off = q - h; return dot(off, n) >= 0 ? length(off) : -length(off); }
 line(a, b) {
   u = b - a;
   t = clamp(dot(q - a, u) / dot(u, u), 0, 1);
-  return signedFrom(a + u * t, [u.y, neg(u.x)] / length(u));
+  return signedFrom(a + u * t, [u.y, -u.x] / length(u));
 }
 arc(c, r, s, e, sense) {
   w = q - c;
@@ -27,12 +27,12 @@ arc(c, r, s, e, sense) {
   return within ? sense * (length(w) - r) : (abs(fromS) <= abs(fromE) ? fromS : fromE);
 }
 beyond(v) { return v >= 0 ? v : 1000; }
-inner(v) { return v < 0 ? neg(v) : 1000; }
+inner(v) { return v < 0 ? -v : 1000; }
 k0 = line([5, 0], [30, 0]);
-k1 = arc([30, neg(5)], 5, [30, 0], [35, neg(5)], neg(1));
-k2 = arc([45, neg(5)], 10, [35, neg(5)], [55, neg(5)], 1);
-k3 = line([55, neg(5)], [55, 0]);
-k4 = arc([60, 0], 5, [55, 0], [60, 5], neg(1));
+k1 = arc([30, -5], 5, [30, 0], [35, -5], -1);
+k2 = arc([45, -5], 10, [35, -5], [55, -5], 1);
+k3 = line([55, -5], [55, 0]);
+k4 = arc([60, 0], 5, [55, 0], [60, 5], -1);
 k5 = line([60, 5], [75, 5]);
 k6 = arc([75, 10], 5, [75, 5], [80, 10], 1);
 k7 = line([80, 10], [80, 35]);
@@ -43,8 +43,8 @@ k11 = line([0, 35], [0, 5]);
 k12 = arc([5, 5], 5, [0, 5], [5, 0], 1);
 outside = min(min(min(min(beyond(k0), beyond(k1)), min(beyond(k2), beyond(k3))), min(min(beyond(k4), beyond(k5)), min(beyond(k6), beyond(k7)))), min(min(min(beyond(k8), beyond(k9)), min(beyond(k10), beyond(k11))), beyond(k12)));
 inside = min(min(min(min(inner(k0), inner(k1)), min(inner(k2), inner(k3))), min(min(inner(k4), inner(k5)), min(inner(k6), inner(k7)))), min(min(min(inner(k8), inner(k9)), min(inner(k10), inner(k11))), inner(k12)));
-outline = outside <= inside ? outside : neg(inside);
+outline = outside <= inside ? outside : -inside;
 e = [outline + 2, p.z - 8];
-solid = max(length(max(e, [0, 0])) + min(max(e.x, e.y), 0) - 2, neg(p.z));
-solid.box = [[0, neg(15), 0], [80, 40, 10]];
+solid = max(length(max(e, [0, 0])) + min(max(e.x, e.y), 0) - 2, -p.z);
+solid.box = [[0, -15, 0], [80, 40, 10]];
 return solid;

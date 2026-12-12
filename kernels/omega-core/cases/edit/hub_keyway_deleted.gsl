@@ -10,8 +10,8 @@
 // extra plane with it: the bore closes over the keyway and the ends grow back to whole rings.
 face(i, x) {
   r = length([x.x, x.y]);
-  return i < 0.5 ? r - 10 : (i < 1.5 ? 4 - r : (i < 2.5 ? neg(x.z) : (i < 3.5 ? x.z - 20
-    : (i < 4.5 ? x.x + 1 : (i < 5.5 ? 1 - x.x : (i < 6.5 ? x.y + 5 : neg(x.y)))))));
+  return i < 0.5 ? r - 10 : (i < 1.5 ? 4 - r : (i < 2.5 ? -x.z : (i < 3.5 ? x.z - 20
+    : (i < 4.5 ? x.x + 1 : (i < 5.5 ? 1 - x.x : (i < 6.5 ? x.y + 5 : -x.y))))));
 }
 gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
 leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }

@@ -3,7 +3,7 @@
 // omega-core's ellipseXY, negated for the material outside it; it and the top, z - 4, meet square, so the chamfer is
 // intersectChamfer's bevel where their sum is -1: z <= 3 + s, s the distance out from the ellipse. The bottom rim and
 // the plate's sides are cut sharp. Its box is declared on the returned value, so the mesh covers exactly the part.
-rim = intersectChamfer(neg(ellipseXY([0, 0], [6, 3])), p.z - 4, 1);
-solid = intersectSharp([rim, abs(p.x) - 15, abs(p.y) - 10, neg(p.z)]);
+rim = intersectChamfer(-ellipseXY([0, 0], [6, 3]), p.z - 4, 1);
+solid = intersectSharp([rim, abs(p.x) - 15, abs(p.y) - 10, -p.z]);
 solid.box = [[-15, -10, 0], [15, 10, 4]];
 return solid;

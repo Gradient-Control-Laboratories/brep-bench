@@ -13,7 +13,7 @@ tool(q) {
   r = length(q.yz);
   return max((r - a * tan(pi / 6)) * cos(pi / 6), a - 8);
 }
-back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, -s * q.x + c * q.y, q.z]; }
 along(t) { return tool(back(t)); }
 phi = atan(p.y, p.x);
 seed = phi + 2 * pi * floor((2 * pi * p.z / lead - phi) / (2 * pi) + 0.5);

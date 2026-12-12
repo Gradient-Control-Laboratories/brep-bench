@@ -18,12 +18,12 @@ h = sqrt(2) / 2;
 piece(x0, y0, x1, y1, x2, y2, t) {
   s = 1 - t;
   w = s * s + 2 * h * t * s + t * t;
-  w1 = neg(2) * s + h * (2 - 4 * t) + 2 * t;
+  w1 = -2 * s + h * (2 - 4 * t) + 2 * t;
   w2 = 4 - 4 * h;
   ax = s * s * x0 + 2 * h * t * s * x1 + t * t * x2;
   ay = s * s * y0 + 2 * h * t * s * y1 + t * t * y2;
-  bx = neg(2) * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
-  by = neg(2) * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
+  bx = -2 * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
+  by = -2 * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
   cx = 2 * x0 - 4 * h * x1 + 2 * x2;
   cy = 2 * y0 - 4 * h * y1 + 2 * y2;
   mx = ax / w;
@@ -37,12 +37,12 @@ across = abs(p.x);
 aside = abs(p.y);
 k0 = aside;
 k1 = h * (aside - across);
-k2 = neg(across);
+k2 = -across;
 qa = k0 - 2 * k1 + k2;
 qb = 2 * (k1 - k0);
 qc = k0;
 root = sqrt(max(qb * qb - 4 * qa * qc, 0));
-qq = neg(0.5) * (qb + (qb < 0 ? neg(root) : root));
+qq = -0.5 * (qb + (qb < 0 ? -root : root));
 first = abs(qa) > 0.000000000001 ? qq / qa : 2;
 second = abs(qq) > 0.000000000001 ? qc / qq : 0;
 along = across + aside > 0.000000000001 ? clamp(first >= 0 && first <= 1 ? first : second, 0, 1) : 0;
@@ -65,11 +65,11 @@ near(x0, y0, x1, y1, x2, y2, t) {
   ex = radial - m[0];
   ey = height - m[1];
   // The meridian runs from the south pole to the north round the outside, so (y', -x') faces out.
-  return [sqrt(ex * ex + ey * ey), ex * m[3] - ey * m[2] < 0 ? neg(1) : 1];
+  return [sqrt(ex * ex + ey * ey), ex * m[3] - ey * m[2] < 0 ? -1 : 1];
 }
 nearer(x, y) { return x[0] <= y[0] ? x : y; }
-best = nearer(nearer(near(0, neg(5), 5, neg(5), 5, 0, 0.25), near(0, neg(5), 5, neg(5), 5, 0, 0.75)),
+best = nearer(nearer(near(0, -5, 5, -5, 5, 0, 0.25), near(0, -5, 5, -5, 5, 0, 0.75)),
               nearer(near(5, 0, 5, 5, 0, 5, 0.25), near(5, 0, 5, 5, 0, 5, 0.75)));
 grown = best[1] * best[0] - 2;
-grown.box = [[neg(7), neg(7), neg(7)], [7, 7, 7]];
+grown.box = [[-7, -7, -7], [7, 7, 7]];
 return grown;

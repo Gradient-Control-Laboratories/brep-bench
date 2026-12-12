@@ -10,8 +10,8 @@
 // found in closed form and clamped to the stretch of y that keeps the point on the piece. GSL has no sweep of a
 // solid; the solid follows from the motion by elementary geometry, written so and cut from the block. Its box is
 // declared on the returned value, so the mesh covers exactly the part.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 s20 = sin(pi / 9);
 c20 = cos(pi / 9);
 t2 = tan(pi / 90);
@@ -19,15 +19,15 @@ rho = length(p.xy);
 height = p.z;
 // Least radius at this height of the piece on side sg of the crease (sg = 1: 0 <= h <= 4; sg = -1: -4 <= h <= 0).
 reachOf(lo, hi, sg) {
-  ys = neg(sg * (10 + sg * t2 * c20 * height) * t2 * s20) / (1 + t2 * t2 * s20 * s20);
+  ys = -(sg * (10 + sg * t2 * c20 * height) * t2 * s20) / (1 + t2 * t2 * s20 * s20);
   y = clamp(ys, lo, max(lo, hi));
   h = s20 * y + c20 * height;
   return lo > hi ? 100 : length([10 + abs(h) * t2, y]);
 }
-upper = reachOf(max(neg(c20 * height) / s20, (2 - t2 * c20 * height - s20 * height) / (t2 * s20 - c20)),
+upper = reachOf(max(-(c20 * height) / s20, (2 - t2 * c20 * height - s20 * height) / (t2 * s20 - c20)),
                 min((4 - c20 * height) / s20, (2 + s20 * height - t2 * c20 * height) / (c20 + t2 * s20)), 1);
-lower = reachOf(max((neg(4) - c20 * height) / s20, neg(2 + t2 * c20 * height - s20 * height) / (c20 + t2 * s20)),
-                min(neg(c20 * height) / s20, (2 + t2 * c20 * height + s20 * height) / (c20 - t2 * s20)), neg(1));
+lower = reachOf(max((-4 - c20 * height) / s20, -(2 + t2 * c20 * height - s20 * height) / (c20 + t2 * s20)),
+                min(-(c20 * height) / s20, (2 + t2 * c20 * height + s20 * height) / (c20 - t2 * s20)), -1);
 grooved = differenceSharp(sector, min(upper, lower) - rho);
 grooved.box = [[4, 0, -1], [12, 10.4, 1]];
 return grooved;

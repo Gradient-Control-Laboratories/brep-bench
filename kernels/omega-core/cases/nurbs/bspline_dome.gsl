@@ -17,14 +17,14 @@ b2(t) { return 3 * t * t * (1 - t); }
 b3(t) { return t * t * t; }
 bez(c0, c1, c2, c3, t) { return c0 * b0(t) + c1 * b1(t) + c2 * b2(t) + c3 * b3(t); }
 slope(c0, c1, c2, c3, t) { return 3 * ((c1 - c0) * (1 - t) * (1 - t) + 2 * (c2 - c1) * t * (1 - t) + (c3 - c2) * t * t); }
-newton(c0, c1, c2, c3, w, t) { return clamp(t - (bez(c0, c1, c2, c3, t) - w) / slope(c0, c1, c2, c3, t), neg(0.1), 1.1); }
+newton(c0, c1, c2, c3, w, t) { return clamp(t - (bez(c0, c1, c2, c3, t) - w) / slope(c0, c1, c2, c3, t), -0.1, 1.1); }
 // The parameter on the piece c0 ... c3 where the cubic reaches w.
 solve(c0, c1, c2, c3, w) {
-  t = clamp((w - c0) / (c3 - c0), neg(0.1), 1.1);
+  t = clamp((w - c0) / (c3 - c0), -0.1, 1.1);
   return newton(c0, c1, c2, c3, w, newton(c0, c1, c2, c3, w, newton(c0, c1, c2, c3, w, newton(c0, c1, c2, c3, w, newton(c0, c1, c2, c3, w, t)))));
 }
-across = clamp(p.x, neg(1), 21);
-along = clamp(p.y, neg(1), 21);
+across = clamp(p.x, -1, 21);
+along = clamp(p.y, -1, 21);
 nearU = across < 43 / 5;
 nearV = along < 25 / 3;
 s = nearU ? solve(0, 3, 7, 43 / 5, across) : solve(43 / 5, 11, 16, 20, across);

@@ -10,6 +10,6 @@ z = clamp(p.z, 0, 24);
 step(t) { return clamp(t - (bez(t, 0, 8, 19, 24) - z) / max(bezSpeed(t, 0, 8, 19, 24), 0.000001), 0, 1); }
 t = step(step(step(step(step(z / 24)))));
 half = bez(t, 9, 15, 12, 0);
-spire = max(max(abs(p.x), abs(p.y)) - half, neg(p.z), p.z - 24);
+spire = max(max(abs(p.x), abs(p.y)) - half, -p.z, p.z - 24);
 spire.box = [[-12.1, -12.1, 0], [12.1, 12.1, 24]];
 return spire;

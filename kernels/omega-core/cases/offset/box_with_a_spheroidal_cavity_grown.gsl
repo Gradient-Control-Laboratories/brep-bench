@@ -5,6 +5,6 @@
 // parallel body. Its box is declared on the returned value, so the mesh covers exactly the part.
 q = abs(p) - [10, 10, 10];
 cube = length(max(q, [0, 0, 0])) + min(max(max(q.x, q.y), q.z), 0);
-solid = max(cube, neg(ellipsoid([0, 0, 0], [6, 6, 3]))) - 1;
+solid = max(cube, -ellipsoid([0, 0, 0], [6, 6, 3])) - 1;
 solid.box = [[-11, -11, -11], [11, 11, 11]];
 return solid;

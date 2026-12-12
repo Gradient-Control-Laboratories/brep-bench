@@ -4,6 +4,6 @@
 // upright edge rounded to radius 1, the round of its two sides, which meet square. Its other faces are cut sharp. Its
 // box is declared on the returned value, so the mesh covers exactly the part.
 edge = intersectRound(p.x - 10, p.y - 10, 1);
-solid = intersectSharp([edge, neg(p.x), neg(p.y), abs(p.z - 2.5) - 2.5]);
+solid = intersectSharp([edge, -p.x, -p.y, abs(p.z - 2.5) - 2.5]);
 solid.box = [[0, 0, 0], [10, 10, 5]];
 return solid;

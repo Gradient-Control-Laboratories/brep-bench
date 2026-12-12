@@ -7,8 +7,8 @@
 // adds d to its half-space (each one here is a true distance to its surface), and the faces round it are
 // trimmed back where they meet it; each wall is cut where it runs into the other hole by the max itself.
 face(i, x) {
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 40 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 30
-    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 8 : (i < 6.5 ? 3 - length([x.x - 15, x.y - 15]) : 3 - length([x.x - 25, x.y - 15])))))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 40 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 30
+    : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 8 : (i < 6.5 ? 3 - length([x.x - 15, x.y - 15]) : 3 - length([x.x - 25, x.y - 15])))))));
 }
 moved(i, m1, m2) { return abs(i - m1) < 0.5 ? 1 : (abs(i - m2) < 0.5 ? 1 : 0); }
 leaf(i, x, m1, m2, d) { return [face(i, x) + moved(i, m1, m2) * d, i, 0]; }

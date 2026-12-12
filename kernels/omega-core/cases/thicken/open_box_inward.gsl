@@ -1,5 +1,5 @@
 // The open tray of open-box-outward-sharp, thickened 1 into the cube: the wall shell lays inside the tray's own region,
 // the cube with its top left open (its four walls' planes and its floor's, the max of them), where the moved faces
 // cross and trim each other; cut by the walls the top edges sweep. The closed cube would thicken its top face too.
-tray = max(abs(p.x - 5) - 5, abs(p.y - 5) - 5, neg(p.z));
+tray = max(abs(p.x - 5) - 5, abs(p.y - 5) - 5, -p.z);
 return max(shell(tray, 1, -1), p.z - 10);

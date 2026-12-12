@@ -2,15 +2,15 @@
 // z = 0, its tube of radius 0.4.
 // The block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 <= angle <= 60 degrees: its two flat sides are the half
 // planes at 0 and 60 degrees.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 // What the tool passes through, turning rigidly about the z axis, is the points it reaches at some angle t of the
 // turn: the least, over t, of its distance with the point turned back by t. That distance is sampled at eighteen
 // angles over the turn, then found by ternary search about the nearest. GSL has no sweep of a solid; the solid
 // follows from the motion by elementary geometry, written so and cut from the block. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
 tool(q) { return length([length(q.xy - [10, 0]) - 1, q.z]) - 0.4; }
-turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y, p.z]; }
+turned(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, -s * p.x + c * p.y, p.z]; }
 along(t) { return tool(turned(t)); }
 lo = -140 * pi / 180;
 hi = 30 * pi / 180;

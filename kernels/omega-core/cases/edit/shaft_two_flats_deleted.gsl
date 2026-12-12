@@ -7,7 +7,7 @@
 // Deleting drops the face from its parent node, so the faces round the gap run on along their own surfaces
 // until they meet: at each point the parent takes its next-closest face.
 face(i, x) {
-  return i < 0.5 ? length([x.x, x.y]) - 5 : (i < 1.5 ? neg(x.z) : (i < 2.5 ? x.z - 20 : (i < 3.5 ? x.x - 4 : neg(x.x) - 4)));
+  return i < 0.5 ? length([x.x, x.y]) - 5 : (i < 1.5 ? -x.z : (i < 2.5 ? x.z - 20 : (i < 3.5 ? x.x - 4 : -x.x - 4)));
 }
 gone(i, d1, d2) { return abs(i - d1) < 0.5 ? 1 : (abs(i - d2) < 0.5 ? 1 : 0); }
 leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }

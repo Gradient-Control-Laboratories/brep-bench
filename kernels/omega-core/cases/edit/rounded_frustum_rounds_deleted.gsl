@@ -11,7 +11,7 @@
 // its own surface until they meet.
 face(i, x) {
   r = length([x.x, x.y]);
-  return i < 0.5 ? neg(x.z) : (i < 1.5 ? x.z - 6 : (2 * r + x.z - 12) / sqrt(5));
+  return i < 0.5 ? -x.z : (i < 1.5 ? x.z - 6 : (2 * r + x.z - 12) / sqrt(5));
 }
 gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : 0); }
 leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }

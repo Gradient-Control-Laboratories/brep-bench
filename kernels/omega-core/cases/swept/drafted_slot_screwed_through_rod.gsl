@@ -25,11 +25,11 @@ tipW = acos(min(4 / r, 1));
 endW = min(asin(min(1.5 / r, 1)), tipW);
 step(w) {
   half = 1 - (12 - r * cos(w)) * t3;
-  h1 = neg(r * sin(w) * t3);
-  h2 = neg(r * cos(w) * t3);
+  h1 = -(r * sin(w) * t3);
+  h2 = -(r * cos(w) * t3);
   e = r * sin(w) - 1.5;
   e1 = r * cos(w);
-  e2 = neg(r * sin(w));
+  e2 = -(r * sin(w));
   q = max(half * half - e * e, 0.000000000001);
   q1 = 2 * (half * h1 - e * e1);
   q2 = 2 * (h1 * h1 + half * h2 - e1 * e1 - e * e2);

@@ -14,7 +14,7 @@ leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }
 mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 face(i, x) {
   q = prof(x);
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10 : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (2 - q.x))))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 20 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 10 : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 10 : (2 - q.x))))));
 }
 rounded(child, x, c, u1, u2, rho, i, d1, d2) {
   w = prof(x) - c;

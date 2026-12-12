@@ -4,11 +4,11 @@
 // face, so the rib is the sector of the annulus from 5 to 20 out turned to 125 degrees, its end inside the stop.
 // A sector less than half a turn is the half-planes on the inner side of its two edges. Its box is declared on
 // the returned value, so the mesh covers exactly the part.
-halfPlane(angle) { return dot(p.xy, [neg(sin(angle)), cos(angle)]); }
+halfPlane(angle) { return dot(p.xy, [-sin(angle), cos(angle)]); }
 deg = pi / 180;
 hub = cylinderCapped([0, 0, 0], [0, 0, 10], 10);
-stop = intersectSharp([length(p.xy) - 25, neg(halfPlane(120 * deg)), halfPlane(135 * deg), neg(p.z), p.z - 10]);
-rib = intersectSharp([length(p.xy) - 20, 5 - length(p.xy), neg(halfPlane(0)), halfPlane(125 * deg), neg(p.z), p.z - 4]);
+stop = intersectSharp([length(p.xy) - 25, -halfPlane(120 * deg), halfPlane(135 * deg), -p.z, p.z - 10]);
+rib = intersectSharp([length(p.xy) - 20, 5 - length(p.xy), -halfPlane(0), halfPlane(125 * deg), -p.z, p.z - 4]);
 whole = unionSharp([hub, stop, rib]);
 whole.box = [[-20, -10, 0], [20, 25, 10]];
 return whole;

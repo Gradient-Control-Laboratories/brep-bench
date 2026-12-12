@@ -14,6 +14,6 @@ ray(u) { t = max(dot(q, u), 0); return length(q - u * t); }
 gap = (f0 <= 0 && f1 <= 0) ? max(f0, f1) : min(ray(u0), ray(u1));
 d = [abs(length(q) - 10) - 1, abs(p.z) - 1];
 ring = length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
-solid = max(ring, neg(gap));
+solid = max(ring, -gap);
 solid.box = [[-11, -11, -1], [11, 11, 1]];
 return solid;

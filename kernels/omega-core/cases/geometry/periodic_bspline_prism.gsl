@@ -13,7 +13,7 @@ arc = remap(bezierQuadRound([10, 0, 0], [10, 10, 0], [0, 10, 0]), folded);
 u = max(10 - folded.x, 0);
 w = max(10 - folded.y, 0);
 inside = folded.x < 10 && folded.y < 10 && sqrt(u / 10) + sqrt(w / 10) > 1;
-section = inside ? neg(arc) : arc;
+section = inside ? -arc : arc;
 prism = extrude(section, 0, 10, intersectRound(0));
 prism.box = [[-10, -10, 0], [10, 10, 10]];
 return prism;

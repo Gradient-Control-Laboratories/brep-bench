@@ -1,4 +1,4 @@
 // A plate from the origin to (20, 10, 2), the two edges of its face y = 10 along x rounded to radius 0.9999,
 // leaving a strip of that face 0.0002 tall between the rounds.
 face = intersectRound(p.y - 10, abs(p.z - 1) - 1, 0.9999);
-return intersectSharp([face, neg(p.y), abs(p.x - 10) - 10]);
+return intersectSharp([face, -p.y, abs(p.x - 10) - 10]);

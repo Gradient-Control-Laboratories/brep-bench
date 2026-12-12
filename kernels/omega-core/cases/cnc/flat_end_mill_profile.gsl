@@ -36,8 +36,8 @@ mill(r, lo, hi) {
   d = abs([r, p.z - (lo + hi + 20) / 2]) - [3, (hi + 20 - lo) / 2];
   return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
 }
-laps = min(min(mill(u, neg(3), neg(3)), mill(u, neg(6), neg(6))), mill(u, neg(9), neg(9)));
-plunges = mill(length(q - [60, 10]), neg(9), 5);
+laps = min(min(mill(u, -3, -3), mill(u, -6, -6)), mill(u, -9, -9));
+plunges = mill(length(q - [60, 10]), -9, 5);
 cut = differenceSharp(box([0, 0, -15], [120, 90, 0]), min(laps, plunges));
 cut.box = [[0, 0, -15], [120, 90, 0]];
 return cut;

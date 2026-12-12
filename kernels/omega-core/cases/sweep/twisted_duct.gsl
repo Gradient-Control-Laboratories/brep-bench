@@ -15,9 +15,9 @@ corner(a, b, t) {
 // fixed by the axis being inside).
 edge(u, v) {
   d = [v.x - u.x, v.z - u.z];
-  n = normalize([d.y, neg(d.x)]);
+  n = normalize([d.y, -d.x]);
   side = sign(dot([0 - u.x, 0 - u.z], n));
-  return neg(side) * dot([p.x - u.x, p.z - u.z], n);
+  return -side * dot([p.x - u.x, p.z - u.z], n);
 }
 t = clamp(p.y / 40, 0, 1);
 a = corner([10, 0, -10], [0, 40, -12], t);
@@ -25,6 +25,6 @@ b = corner([-10, 0, -10], [-12, 40, 0], t);
 c = corner([-10, 0, 10], [0, 40, 12], t);
 d = corner([10, 0, 10], [12, 40, 0], t);
 duct = max(normalizeField(edge(a, b)), normalizeField(edge(b, c)), normalizeField(edge(c, d)),
-           normalizeField(edge(d, a)), neg(p.y), p.y - 40);
+           normalizeField(edge(d, a)), -p.y, p.y - 40);
 duct.box = [[-12, 0, -12], [12, 40, 12]];
 return duct;

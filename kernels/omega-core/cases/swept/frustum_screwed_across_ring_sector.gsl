@@ -12,8 +12,8 @@
 // D is held off 0 on the cutter's own path, where float32 rounding would take a square root of a negative.
 // GSL has no sweep of a solid; the solid follows from the motion by elementary geometry, written so and cut from the
 // block. Its box is declared on the returned value, so the mesh covers exactly the part.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 h = 2 / (2 * pi);
 lo = -140 * pi / 180;
 hi = 140 * pi / 180;
@@ -24,7 +24,7 @@ g(t) { return reach(t) - (0.4 + 0.3 * (p.z - h * t + 0.6)); }
 // g'(t) = D'(t) + 0.3 h, D' = -10 rho sin(theta - t) / D; g''(t) = D'' = (10 rho cos(theta - t) - D'^2) / D.
 step(t) {
   d = max(reach(t), 0.001);
-  d1 = neg(10 * rho * sin(theta - t)) / d;
+  d1 = -(10 * rho * sin(theta - t)) / d;
   d2 = (10 * rho * cos(theta - t) - d1 * d1) / d;
   return t - (d1 + 0.3 * h) / d2;
 }

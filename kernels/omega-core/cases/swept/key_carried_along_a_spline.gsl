@@ -27,7 +27,7 @@ speed(u) { return sqrt(900 + cy1(u) * cy1(u)); }
 turn1(u) { return 30 * cy2(u) / (900 + cy1(u) * cy1(u)); }
 turn2(u) {
   s2 = 900 + cy1(u) * cy1(u);
-  return 30 * (neg(240) * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
+  return 30 * (-240 * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
 }
 // The point's place in the key's frame at u, and its first and second derivatives in u.
 local(u) {
@@ -35,11 +35,11 @@ local(u) {
   d = [qx - 30 * u, qy - cy(u)];
   return [cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x];
 }
-local1(u) { l = local(u); return [neg(speed(u)) + turn1(u) * l.y, neg(turn1(u)) * l.x]; }
+local1(u) { l = local(u); return [-speed(u) + turn1(u) * l.y, -turn1(u) * l.x]; }
 local2(u) {
   l = local(u);
   l1 = local1(u);
-  return [neg(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, neg(turn2(u)) * l.x - turn1(u) * l1.x];
+  return [-(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, -turn2(u) * l.x - turn1(u) * l1.x];
 }
 key(u) {
   l = local(u);
@@ -74,10 +74,10 @@ meet(sx, sy) {
   u0 = held(nearest + sx * hx / speed(nearest));
   return key(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(u0, sx, sy), sx, sy), sx, sy), sx, sy), sx, sy), sx, sy));
 }
-corners = min(min(corner(1, 1), corner(1, neg(1))), min(corner(neg(1), 1), corner(neg(1), neg(1))));
-meets = min(min(meet(1, 1), meet(1, neg(1))), min(meet(neg(1), 1), meet(neg(1), neg(1))));
+corners = min(min(corner(1, 1), corner(1, -1)), min(corner(-1, 1), corner(-1, -1)));
+meets = min(min(meet(1, 1), meet(1, -1)), min(meet(-1, 1), meet(-1, -1)));
 section = min(min(key(0), key(1)), min(key(nearest), min(corners, meets)));
 block = max(max(abs(p.x - 15) - 21, abs(p.y - 10) - 16), abs(p.z + 4) - 4);
-grooved = differenceSharp(block, max(section, neg(1.5) - p.z));
-grooved.box = [[neg(6), neg(6), neg(8)], [36, 26, 0]];
+grooved = differenceSharp(block, max(section, -1.5 - p.z));
+grooved.box = [[-6, -6, -8], [36, 26, 0]];
 return grooved;

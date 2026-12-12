@@ -10,7 +10,7 @@
 // their own surfaces until they meet: at each point the parent takes its next-closest face.
 face(i, x) {
   r = length([x.x, x.y]);
-  return (i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10 : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (i < 6.5 ? 2 - length([x.x - 10, x.y - 5]) : (x.z - 6 - length([x.x - 10, x.y - 5])) / sqrt(2))))))));
+  return (i < 0.5 ? -x.x : (i < 1.5 ? x.x - 20 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 10 : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 10 : (i < 6.5 ? 2 - length([x.x - 10, x.y - 5]) : (x.z - 6 - length([x.x - 10, x.y - 5])) / sqrt(2))))))));
 }
 gone(i, d) { return abs(i - d.x) < 0.5 ? 1 : (abs(i - d.y) < 0.5 ? 1 : (abs(i - d.z) < 0.5 ? 1 : 0)); }
 leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }

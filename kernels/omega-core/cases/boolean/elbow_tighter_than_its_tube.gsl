@@ -6,7 +6,7 @@
 // to 90 deg that part, x and z both <= 0 within 2 of the axis, lies inside the first leg (there y^2 + (z - 18)^2 <=
 // y^2 + (18 + s)^2 <= 20^2), so the turn is the spindle torus's tube on its own side cut to the quarter x >= 0,
 // z >= 0. United with the legs. Its box is declared on the returned value, so the mesh covers exactly the part.
-turn = max(length([length(p.xz) - 18, p.y]) - 20, max(neg(p.x), neg(p.z)));
+turn = max(length([length(p.xz) - 18, p.y]) - 20, max(-p.x, -p.z));
 first = max(length([p.y, p.z - 18]) - 20, abs(p.x + 20) - 20);
 second = max(length([p.x - 18, p.y]) - 20, abs(p.z + 20) - 20);
 solid = min(turn, min(first, second));

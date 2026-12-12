@@ -4,6 +4,6 @@
 // their sum is -2, kept below: intersectChamfer's bevel (a + b + 2)/sqrt 2, the distance to that line. Its box is
 // declared on the returned value, so the mesh covers exactly the part.
 rim = intersectChamfer(ellipseXY([0, 0], [10, 6]), p.z - 8, 2);
-solid = max(rim, neg(p.z));
+solid = max(rim, -p.z);
 solid.box = [[-10, -6, 0], [10, 6, 8]];
 return solid;

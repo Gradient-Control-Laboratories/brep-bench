@@ -4,7 +4,7 @@
 // (x, z), from y = 0 to 8. Written as omega-core's profileXY (its points listed anticlockwise in (x, z), as profileXY
 // takes them) extruded along z and read at (x, z, y), a swap of axes, which keeps it a distance. Its box is declared on the returned value, so the mesh covers exactly the part.
 s3 = sqrt(3);
-bracket = extrude(profileXY([[5, 5 * s3], [5 - s3 / 2, 5 * s3 + 0.5], [neg(s3), -1], [10, -1], [10, 0], [0, 0]]), 0, 8);
+bracket = extrude(profileXY([[5, 5 * s3], [5 - s3 / 2, 5 * s3 + 0.5], [-s3, -1], [10, -1], [10, 0], [0, 0]]), 0, 8);
 solid = remap(bracket, [p.x, p.z, p.y]);
-solid.box = [[neg(s3), 0, -1], [10, 8, 5 * s3 + 0.5]];
+solid.box = [[-s3, 0, -1], [10, 8, 5 * s3 + 0.5]];
 return solid;

@@ -4,5 +4,5 @@ inner = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.00075);
 wider = cylinderCapped([0, 0, 0], [0, 0, 0.0015], 0.0007575);
 result = differenceSharp(wider, inner);
 // The result's box, from the case's set, declared on the returned value, so the mesh covers exactly the part.
-result.box = [[neg(0.0007575), neg(0.0007575), 0], [0.0007575, 0.0007575, 0.0015]];
+result.box = [[-0.0007575, -0.0007575, 0], [0.0007575, 0.0007575, 0.0015]];
 return result;

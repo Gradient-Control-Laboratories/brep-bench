@@ -11,6 +11,6 @@ lo = acos(clamp((2 + w) / rho, -0.9999999, 0.9999999));
 hi = min(asin(min(0.5 / rho, 0.9999999)), acos(clamp((2 - w) / rho, -0.9999999, 0.9999999)));
 phi = atan(p.y, p.x);
 margin = min(min(phi - lo, hi + pi / 2 - phi), hi - lo);
-swept = max(neg(margin) * rho, abs(p.z) - 2);
+swept = max(-margin * rho, abs(p.z) - 2);
 swept.box = [[-0.5, -0.01, -2], [4.04, 4.04, 2]];
 return swept;

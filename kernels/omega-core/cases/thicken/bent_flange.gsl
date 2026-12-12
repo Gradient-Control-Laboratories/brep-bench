@@ -4,4 +4,4 @@
 // by the walls the sheet's open edges sweep.
 inner = [max(p.x - 0, 0), max(2 - p.z, 0)];
 behind = length(inner) + min(max(p.x - 0, 2 - p.z), 0) - 2;
-return max(shell(behind, 1, 1), neg(p.x) - 10, p.z - 12, abs(p.y - 4) - 4);
+return max(shell(behind, 1, 1), -p.x - 10, p.z - 12, abs(p.y - 4) - 4);

@@ -3,6 +3,6 @@
 // The wall left at x = 5 is a micron thick, far thinner than a mesh cell, so the cylinder and the bore are meshed each
 // on its own and subtracted as meshes (meshDifference); the box reaches past both ends, where the bore runs on.
 body = cylinderCapped([0, 0, 0], [0, 0, 10], 5);
-bored = meshDifference(body, cylinderCapped([0.999999, 0, neg(1)], [0.999999, 0, 11], 4));
-bored.box = [[neg(5), neg(5), neg(0.5)], [5, 5, 10.5]];
+bored = meshDifference(body, cylinderCapped([0.999999, 0, -1], [0.999999, 0, 11], 4));
+bored.box = [[-5, -5, -0.5], [5, 5, 10.5]];
 return bored;

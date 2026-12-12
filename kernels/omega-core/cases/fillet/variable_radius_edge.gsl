@@ -2,4 +2,4 @@
 // rounded with a radius growing along it, 1 + z/10: each horizontal section of the round is a quarter circle of
 // that radius. The round's radius is a field like any other.
 edge = intersectRound(p.x - 10, p.y - 10, 1 + p.z / 10);
-return intersectSharp([edge, neg(p.x), neg(p.y), abs(p.z - 5) - 5]);
+return intersectSharp([edge, -p.x, -p.y, abs(p.z - 5) - 5]);

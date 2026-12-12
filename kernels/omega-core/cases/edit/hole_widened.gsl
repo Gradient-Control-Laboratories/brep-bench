@@ -7,8 +7,8 @@
 // adds d to its half-space (each one here is a true distance to its surface), and the faces round it are
 // trimmed back where they meet it.
 face(i, x) {
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 40 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 30
-    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 8 : 5 - length([x.x - 20, x.y - 15]))))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 40 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 30
+    : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 8 : 5 - length([x.x - 20, x.y - 15]))))));
 }
 leaf(i, x, m, d) { return [face(i, x) + (abs(i - m) < 0.5 ? d : 0), i, 0]; }
 mx(a, b) { return a.x >= b.x ? a : b; }

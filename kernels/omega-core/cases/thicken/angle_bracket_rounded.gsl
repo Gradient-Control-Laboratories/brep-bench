@@ -1,6 +1,6 @@
 // The floor and the wall of angle-bracket-sharp, thickened 1 to the outside of the crease with the corner rounded: the
 // wall shell lays outside the quadrant x >= 0, z >= 0 taken as its Euclidean distance, whose offset rounds the crease
 // with a quarter cylinder; cut by the walls the sheet's open edges sweep.
-outside = [max(neg(p.x), 0), max(neg(p.z), 0)];
-quadrant = length(outside) + min(max(neg(p.x), neg(p.z)), 0);
+outside = [max(-p.x, 0), max(-p.z, 0)];
+quadrant = length(outside) + min(max(-p.x, -p.z), 0);
 return max(shell(quadrant, 1, 1), max(p.x - 10, p.z - 10, abs(p.y - 4) - 4));

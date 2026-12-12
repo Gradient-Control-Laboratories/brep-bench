@@ -13,12 +13,12 @@ h = sqrt(2) / 2;
 piece(x0, y0, x1, y1, x2, y2, t) {
   s = 1 - t;
   w = s * s + 2 * h * t * s + t * t;
-  w1 = neg(2) * s + h * (2 - 4 * t) + 2 * t;
+  w1 = -2 * s + h * (2 - 4 * t) + 2 * t;
   w2 = 4 - 4 * h;
   ax = s * s * x0 + 2 * h * t * s * x1 + t * t * x2;
   ay = s * s * y0 + 2 * h * t * s * y1 + t * t * y2;
-  bx = neg(2) * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
-  by = neg(2) * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
+  bx = -2 * s * x0 + h * (2 - 4 * t) * x1 + 2 * t * x2;
+  by = -2 * s * y0 + h * (2 - 4 * t) * y1 + 2 * t * y2;
   cx = 2 * x0 - 4 * h * x1 + 2 * x2;
   cy = 2 * y0 - 4 * h * y1 + 2 * y2;
   mx = ax / w;
@@ -36,7 +36,7 @@ starRadius(x, y) {
   qa = aside - 2 * k1 - across;
   qb = 2 * (k1 - aside);
   root = sqrt(max(qb * qb - 4 * qa * aside, 0));
-  qq = neg(0.5) * (qb + (qb < 0 ? neg(root) : root));
+  qq = -0.5 * (qb + (qb < 0 ? -root : root));
   first = abs(qa) > 0.000000000001 ? qq / qa : 2;
   second = abs(qq) > 0.000000000001 ? aside / qq : 0;
   along = across + aside > 0.000000000001 ? clamp(first >= 0 && first <= 1 ? first : second, 0, 1) : 0;
@@ -44,6 +44,6 @@ starRadius(x, y) {
   return sqrt(across * across + aside * aside) / sqrt(c[0] * c[0] + c[1] * c[1]);
 }
 rim = intersectRound(starRadius(p.x, p.y) - 5, p.z - 10, 1);
-solid = max(rim, neg(p.z));
-solid.box = [[neg(5), neg(5), 0], [5, 5, 10]];
+solid = max(rim, -p.z);
+solid.box = [[-5, -5, 0], [5, 5, 10]];
 return solid;

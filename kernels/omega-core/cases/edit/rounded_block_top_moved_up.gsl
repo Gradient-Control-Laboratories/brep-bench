@@ -9,12 +9,12 @@
 // top up, out of the solid, adds -6; the round is taken of the moved faces, so it stays a round of radius 3
 // tangent to the top and the back, and the faces beside them run on to meet them.
 face(i, x) {
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 40 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 30 : (i < 4.5 ? neg(x.z) : x.z - 10))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 40 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 30 : (i < 4.5 ? -x.z : x.z - 10))));
 }
 leaf(i, x, m, d) { return [face(i, x) + (abs(i - m) < 0.5 ? d : 0), i, 0]; }
 mx(a, b) { return a.x >= b.x ? a : b; }
 rounded(a, b, r, i) {
-  return a.x > neg(r) ? (b.x > neg(r) ? [intersectRound(a.x, b.x, r), i, 0] : mx(a, b)) : mx(a, b);
+  return a.x > -r ? (b.x > -r ? [intersectRound(a.x, b.x, r), i, 0] : mx(a, b)) : mx(a, b);
 }
 solid(x, m, d) {
   return mx(mx(mx(leaf(0, x, m, d), leaf(1, x, m, d)), mx(leaf(2, x, m, d), leaf(4, x, m, d))), rounded(leaf(3, x, m, d), leaf(5, x, m, d), 3, 6));

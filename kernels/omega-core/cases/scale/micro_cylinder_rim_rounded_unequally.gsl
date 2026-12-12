@@ -12,9 +12,9 @@
 rho = length(p.xy);
 corner = remap(ellipseXY([4, 7], [1, 3]), [rho, p.z, 0]);
 kept = min(min(rho - 4, p.z - 7), corner);
-solid = max(max(max(rho - 5, p.z - 10), neg(p.z)), kept);
+solid = max(max(max(rho - 5, p.z - 10), -p.z), kept);
 solid.box = [[-5, -5, 0], [5, 5, 10]];
 original = solid;
 result = transform.scale(original, 0.01);
-result.box = [[neg(0.05), neg(0.05), 0], [0.05, 0.05, 0.1]];
+result.box = [[-0.05, -0.05, 0], [0.05, 0.05, 0.1]];
 return result;

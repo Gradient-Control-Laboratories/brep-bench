@@ -12,5 +12,5 @@ shrunk = tipped + 1.5;
 // The result is the plain cone of height h = 10.5 - 1.5 sqrt(5), base radius h / 2 at z = 1.5: its box, declared on the
 // returned value, so the mesh covers exactly the part.
 half = (10.5 - 1.5 * s5) / 2;
-shrunk.box = [[neg(half), neg(half), 1.5], [half, half, 12 - 1.5 * s5]];
+shrunk.box = [[-half, -half, 1.5], [half, half, 12 - 1.5 * s5]];
 return shrunk;

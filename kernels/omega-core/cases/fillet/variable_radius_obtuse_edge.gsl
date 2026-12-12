@@ -13,13 +13,13 @@ side(k) { a = radians(30 + 60 * k); return q.x * cos(a) + q.y * sin(a) - 3 * s3;
 hexagon = max(max(max(side(0), side(1)), max(side(2), side(3))), max(side(4), side(5)));
 apex = [6 - 2 * r / s3, 0];
 n1 = [s3 / 2, 0.5];
-n2 = [s3 / 2, neg(0.5)];
-u1 = [neg(0.5), s3 / 2];
-u2 = [neg(0.5), neg(s3 / 2)];
+n2 = [s3 / 2, -0.5];
+u1 = [-0.5, s3 / 2];
+u2 = [-0.5, -(s3 / 2)];
 f1 = dot(q - apex, n1);
 f2 = dot(q - apex, n2);
 ray(u) { t = max(dot(q - apex, u), 0); return length(q - apex - u * t); }
 core = (f1 <= 0 && f2 <= 0) ? max(f1, f2) : min(ray(u1), ray(u2));
 solid = max(max(hexagon, core - r), abs(p.z - 5) - 5);
-solid.box = [[neg(6), neg(3 * s3), 0], [6, 3 * s3, 10]];
+solid.box = [[-6, -(3 * s3), 0], [6, 3 * s3, 10]];
 return solid;

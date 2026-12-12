@@ -24,18 +24,18 @@ speed(u) { return sqrt(900 + cy1(u) * cy1(u)); }
 turn1(u) { return 30 * cy2(u) / (900 + cy1(u) * cy1(u)); }
 turn2(u) {
   s2 = 900 + cy1(u) * cy1(u);
-  return 30 * (neg(240) * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
+  return 30 * (-240 * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
 }
 local(u) {
   a = atan(cy1(u), 30);
   d = [qx - 30 * u, qy - cy(u)];
   return [cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x];
 }
-local1(u) { l = local(u); return [neg(speed(u)) + turn1(u) * l.y, neg(turn1(u)) * l.x]; }
+local1(u) { l = local(u); return [-speed(u) + turn1(u) * l.y, -turn1(u) * l.x]; }
 local2(u) {
   l = local(u);
   l1 = local1(u);
-  return [neg(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, neg(turn2(u)) * l.x - turn1(u) * l1.x];
+  return [-(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, -turn2(u) * l.x - turn1(u) * l1.x];
 }
 ring(u) {
   l = local(u);
@@ -67,5 +67,5 @@ tubes = min(ring(tube8(held(nearest - chord))), min(ring(tube8(nearest)), ring(t
 swept = min(min(ring(0), ring(1)), tubes);
 block = max(max(abs(p.x - 15) - 21, abs(p.y - 10) - 16), abs(p.z + 4) - 4);
 grooved = differenceSharp(block, swept);
-grooved.box = [[neg(6), neg(6), neg(8)], [36, 26, 0]];
+grooved.box = [[-6, -6, -8], [36, 26, 0]];
 return grooved;

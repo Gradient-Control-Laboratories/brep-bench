@@ -2,8 +2,8 @@
 // the box 10 <= x <= 11, -0.5 <= y <= 0.5, -0.6 <= z <= 0.6.
 // The block, the ring sector 8 <= rho <= 12, |z| <= 1, 0 <= angle <= 60 degrees: its two flat sides are the half
 // planes at 0 and 60 degrees.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 // What the bar passes through, in closed form. At distance rho from the z axis the bar covers the angles
 // [-b, b], b = min(asin(0.5 / rho), acos(10 / rho)) for 10 <= rho <= sqrt(11^2 + 0.5^2) (two pieces past rho = 11,
 // joined by the turn); turned from -140 to 30 degrees it covers [-140 deg - b, 30 deg + b]. In the bar's last
@@ -12,11 +12,11 @@ sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(
 // is 170 degrees, so together they give exactly the interval. GSL has no sweep of a solid; the solid follows from
 // the motion by elementary geometry, written so and cut from the block. Its box is declared on the returned value,
 // so the mesh covers exactly the part.
-frame(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, neg(s) * p.x + c * p.y]; }
+frame(t) { c = cos(t); s = sin(t); return [c * p.x + s * p.y, -s * p.x + c * p.y]; }
 last = frame(30 * pi / 180);
-first = frame(neg(140) * pi / 180);
+first = frame(-140 * pi / 180);
 stops = max(last.y - 0.5, min(last.y, 10 - last.x));
-starts = max(neg(first.y) - 0.5, min(neg(first.y), 10 - first.x));
+starts = max(-first.y - 0.5, min(-first.y, 10 - first.x));
 rho = length(p.xy);
 swept = max(max(max(rho - sqrt(121.25), 10 - rho), abs(p.z) - 0.6), max(stops, starts));
 notched = differenceSharp(sector, swept);

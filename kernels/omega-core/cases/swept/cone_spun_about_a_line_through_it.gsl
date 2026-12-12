@@ -25,31 +25,31 @@ dd = rho * rho + height * height;
 coneAt(psi) {
   s = rho * cos(psi) * c30 + height * s30;
   r = sqrt(max(dd - s * s, 0));
-  return max(max(r * c25 - (s + 2) * s25, s - 5), neg(s + 2));
+  return max(max(r * c25 - (s + 2) * s25, s - 5), -(s + 2));
 }
 onArc(psi) { m = phi - psi; return m - 2 * pi * floor(m / (2 * pi)) <= span; }
 at(psi) { return onArc(psi) ? coneAt(psi) : 1000; }
 // Both angles whose s is the given one, when they exist and the extra test holds.
 pair(s, ok) {
   c = (s - height * s30) / max(rho * c30, 0.000000001);
-  psi = acos(clamp(c, neg(1), 1));
-  return ok && abs(c) <= 1 ? min(at(psi), at(neg(psi))) : 1000;
+  psi = acos(clamp(c, -1, 1));
+  return ok && abs(c) <= 1 ? min(at(psi), at(-psi)) : 1000;
 }
 ends = min(coneAt(phi), coneAt(phi - span));
 plane = min(at(0), at(pi));
-ball = pair(neg(s25) * sqrt(dd), dd >= 0);
+ball = pair(-s25 * sqrt(dd), dd >= 0);
 qa = 1 + s25;
 qb = 2 * s25 - 5;
 kk = c25 * c25;
 rimDisc = qa * qa * qb * qb - (qa * qa + kk) * (qb * qb - kk * dd);
-rimS(sg) { return (neg(qa * qb) + sg * sqrt(max(rimDisc, 0))) / (qa * qa + kk); }
-rim = min(pair(rimS(1), rimDisc >= 0 && qa * rimS(1) + qb >= 0), pair(rimS(neg(1)), rimDisc >= 0 && qa * rimS(neg(1)) + qb >= 0));
+rimS(sg) { return (-(qa * qb) + sg * sqrt(max(rimDisc, 0))) / (qa * qa + kk); }
+rim = min(pair(rimS(1), rimDisc >= 0 && qa * rimS(1) + qb >= 0), pair(rimS(-1), rimDisc >= 0 && qa * rimS(-1) + qb >= 0));
 ee = s25 - 1;
 ta = kk + ee * ee;
 tb = 4 * ee * ee;
 tipDisc = tb * tb - 4 * ta * (4 * ee * ee - kk * dd);
-tipS(sg) { return (neg(tb) + sg * sqrt(max(tipDisc, 0))) / (2 * ta); }
-tip = min(pair(tipS(1), tipDisc >= 0 && tipS(1) + 2 <= 0), pair(tipS(neg(1)), tipDisc >= 0 && tipS(neg(1)) + 2 <= 0));
+tipS(sg) { return (-tb + sg * sqrt(max(tipDisc, 0))) / (2 * ta); }
+tip = min(pair(tipS(1), tipDisc >= 0 && tipS(1) + 2 <= 0), pair(tipS(-1), tipDisc >= 0 && tipS(-1) + 2 <= 0));
 swept = min(min(ends, plane), min(ball, min(rim, tip)));
 swept.box = [[-5.91, -3.27, -1], [5.98, 5.98, 5.33]];
 return swept;

@@ -9,6 +9,6 @@ k = rho - p.z + 7;
 g = k * k - 8 * (10 - p.z);
 corner = g / length([2 * k, 8 - 2 * k]);
 kept = min(min(rho - 3, p.z - 8), corner);
-solid = max(max(max(rho - 5, p.z - 10), neg(p.z)), kept);
+solid = max(max(max(rho - 5, p.z - 10), -p.z), kept);
 solid.box = [[-5, -5, 0], [5, 5, 10]];
 return solid;

@@ -8,13 +8,13 @@
 // plain face drops it from its parent; deleting the round leaves its two faces meeting sharp, each run on along
 // its own surface until they meet.
 face(i, x) {
-  return i < 0.5 ? neg(x.x) : (i < 1.5 ? x.x - 20 : (i < 2.5 ? neg(x.y) : (i < 3.5 ? x.y - 10 : (i < 4.5 ? neg(x.z) : x.z - 10))));
+  return i < 0.5 ? -x.x : (i < 1.5 ? x.x - 20 : (i < 2.5 ? -x.y : (i < 3.5 ? x.y - 10 : (i < 4.5 ? -x.z : x.z - 10))));
 }
 gone(i, d) { return abs(i - d) < 0.5 ? 1 : 0; }
 leaf(i, x, d) { return [face(i, x), i, gone(i, d)]; }
 mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 rounded(a, b, r, i, d) {
-  return gone(i, d) > 0.5 ? mx(a, b) : (a.x > neg(r) ? (b.x > neg(r) ? [intersectRound(a.x, b.x, r), i, 0] : mx(a, b)) : mx(a, b));
+  return gone(i, d) > 0.5 ? mx(a, b) : (a.x > -r ? (b.x > -r ? [intersectRound(a.x, b.x, r), i, 0] : mx(a, b)) : mx(a, b));
 }
 solid(x, d) {
   return mx(mx(mx(leaf(0, x, d), leaf(2, x, d)), mx(leaf(3, x, d), leaf(4, x, d))), rounded(leaf(1, x, d), leaf(5, x, d), 2, 6, d));

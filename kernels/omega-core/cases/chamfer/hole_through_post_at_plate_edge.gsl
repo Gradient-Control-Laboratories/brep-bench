@@ -9,6 +9,6 @@ r = length(p.xy - [45, 0]);
 plate = max(max(abs(p.x) - 50, abs(p.y) - 50), abs(p.z - 10) - 10);
 post = max(r - 15, abs(p.z - 20) - 20);
 wall = 6 - r;
-solid = intersectSharp([min(plate, post), intersectChamfer(wall, p.z - 40, 1.5), intersectChamfer(wall, neg(p.z), 1.5)]);
+solid = intersectSharp([min(plate, post), intersectChamfer(wall, p.z - 40, 1.5), intersectChamfer(wall, -p.z, 1.5)]);
 solid.box = [[-50, -50, 0], [60, 50, 40]];
 return solid;

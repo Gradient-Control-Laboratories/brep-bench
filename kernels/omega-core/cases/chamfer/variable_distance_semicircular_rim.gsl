@@ -4,8 +4,8 @@
 // the chamfer is intersectChamfer's bevel of the two, rho + z <= 11 - d. The distance is a field like any other (phi
 // held to the half, which the cut x >= 0 keeps). The flat face and the bottom are cut sharp. Its box is declared on
 // the returned value, so the mesh covers exactly the part.
-phi = clamp(atan(p.y, p.x), neg(pi / 2), pi / 2);
+phi = clamp(atan(p.y, p.x), -(pi / 2), pi / 2);
 rim = intersectChamfer(length(p.xy) - 5, p.z - 6, 1.5 + phi / pi);
-solid = intersectSharp([rim, neg(p.x), neg(p.z)]);
-solid.box = [[0, neg(5), 0], [5, 5, 6]];
+solid = intersectSharp([rim, -p.x, -p.z]);
+solid.box = [[0, -5, 0], [5, 5, 6]];
 return solid;

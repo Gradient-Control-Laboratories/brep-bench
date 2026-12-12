@@ -1,4 +1,4 @@
 // A cylinder of radius 5 on the z axis from z = 0 to z = 10, the rim of its top rounded to radius 1: the side
 // and the top's round, which in each plane through the axis is the round of two square lines, a torus.
 rim = intersectRound(length(p.xy) - 5, p.z - 10, 1);
-return max(rim, neg(p.z));
+return max(rim, -p.z);

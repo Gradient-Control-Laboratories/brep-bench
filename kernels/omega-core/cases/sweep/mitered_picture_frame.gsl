@@ -5,8 +5,8 @@
 // to the next's on the corners' diagonals, the miters. Its box is declared on the returned value, so the mesh
 // covers exactly the part.
 s = max(abs(p.x) - 30, abs(p.y) - 20);
-bar = max(s - 8, neg(s), neg(p.z), p.z - 6);
+bar = max(s - 8, -s, -p.z, p.z - 6);
 rabbet = max(s - 3, p.z - 2);
-frame = max(bar, neg(rabbet));
+frame = max(bar, -rabbet);
 frame.box = [[-38, -28, 0], [38, 28, 6]];
 return frame;

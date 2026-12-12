@@ -18,7 +18,7 @@ reach = 0.7071;
 qB = [0, reach * cos(lean), reach * sin(lean)];
 uB = [cos(tilt), sin(tilt) * cos(lean), sin(tilt) * sin(lean)];
 ca = [2, 0, 0];
-spin(w) { return [neg(w.y), w.x, 0]; }
+spin(w) { return [-w.y, w.x, 0]; }
 // The point turned by t about B, from B's point q; the turn by -rate t about A; the point turned back to t, and its
 // first and second derivatives in t.
 aboutB(t) { w = p - qB; return w * cos(t) + cross(uB, w) * sin(t) + uB * (dot(uB, w) * (1 - cos(t))); }
@@ -31,7 +31,7 @@ xt2(t) {
   return aboutA(cross(uB, v1) - 2 * rate * spin(v1) + rate * rate * spin(spin(v + qB - ca)), t);
 }
 torus(t) { x = xt(t); return length([length(x.xy - [3, 0]) - 1, x.z - 2]) - 0.16; }
-held(t) { return clamp(t, neg(span), span); }
+held(t) { return clamp(t, -span, span); }
 step(t) {
   x = xt(t);
   x1 = xt1(t);
@@ -42,13 +42,13 @@ step(t) {
   r2 = (x1.x * x1.x + x1.y * x1.y + bx * x2.x + x.y * x2.y) / r - r1 * r1 / r;
   g1 = 2 * (r - 1) * r1 + 2 * (x.z - 2) * x1.z;
   g2 = 2 * r1 * r1 + 2 * (r - 1) * r2 + 2 * x1.z * x1.z + 2 * (x.z - 2) * x2.z;
-  return held(t - clamp(g1 / max(g2, 0.1), neg(0.2), 0.2));
+  return held(t - clamp(g1 / max(g2, 0.1), -0.2, 0.2));
 }
 dip(t) { return torus(step(step(step(step(step(step(step(step(t))))))))); }
 quarter = span / 4;
-ends = min(torus(neg(span)), torus(span));
-early = min(min(dip(neg(span)), dip(neg(3) * quarter)), min(dip(neg(2) * quarter), dip(neg(quarter))));
+ends = min(torus(-span), torus(span));
+early = min(min(dip(-span), dip(-3 * quarter)), min(dip(-2 * quarter), dip(-quarter)));
 late = min(min(dip(quarter), dip(2 * quarter)), min(dip(3 * quarter), dip(span)));
 sweep = min(min(ends, dip(0)), min(early, late));
-sweep.box = [[0.14, neg(1.81), neg(2.93)], [4.69, 4.75, 3.67]];
+sweep.box = [[0.14, -1.81, -2.93], [4.69, 4.75, 3.67]];
 return sweep;

@@ -47,14 +47,14 @@ e = abs(q - [80, 55]) - [48, 23];
 wall = abs(length(max(e, [0, 0])) + min(max(e.x, e.y), 0) - 7);
 island = abs(length(q - [60, 55]) - 20);
 u = min(rows(pass), min(wall, island));
-pocket = min(min(min(mill(u, 5, neg(4), neg(4)), mill(u, 5, neg(8), neg(8))), mill(u, 5, neg(12), neg(12))),
-             mill(min(rows(starts), min(length(q - [80, 25]), length(q - [80, 55]))), 5, neg(12), 5));
+pocket = min(min(min(mill(u, 5, -4, -4), mill(u, 5, -8, -8)), mill(u, 5, -12, -12)),
+             mill(min(rows(starts), min(length(q - [80, 25]), length(q - [80, 55]))), 5, -12, 5));
 ub = min(seg(60, 66, 55), abs(length(q - [60, 55]) - 6));
-bore = min(min(mill(ub, 3, neg(3), neg(3)), mill(ub, 3, neg(6), neg(6))), mill(length(q - [60, 55]), 3, neg(6), 5));
+bore = min(min(mill(ub, 3, -3, -3), mill(ub, 3, -6, -6)), mill(length(q - [60, 55]), 3, -6, 5));
 // The drill's profile in (r, z), its tip running from height lo up to 5: within 4 of its axis, above its point's
 // cone, and below its top, 30 above the tip.
 drill(r, lo) { return max(max(r - 4, (r - (p.z - lo)) * sqrt(0.5)), p.z - 35); }
-holes = drill(min(min(length(q - [8, 8]), length(q - [152, 8])), min(length(q - [152, 102]), length(q - [8, 102]))), neg(14));
+holes = drill(min(min(length(q - [8, 8]), length(q - [152, 8])), min(length(q - [152, 102]), length(q - [8, 102]))), -14);
 cut = differenceSharp(box([0, 0, -20], [160, 110, 0]), min(min(pocket, bore), holes));
 cut.box = [[0, 0, -20], [160, 110, 0]];
 return cut;

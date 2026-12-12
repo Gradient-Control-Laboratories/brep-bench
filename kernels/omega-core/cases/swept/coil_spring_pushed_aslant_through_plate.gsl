@@ -14,14 +14,14 @@ vh = v / length(v);
 k = 1.5 / (2 * pi);
 total = 6 * pi;
 gapAt(s) {
-  d = [2 * cos(s), 2 * sin(s), neg(12) + k * s] - p;
+  d = [2 * cos(s), 2 * sin(s), -12 + k * s] - p;
   a = dot(d, vh);
   return dot(d, d) - a * a;
 }
 step(s, lo, hi) {
-  d = [2 * cos(s), 2 * sin(s), neg(12) + k * s] - p;
-  d1 = [neg(2) * sin(s), 2 * cos(s), k];
-  d2 = [neg(2) * cos(s), neg(2) * sin(s), 0];
+  d = [2 * cos(s), 2 * sin(s), -12 + k * s] - p;
+  d1 = [-2 * sin(s), 2 * cos(s), k];
+  d2 = [-2 * cos(s), -2 * sin(s), 0];
   a = dot(d, vh);
   a1 = dot(d1, vh);
   a2 = dot(d2, vh);
@@ -30,7 +30,7 @@ step(s, lo, hi) {
   return clamp(s - f1 / (f2 > 0.000001 ? f2 : 0.000001), lo, hi);
 }
 turnLeast(n) {
-  slid = p + ((neg(12) + 1.5 * n + 0.75 - p.z) / 18) * v;
+  slid = p + ((-12 + 1.5 * n + 0.75 - p.z) / 18) * v;
   around = atan(slid.y, slid.x);
   s0 = 2 * pi * n + around - 2 * pi * floor(around / (2 * pi));
   lo = max(0, 2 * pi * n - pi);
@@ -41,5 +41,5 @@ least = min(min(gapAt(0), gapAt(total)), min(turnLeast(0), min(turnLeast(1), tur
 hole = sqrt(max(least, 0)) - 0.4;
 plate = max(max(abs(p.x) - 15, abs(p.y) - 15), abs(p.z - 2) - 2);
 punched = differenceSharp(plate, hole);
-punched.box = [[neg(15), neg(15), 0], [15, 15, 4]];
+punched.box = [[-15, -15, 0], [15, 15, 4]];
 return punched;

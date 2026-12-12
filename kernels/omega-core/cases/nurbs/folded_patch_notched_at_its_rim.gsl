@@ -6,8 +6,8 @@
 // is declared on the returned value, so the mesh covers exactly the part.
 f = 0.5 + 0.3 * p.x * p.x + p.y / 10;
 top = (p.z - f) / length([0.6 * p.x, 0.1, 1]);
-block = intersectSharp([top, abs(p.x - 0.545) - 0.455, abs(p.y - 0.5) - 0.5, neg(p.z)]);
+block = intersectSharp([top, abs(p.x - 0.545) - 0.455, abs(p.y - 0.5) - 0.5, -p.z]);
 notch = max(max(abs(p.x - 0.275) - 0.225, abs(p.y + 0.25) - 0.75), abs(p.z - 1) - 2);
-solid = max(block, neg(notch));
+solid = max(block, -notch);
 solid.box = [[0.09, 0, 0], [1, 1, 0.9]];
 return solid;

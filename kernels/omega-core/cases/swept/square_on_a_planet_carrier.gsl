@@ -31,7 +31,7 @@ rad2(k, t) {
   h = hh(k, t);
   h1 = 15 * sin(k * pi / 2 - 3 * t);
   d1 = 2 * sin(k * pi / 2 - 2 * t - f);
-  return (neg(45) * cos(k * pi / 2 - 3 * t) * d + 4 * h * cos(k * pi / 2 - 2 * t - f)) / (d * d)
+  return (-45 * cos(k * pi / 2 - 3 * t) * d + 4 * h * cos(k * pi / 2 - 2 * t - f)) / (d * d)
          - 2 * d1 * (h1 * d - h * d1) / (d * d * d);
 }
 meetStep(a, b, t) { den = rad1(a, t) - rad1(b, t); return t - (rad(a, t) - rad(b, t)) / (den < 0 ? min(den, -0.000001) : max(den, 0.000001)); }

@@ -17,36 +17,36 @@
 // geometry, written so and cut from the wheel. Its box is declared on the returned value, so the mesh covers
 // exactly the part.
 span = 5 * pi / 18;
-rel = p.xy - [neg(50), 0];
+rel = p.xy - [-50, 0];
 rho = length(rel);
 around = atan(rel.y, rel.x);
 folded = abs(around - (pi / 3) * floor(around / (pi / 3) + 0.5));
 q = [rho * cos(folded), rho * sin(folded)];
 turn(v, a) { return [cos(a) * v.x - sin(a) * v.y, sin(a) * v.x + cos(a) * v.y]; }
-perp(v) { return [neg(v.y), v.x]; }
+perp(v) { return [-v.y, v.x]; }
 // l, l' and l'' at tau.
-ell(tau) { return turn(q - [50 * cos(tau), 50 * sin(tau)], neg(2.5) * tau); }
+ell(tau) { return turn(q - [50 * cos(tau), 50 * sin(tau)], -2.5 * tau); }
 ell1(tau) {
   a = q - [50 * cos(tau), 50 * sin(tau)];
-  return turn([50 * sin(tau), neg(50) * cos(tau)] - 2.5 * perp(a), neg(2.5) * tau);
+  return turn([50 * sin(tau), -50 * cos(tau)] - 2.5 * perp(a), -2.5 * tau);
 }
 ell2(tau) {
   a = q - [50 * cos(tau), 50 * sin(tau)];
-  a1 = [50 * sin(tau), neg(50) * cos(tau)];
-  return turn([50 * cos(tau), 50 * sin(tau)] - 5 * perp(a1) - 6.25 * a, neg(2.5) * tau);
+  a1 = [50 * sin(tau), -50 * cos(tau)];
+  return turn([50 * cos(tau), 50 * sin(tau)] - 5 * perp(a1) - 6.25 * a, -2.5 * tau);
 }
 arm(tau) {
   l = ell(tau);
   d = [abs(l.x) - 30, abs(l.y) - 4];
   return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
 }
-held(tau) { return clamp(tau, neg(span), span); }
+held(tau) { return clamp(tau, -span, span); }
 flat(f2) { return abs(f2) > 0.000001 ? f2 : 0.000001; }
 sideStep(tau) { return held(tau - ell1(tau).y / flat(ell2(tau).y)); }
 tipStep(tau) { return held(tau - ell1(tau).x / flat(ell2(tau).x)); }
 cornerStep(tau) {
   l1 = ell1(tau);
-  dl = ell(tau) - [neg(30), 4];
+  dl = ell(tau) - [-30, 4];
   f2 = dot(l1, l1) + dot(dl, ell2(tau));
   return held(tau - dot(dl, l1) / (f2 > 0.000001 ? f2 : 0.000001));
 }
@@ -60,8 +60,8 @@ side = sideStep(sideStep(sideStep(sideStep(sideStep(sideStep(0.5))))));
 tip = tipStep(tipStep(tipStep(tipStep(tipStep(tipStep(0))))));
 corner = cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(cornerStep(0))))));
 meet = meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(0))))));
-swept = min(min(arm(neg(span)), arm(span)), min(min(arm(side), arm(tip)), min(arm(corner), arm(meet))));
+swept = min(min(arm(-span), arm(span)), min(min(arm(side), arm(tip)), min(arm(corner), arm(meet))));
 wheel = max(rho - 40, abs(p.z + 5) - 3);
 cut = differenceSharp(wheel, swept);
-cut.box = [[neg(90), neg(40), neg(8)], [neg(10), 40, neg(2)]];
+cut.box = [[-90, -40, -8], [-10, 40, -2]];
 return cut;

@@ -14,8 +14,8 @@ mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
 face(i, x) {
   rho = length([x.x, x.y]);
-  return i < 0.5 ? neg(x.x) - 10 : (i < 1.5 ? x.x - 10 : (i < 2.5 ? neg(x.y) - 10 : (i < 3.5 ? x.y - 10
-    : (i < 4.5 ? neg(x.z) : (i < 5.5 ? x.z - 10 : (i < 6.5 ? 4 - rho : (i < 7.5 ? x.z - 4 : (x.z - rho - 1) / sqrt(2))))))));
+  return i < 0.5 ? -x.x - 10 : (i < 1.5 ? x.x - 10 : (i < 2.5 ? -x.y - 10 : (i < 3.5 ? x.y - 10
+    : (i < 4.5 ? -x.z : (i < 5.5 ? x.z - 10 : (i < 6.5 ? 4 - rho : (i < 7.5 ? x.z - 4 : (x.z - rho - 1) / sqrt(2))))))));
 }
 solid(x, ds) {
   return mx(mx(mx(leaf(face(0, x), 0, ds), leaf(face(1, x), 1, ds)), mx(leaf(face(2, x), 2, ds), leaf(face(3, x), 3, ds))),

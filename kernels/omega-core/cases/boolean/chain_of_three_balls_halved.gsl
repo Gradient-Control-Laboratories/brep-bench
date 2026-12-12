@@ -1,4 +1,4 @@
 // The chain of boolean/chain-of-three-balls (balls of radius 5, 4 and 3 on the origin, (7, 0, 0) and (10, 4, 0),
 // united one after another), cut by the plane z = 0 through all three centers, the part with z >= 0 kept.
 chain = unionSharp(unionSharp(sphere(5), sphere([7, 0, 0], 4)), sphere([10, 4, 0], 3));
-return intersectSharp(chain, neg(p.z));
+return intersectSharp(chain, -p.z);

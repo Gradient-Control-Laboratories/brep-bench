@@ -14,13 +14,13 @@
 // rod. Its box is declared on the returned value, so the mesh covers exactly the part.
 lead = 30;
 h = atan(2 * pi * 5.5 / 30);
-axis = [0, cos(h), neg(sin(h))];
+axis = [0, cos(h), -sin(h)];
 tool(q) {
   w = q - [11.5, 0, 0];
   a = dot(w, axis);
   return length([length(w - axis * a) - 6, a]) - 2;
 }
-back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, -s * q.x + c * q.y, q.z]; }
 along(t) { return tool(back(t)); }
 phi = atan(p.y, p.x);
 seed = phi + 2 * pi * floor((2 * pi * p.z / lead - phi) / (2 * pi) + 0.5);
@@ -37,9 +37,9 @@ b20 = third(b19); b21 = third(b20); b22 = third(b21); b23 = third(b22); b24 = th
 b26 = third(b25); b27 = third(b26); b28 = third(b27); b29 = third(b28); b30 = third(b29);
 threaded = differenceSharp(cylinderCapped([0, 0, 0], [0, 0, 20], 5), along((b30.x + b30.y) / 2));
 original = threaded;
-frameU = [2, neg(2), 1] / 3;
-frameV = [2, 1, neg(2)] / 3;
+frameU = [2, -2, 1] / 3;
+frameV = [2, 1, -2] / 3;
 frameW = [1, 2, 2] / 3;
 result = remap(original, [dot(p, frameU), dot(p, frameV), dot(p, frameW)]);
-result.box = [[neg(6.67), neg(5), neg(5)], [13.34, 18.34, 18.34]];
+result.box = [[-6.67, -5, -5], [13.34, 18.34, 18.34]];
 return result;

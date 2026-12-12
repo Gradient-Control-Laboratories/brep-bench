@@ -1,4 +1,4 @@
 // A block from the origin to (10, 4, 6), the two edges of its top along x rounded to radius 2, half its
 // width: the top vanishes into a half cylinder about the line y = 2, z = 4.
 top = intersectRound(abs(p.y - 2) - 2, p.z - 6, 2);
-return intersectSharp([top, abs(p.x - 5) - 5, neg(p.z)]);
+return intersectSharp([top, abs(p.x - 5) - 5, -p.z]);

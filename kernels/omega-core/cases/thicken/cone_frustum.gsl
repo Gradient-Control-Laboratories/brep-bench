@@ -4,4 +4,4 @@
 rho = length(p.xy);
 across = (rho - 6) * 4 / 5 + p.z * 3 / 5;
 along = (rho - 6) * -3 / 5 + p.z * 4 / 5;
-return max(shell(across, 1, 1), neg(along), along - 5);
+return max(shell(across, 1, 1), -along, along - 5);

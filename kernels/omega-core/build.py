@@ -17,9 +17,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 UPSTREAM = os.path.join(HERE, "upstream")
 REPOSITORY = "https://github.com/Gradient-Control-Laboratories/omega-core"
-# blake/bench-integration: omega-core's main (with #148 and #149) and its open pull requests #145-#147 and
-# #150-#154 merged
-COMMIT = "eccc9710b3d05cdd4aec323e9dcef9bd9f963f9d"
+# blake/bench-integration-4: omega-core's release v0.2.0 (f2f48d10) and blake/compile-mesh-booleans (gsl compile
+# meshes mesh booleans by their plan)
+COMMIT = "91e42f83015fa67ee63e1b220b79974827900892"
 
 
 def git(*args):

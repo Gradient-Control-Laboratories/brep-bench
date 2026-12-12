@@ -3,6 +3,6 @@
 up = [0, 0, 1];
 front = [0, -1, 0];
 back = [0, 1, 0];
-frontEdge = intersectChamferNormalized(p.z - 6, neg(p.y), chamferDepthFromSetback(2, up, front), up, front);
+frontEdge = intersectChamferNormalized(p.z - 6, -p.y, chamferDepthFromSetback(2, up, front), up, front);
 backEdge = intersectChamferNormalized(p.z - 6, p.y - 4, chamferDepthFromSetback(2, up, back), up, back);
-return intersectSharp([frontEdge, backEdge, abs(p.x - 5) - 5, neg(p.z)]);
+return intersectSharp([frontEdge, backEdge, abs(p.x - 5) - 5, -p.z]);

@@ -13,7 +13,7 @@ leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }
 mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 face(i, x) {
   q = prof(x);
-  return i < 0.5 ? neg(q.y) : (length([q.x - 6, q.y]) - 2);
+  return i < 0.5 ? -q.y : (length([q.x - 6, q.y]) - 2);
 }
 rounded(child, x, c, u1, u2, rho, i, d1, d2) {
   w = prof(x) - c;

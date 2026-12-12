@@ -12,7 +12,7 @@ leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }
 mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 face(i, x) {
   q = prof(x);
-  return i < 0.5 ? q.x - 6 : (i < 1.5 ? neg(q.y) : (i < 2.5 ? q.y - 10 : ((q.x + q.y - 14) / sqrt(2))));
+  return i < 0.5 ? q.x - 6 : (i < 1.5 ? -q.y : (i < 2.5 ? q.y - 10 : ((q.x + q.y - 14) / sqrt(2))));
 }
 solid(x, d1, d2) { return mx(mx(leaf(0, x, d1, d2), leaf(2, x, d1, d2)), mx(leaf(1, x, d1, d2), leaf(3, x, d1, d2))); }
 pickA = solid([5, 0, 9], -1, -1).y;

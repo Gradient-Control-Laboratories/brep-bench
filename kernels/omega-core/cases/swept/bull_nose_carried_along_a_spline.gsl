@@ -30,18 +30,18 @@ speed(u) { return sqrt(900 + cy1(u) * cy1(u)); }
 turn1(u) { return 30 * cy2(u) / (900 + cy1(u) * cy1(u)); }
 turn2(u) {
   s2 = 900 + cy1(u) * cy1(u);
-  return 30 * (neg(240) * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
+  return 30 * (-240 * s2 - 2 * cy1(u) * cy2(u) * cy2(u)) / (s2 * s2);
 }
 local(u) {
   a = atan(cy1(u), 30);
   d = [qx - 30 * u, qy - cy(u)];
   return [cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x];
 }
-local1(u) { l = local(u); return [neg(speed(u)) + turn1(u) * l.y, neg(turn1(u)) * l.x]; }
+local1(u) { l = local(u); return [-speed(u) + turn1(u) * l.y, -turn1(u) * l.x]; }
 local2(u) {
   l = local(u);
   l1 = local1(u);
-  return [neg(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, neg(turn2(u)) * l.x - turn1(u) * l1.x];
+  return [-(cy1(u) * cy2(u) / speed(u)) + turn2(u) * l.y + turn1(u) * l1.y, -turn2(u) * l.x - turn1(u) * l1.x];
 }
 mill(u) {
   l = local(u);
@@ -73,7 +73,7 @@ pieceStep(u, side) {
   r2 = rr2 / (2 * r) - r1 * r1 / r;
   f1 = side > 0.5 ? rr1 : 2 * ((r - 1.5) * r1 + (s - 0.5) * s1);
   f2 = side > 0.5 ? rr2 : 2 * (r1 * r1 + (r - 1.5) * r2 + s1 * s1 + (s - 0.5) * s2);
-  return held(u - clamp(f1 / (f2 > 0.000001 ? f2 : 0.000001), neg(0.05), 0.05));
+  return held(u - clamp(f1 / (f2 > 0.000001 ? f2 : 0.000001), -0.05, 0.05));
 }
 piece6(u, side) { return pieceStep(pieceStep(pieceStep(pieceStep(pieceStep(pieceStep(u, side), side), side), side), side), side); }
 nearest = nearStep(nearStep(nearStep(nearStep(nearStep(nearStep(held(qx / 30)))))));
@@ -81,5 +81,5 @@ start = held(nearest + lift * tan(pi / 6) / speed(nearest));
 swept = min(min(mill(0), mill(1)), min(mill(piece6(start, 1)), mill(piece6(start, 0))));
 block = max(max(abs(p.x - 15) - 21, abs(p.y - 10) - 16), abs(p.z + 4) - 4);
 grooved = differenceSharp(block, swept);
-grooved.box = [[neg(6), neg(6), neg(8)], [36, 26, 0]];
+grooved.box = [[-6, -6, -8], [36, 26, 0]];
 return grooved;

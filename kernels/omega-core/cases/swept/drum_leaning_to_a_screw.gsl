@@ -11,8 +11,8 @@
 // by g itself, so one that misses can only fall short. GSL has no sweep of a solid; the solid follows from the
 // motion by elementary geometry, written so and cut from the block. Its box is declared on the returned value, so
 // the mesh covers exactly the part.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 s25 = sin(5 * pi / 36);
 c25 = cos(5 * pi / 36);
 axis = [0, s25, c25];
@@ -25,7 +25,7 @@ zeta = p.z - lead * phi;
 ulo = phi - hi;
 uhi = phi - lo;
 offAt(u) { return [rho * cos(u) - 10, rho * sin(u), zeta + lead * u]; }
-tanAt(u) { return [neg(rho * sin(u)), rho * cos(u), lead]; }
+tanAt(u) { return [-(rho * sin(u)), rho * cos(u), lead]; }
 drumAt(u) {
   q = offAt(u);
   s = dot(q, axis);
@@ -54,7 +54,7 @@ rim4(u, sg) { return rimStep(rimStep(rimStep(rimStep(u, sg), sg), sg), sg); }
 start = clamp(s25 * zeta / (c25 - lead * s25 / 10) / 10, ulo, uhi);
 least = sideStep(sideStep(sideStep(sideStep(start))));
 rims = min(min(drumAt(rim4(clamp(least - 0.15, ulo, uhi), 1)), drumAt(rim4(clamp(least + 0.15, ulo, uhi), 1))),
-           min(drumAt(rim4(clamp(least - 0.15, ulo, uhi), neg(1))), drumAt(rim4(clamp(least + 0.15, ulo, uhi), neg(1)))));
+           min(drumAt(rim4(clamp(least - 0.15, ulo, uhi), -1)), drumAt(rim4(clamp(least + 0.15, ulo, uhi), -1))));
 cutter = min(min(drumAt(ulo), drumAt(uhi)), min(drumAt(least), rims));
 grooved = differenceSharp(sector, cutter);
 grooved.box = [[4, 0, -1], [12, 10.4, 1]];

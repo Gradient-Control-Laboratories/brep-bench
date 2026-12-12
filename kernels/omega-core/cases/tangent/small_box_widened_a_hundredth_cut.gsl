@@ -4,5 +4,5 @@ prism = box([-0.00075, -0.00075, 0], [0.00075, 0.00075, 0.0015]);
 wider = box([-0.0007575, -0.0007575, 0], [0.0007575, 0.0007575, 0.0015]);
 result = differenceSharp(wider, prism);
 // The result's box, from the case's set, declared on the returned value, so the mesh covers exactly the part.
-result.box = [[neg(0.0007575), neg(0.0007575), 0], [0.0007575, 0.0007575, 0.0015]];
+result.box = [[-0.0007575, -0.0007575, 0], [0.0007575, 0.0007575, 0.0015]];
 return result;

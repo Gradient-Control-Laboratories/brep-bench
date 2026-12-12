@@ -6,6 +6,6 @@ z = clamp(p.z, 0, 60);
 a = -6 * z * pi / 180;
 u = p.x * cos(a) - p.y * sin(a);
 v = p.x * sin(a) + p.y * cos(a);
-blade = max(abs(u) - 20, abs(v) - 0.2, neg(p.z), p.z - 60);
+blade = max(abs(u) - 20, abs(v) - 0.2, -p.z, p.z - 60);
 blade.box = [[-20.001, -20.001, 0], [20.001, 20.001, 60]];
 return blade;

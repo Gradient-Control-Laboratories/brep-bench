@@ -19,7 +19,7 @@ rho = length(p.xy);
 phi = atan(p.y, p.x);
 height = p.z;
 offAt(psi) { return [rho * cos(psi) - 5, rho * sin(psi) - 1.2, height]; }
-tanAt(psi) { return [neg(rho * sin(psi)), rho * cos(psi), 0]; }
+tanAt(psi) { return [-(rho * sin(psi)), rho * cos(psi), 0]; }
 drumAt(psi) {
   q = offAt(psi);
   s = dot(q, axis);
@@ -54,7 +54,7 @@ side6(psi) { return sideStep(sideStep(sideStep(sideStep(sideStep(sideStep(psi)))
 rim6(psi, sg) { return rimStep(rimStep(rimStep(rimStep(rimStep(rimStep(psi, sg), sg), sg), sg), sg), sg); }
 least = side6(onArc(atan(1.2, 5 + height * tan(5 * pi / 36))));
 rims = min(min(drumAt(rim6(onArc(least - 0.3), 1)), drumAt(rim6(onArc(least + 0.3), 1))),
-           min(drumAt(rim6(onArc(least - 0.3), neg(1))), drumAt(rim6(onArc(least + 0.3), neg(1)))));
+           min(drumAt(rim6(onArc(least - 0.3), -1)), drumAt(rim6(onArc(least + 0.3), -1))));
 faces = min(drumAt(onArc(0)), drumAt(onArc(pi)));
 cutter = min(min(drumAt(phi), drumAt(phi - span)), min(drumAt(least), min(rims, faces)));
 ring = max(max(rho - 8, 3 - rho), abs(height) - 2.5);

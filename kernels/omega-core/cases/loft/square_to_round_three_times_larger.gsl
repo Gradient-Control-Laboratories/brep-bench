@@ -11,8 +11,8 @@
 s = clamp(p.z / 30, 0, 1);
 d = abs(p.xy) - [20 * (1 - s), 20 * (1 - s)];
 rounded = length(max(d, [0, 0])) + min(max(d.x, d.y), 0) - 15 * s;
-hood = max(rounded, neg(p.z), p.z - 30);
+hood = max(rounded, -p.z, p.z - 30);
 original = hood;
 result = transform.scale(original, 3);
-result.box = [[neg(60), neg(60), 0], [60, 60, 90]];
+result.box = [[-60, -60, 0], [60, 60, 90]];
 return result;

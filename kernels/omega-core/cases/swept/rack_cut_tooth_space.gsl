@@ -29,12 +29,12 @@ tooth(psi) {
   tip = length([a - 18, max(b - 0.842856, 0)]);
   base = length([a - 24, max(b - 3.026666, 0)]);
   near = min(side, min(tip, base));
-  return a >= 18 && a <= 24 && b <= b0 + a * t20 ? neg(near) : near;
+  return a >= 18 && a <= 24 && b <= b0 + a * t20 ? -near : near;
 }
-held(psi) { return clamp(psi, neg(span), span); }
-reach = acos(clamp(20 * c20 / max(r, 0.000000001), neg(1), 1));
+held(psi) { return clamp(psi, -span, span); }
+reach = acos(clamp(20 * c20 / max(r, 0.000000001), -1, 1));
 involute(sg, pm) { return r >= 20 * c20 ? tooth(held(phi - sg * pi / 9 - pm * reach)) : 1000; }
-flanks = min(min(involute(1, 1), involute(1, neg(1))), min(involute(neg(1), 1), involute(neg(1), neg(1))));
+flanks = min(min(involute(1, 1), involute(1, -1)), min(involute(-1, 1), involute(-1, -1)));
 cornerStep(psi, sb) {
   d = phi - psi;
   ex = r * cos(d) - 18;
@@ -50,7 +50,7 @@ meetStep(psi, sb) {
   b = r * sin(d) + 20 * psi;
   a1 = r * sin(d);
   b1 = 20 - r * cos(d);
-  h1 = neg(a1) - (sb * b1 - a1 * t20) * c20;
+  h1 = -a1 - (sb * b1 - a1 * t20) * c20;
   return held(psi - (18 - a - (sb * b - b0 - a * t20) * c20) / (h1 < 0 ? min(h1, -0.000001) : max(h1, 0.000001)));
 }
 corner10(sb) {
@@ -61,9 +61,9 @@ meet10(sb) {
   return meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(meetStep(
          meetStep(held(phi), sb), sb), sb), sb), sb), sb), sb), sb), sb), sb);
 }
-corners = min(min(tooth(corner10(1)), tooth(corner10(neg(1)))), min(tooth(meet10(1)), tooth(meet10(neg(1)))));
-space = min(min(tooth(neg(span)), tooth(span)), min(tooth(held(phi)), min(flanks, corners)));
+corners = min(min(tooth(corner10(1)), tooth(corner10(-1))), min(tooth(meet10(1)), tooth(meet10(-1))));
+space = min(min(tooth(-span), tooth(span)), min(tooth(held(phi)), min(flanks, corners)));
 blank = max(r - 22, abs(p.y - 3) - 3);
 cut = differenceSharp(blank, space);
-cut.box = [[neg(22), 0, neg(22)], [22, 6, 22]];
+cut.box = [[-22, 0, -22], [22, 6, 22]];
 return cut;

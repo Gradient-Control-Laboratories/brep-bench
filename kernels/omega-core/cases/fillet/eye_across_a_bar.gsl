@@ -13,7 +13,7 @@ base = min(bar, eye);
 centre = [15, 8];
 w = q - centre;
 // Between the ray straight down (to (15, 5)) and the ray toward the origin (to the eye): w turned no further than those.
-toEye = neg(centre) / 17;
+toEye = -centre / 17;
 between = (w.x <= 0) && (w.x * toEye.y - w.y * toEye.x <= 0);
 section = between ? min(base, 3 - length(w)) : base;
 solid = max(section, abs(p.y) - 8);

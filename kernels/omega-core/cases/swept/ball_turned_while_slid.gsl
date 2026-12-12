@@ -7,7 +7,7 @@
 // mesh covers exactly the part.
 path(t) { return [5 * cos(pi * t) + 25 * t, 5 * sin(pi * t), 0]; }
 speed(t) { return [25 - 5 * pi * sin(pi * t), 5 * pi * cos(pi * t), 0]; }
-bend(t) { return [neg(5 * pi * pi * cos(pi * t)), neg(5 * pi * pi * sin(pi * t)), 0]; }
+bend(t) { return [-(5 * pi * pi * cos(pi * t)), -(5 * pi * pi * sin(pi * t)), 0]; }
 step(t) {
   g = dot(path(t) - p, speed(t));
   slope = dot(speed(t), speed(t)) + dot(path(t) - p, bend(t));
@@ -16,5 +16,5 @@ step(t) {
 far(t) { return length(p - path(step(step(step(step(t)))))); }
 nearest = min(min(far(0), far(0.25)), min(far(0.5), min(far(0.75), far(1))));
 solid = nearest - 1;
-solid.box = [[4, neg(1), neg(1)], [21, 6, 1]];
+solid.box = [[4, -1, -1], [21, 6, 1]];
 return solid;

@@ -15,12 +15,12 @@ mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 mn(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x <= b.x ? a : b)); }
 rounded(w, t, b, r, ds) {
   sharp = mx(mx(w, t), b);
-  i = w.x > neg(r) ? (t.x > neg(r) ? 7 : (b.x > neg(r) ? 8 : -1)) : -1;
+  i = w.x > -r ? (t.x > -r ? 7 : (b.x > -r ? 8 : -1)) : -1;
   return i < 0 ? sharp : (dropped(i, ds) > 0.5 ? sharp : [intersectRound([w.x, t.x, b.x], r), i, 0]);
 }
 solid(x, ds) {
-  return mx(mx(mx(leaf(neg(x.x), 0, ds), leaf(x.x - 20, 1, ds)), mx(leaf(neg(x.y), 2, ds), leaf(x.y - 10, 3, ds))),
-            rounded(leaf(2 - length([x.x - 10, x.y - 5]), 6, ds), leaf(x.z - 10, 5, ds), leaf(neg(x.z), 4, ds), 1, ds));
+  return mx(mx(mx(leaf(-x.x, 0, ds), leaf(x.x - 20, 1, ds)), mx(leaf(-x.y, 2, ds), leaf(x.y - 10, 3, ds))),
+            rounded(leaf(2 - length([x.x - 10, x.y - 5]), 6, ds), leaf(x.z - 10, 5, ds), leaf(-x.z, 4, ds), 1, ds));
 }
 top = solid([12.292893219, 5, 9.707106781], [-1]).y;
 bottom = solid([12.292893219, 5, 0.292893219], [-1]).y;

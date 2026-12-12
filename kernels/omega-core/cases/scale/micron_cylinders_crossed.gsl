@@ -1,3 +1,3 @@
 // The solid common to two cylinders of radius 0.003, the first along the x axis from x = -0.01 to 0.01, the second
 // along the y axis from y = -0.01 to 0.01: a Steinmetz bicylinder, neither cylinder's end reached.
-return intersectSharp(cylinderCapped([neg(0.01), 0, 0], [0.01, 0, 0], 0.003), cylinderCapped([0, neg(0.01), 0], [0, 0.01, 0], 0.003));
+return intersectSharp(cylinderCapped([-0.01, 0, 0], [0.01, 0, 0], 0.003), cylinderCapped([0, -0.01, 0], [0, 0.01, 0], 0.003));

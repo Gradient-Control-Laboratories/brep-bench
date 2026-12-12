@@ -10,5 +10,5 @@
 arc = remap(bezierQuadRound([17, 0, 10], [20, 0, 10], [20, 0, 7]), [p.x, 0, p.z]);
 u = max(20 - p.x, 0);
 w = max(10 - p.z, 0);
-cut = p.x > 17 && p.z > 7 && sqrt(u / 3) + sqrt(w / 3) < 1 ? arc : neg(arc);
+cut = p.x > 17 && p.z > 7 && sqrt(u / 3) + sqrt(w / 3) < 1 ? arc : -arc;
 return max(box([0, 0, 0], [20, 10, 10]), cut);

@@ -6,8 +6,8 @@
 // turns over the program and then found by ternary search about the nearest. GSL has no sweep of a solid; the solid
 // follows from the motion by elementary geometry, written so and cut from the block. Its box is declared on the
 // returned value, so the mesh covers exactly the part.
-sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, neg(p.y),
-                         dot(p.xy, [neg(sin(pi / 3)), cos(pi / 3)])]);
+sector = intersectSharp([length(p.xy) - 12, 8 - length(p.xy), abs(p.z) - 1, -p.y,
+                         dot(p.xy, [-sin(pi / 3), cos(pi / 3)])]);
 lead = 0.5;
 lo = -140 * pi / 180;
 hi = 140 * pi / 180;
@@ -15,7 +15,7 @@ tool(q) {
   d = [length(q.xy - [10, 0]) - 1, abs(q.z) - 0.5];
   return length(max(d, [0, 0])) + min(max(d.x, d.y), 0);
 }
-back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, neg(s) * q.x + c * q.y, q.z]; }
+back(t) { c = cos(t); s = sin(t); q = p - [0, 0, lead * t / (2 * pi)]; return [c * q.x + s * q.y, -s * q.x + c * q.y, q.z]; }
 along(t) { return tool(back(t)); }
 gap = (hi - lo) / 17;
 pick(best, k) { return along(lo + gap * k) < along(lo + gap * best) ? k : best; }

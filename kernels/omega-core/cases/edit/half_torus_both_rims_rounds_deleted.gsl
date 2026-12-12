@@ -13,7 +13,7 @@ leaf(i, x, d1, d2) { return [face(i, x), i, gone(i, d1, d2)]; }
 mx(a, b) { return a.z > 0.5 ? b : (b.z > 0.5 ? a : (a.x >= b.x ? a : b)); }
 face(i, x) {
   q = prof(x);
-  return i < 0.5 ? neg(q.y) : (length([q.x - 6, q.y]) - 2);
+  return i < 0.5 ? -q.y : (length([q.x - 6, q.y]) - 2);
 }
 rounded(child, x, c, u1, u2, rho, i, d1, d2) {
   w = prof(x) - c;
@@ -21,7 +21,7 @@ rounded(child, x, c, u1, u2, rho, i, d1, d2) {
   zone = (u1.x * w.y - u1.y * w.x) * s >= 0 ? ((w.x * u2.y - w.y * u2.x) * s >= 0 ? 1 : 0) : 0;
   return gone(i, d1, d2) > 0.5 ? child : (zone > 0.5 ? [length(w) - rho, i, 0] : child);
 }
-solid(x, d1, d2) { return rounded(rounded(mx(leaf(0, x, d1, d2), leaf(1, x, d1, d2)), x, [6 + sqrt(2), 0.5], [0, -1], [sqrt(2) / 1.5, 0.5 / 1.5], 0.5, 2, d1, d2), x, [6 - sqrt(2), 0.5], [0, -1], [neg(sqrt(2)) / 1.5, 0.5 / 1.5], 0.5, 3, d1, d2); }
+solid(x, d1, d2) { return rounded(rounded(mx(leaf(0, x, d1, d2), leaf(1, x, d1, d2)), x, [6 + sqrt(2), 0.5], [0, -1], [sqrt(2) / 1.5, 0.5 / 1.5], 0.5, 2, d1, d2), x, [6 - sqrt(2), 0.5], [0, -1], [-sqrt(2) / 1.5, 0.5 / 1.5], 0.5, 3, d1, d2); }
 pickA = solid([7.822461852836958, 0.0, 0.21132486540518713], -1, -1).y;
 pickB = solid([4.177538147163042, 0.0, 0.21132486540518713], -1, -1).y;
 edited = solid(p, pickA, pickB).x;

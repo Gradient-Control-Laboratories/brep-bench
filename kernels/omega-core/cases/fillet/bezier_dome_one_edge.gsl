@@ -18,5 +18,5 @@ h = b0(u) * row(4, 6, 7, 5, v) + b1(u) * row(6, 14, 12, 7, v)
   + b2(u) * row(5, 13, 16, 8, v) + b3(u) * row(3, 6, 8, 6, v);
 height = p.z - h;
 dome = height / length(height.dp);
-edge = intersectRound(dome, neg(p.y), 1);
-return intersectSharp([edge, neg(p.x), p.x - 20, p.y - 20, neg(p.z)]);
+edge = intersectRound(dome, -p.y, 1);
+return intersectSharp([edge, -p.x, p.x - 20, p.y - 20, -p.z]);
