@@ -5,142 +5,150 @@ implicit (signed-distance) field, written in GSL, and meshes it. It has no bound
 so it writes no STEP and has no exact measures of its own: its runner (`kernels/omega-core/run.py`)
 has `gsl compile -t stl` mesh each case, and the harness measures the triangles, to 1e-3 and with a
 closed mesh required ([SPEC.md](../SPEC.md#a-runner)). The runner sets no meshing option: the
-compiler's own defaults apply (dual contouring, octree depth 9, over the box the field fills). The
-kernel is the `omega-core` wheel built from omega-core's source at one commit, by
-`kernels/omega-core/build.py` (which names the commit), not a release from PyPI.
+compiler's own defaults apply (dual contouring, octree depth 9, over the box the field fills), and it
+stops the compile when the time limit passes. The kernel is the `omega-core` wheel built from
+omega-core's source at one commit, by `kernels/omega-core/build.py` (which names the commit): the
+0.2.0 release plus one later change, "gsl compile meshes mesh booleans by their plan", without which
+the four cases that subtract a mesh crash.
 
-This page says what the first full run found, which implementations are workarounds and why, and
-what would have to change in omega-core for them, and the failures, to go.
+This page says what the run found, which implementations are workarounds and why, and what would
+have to change in omega-core for them, and the failures, to go.
 
 ## The run
 
-omega-core 0.1.3, one full run on an Apple-silicon Mac with 14 cores, run at the lowest CPU priority.
-Its times are therefore not comparable with CI's; its median case took 0.94 s of the kernel's own
-time and its slowest 16 s (the ellipse cases below), against a limit of 60 s (120 s in CI).
+omega-core 0.2.0, one full run on an Apple-silicon Mac with 14 cores, at a limit of 60 s a case
+(120 s in CI). The harness runs one case per core at once, so its times are not comparable with
+CI's; the median finished case took 1.2 s.
 
-| category | pass | wrong | crashed | built | refused | not written |
+| category | pass | built | wrong | crashed | timeout | not written |
 |---|---:|---:|---:|---:|---:|---:|
+| boolean | 34 | | | | | 4 |
+| chamfer | 40 | | | | | 3 |
+| cnc | 4 | | 1 | | | |
+| draft | 15 | | | | | |
+| edit | 52 | | | | | 1 |
+| feature | 4 | | | | | |
+| fill | 2 | | | | | |
+| fillet | 42 | | 1 | | | 6 |
+| geometry | 20 | | | | | |
+| integration | | | 1 | | 1 | 6 |
+| loft | 7 | | | | | |
+| nurbs | 12 | | | | 1 | |
+| offset | 62 | 1 | | | | 1 |
+| parts | 7 | | | | | 3 |
 | primitives | 8 | | | | | |
-| boolean | 29 | | | | | |
-| fillet | 1 | | | | | 20 |
-| shell | 46 | 2 | | | | |
-| offset | 40 | 1 | | 1 | 1 | |
-| singular | 9 | 1 | | | | |
-| tangent | 20 | 19 | 7 | | | |
-| **all** | **153** | **23** | **7** | **1** | **1** | **309** |
+| scale | 10 | | 2 | 3 | | |
+| shell | 51 | | | | | |
+| singular | 12 | | | | | |
+| spline | 7 | | | | | |
+| sweep | 13 | | 1 | | | 1 |
+| swept | 53 | 2 | 1 | | 40 | 2 |
+| tangent | 38 | | 8 | | | 5 |
+| thicken | 24 | | | | | |
+| **all** | **517** | **3** | **15** | **3** | **42** | **32** |
 
-185 of the 494 cases have an implementation. Nothing is written yet for chamfer, cnc, draft, edit,
-feature, fill, geometry, integration, loft, nurbs, parts, spline, sweep, swept and thicken, and only
-one of fillet's 21. A case with no file is *missing*, which says nothing about the kernel. Of the
-cases that were written, 153 of 185 pass, and 17 of those passes are by workaround.
+580 of the 612 cases have an implementation. The 32 not written are the cases added to `main` after
+the run's branch point, and `chamfer/spline-boss-rim`. Of the 517 passes, 165 are by workaround.
 
-## Workarounds (19, in `kernels/omega-core/workarounds.toml`)
+## Workarounds (213, in `kernels/omega-core/workarounds.toml`)
 
-| cases | what omega-core lacks | what the implementation does |
-|---|---|---|
-| `primitives/revolved-sector` | a revolve through part of a turn | revolves a full turn and cuts it to the quadrant |
-| `boolean/boxes-sharing-a-face`, `boxes-sharing-part-of-a-face`, `stepped-shaft` | a union of solids that share a face that keeps no face (see failure 1) | writes the solid as unions and intersections of half-space-like regions in which the shared face is no operand's face |
-| `shell/rounded-hemisphere-hollowed-past-its-round` | an exact round between a sphere and a plane (failure 5) | builds the rim as a revolved arc profile grown by the rim's radius |
-| ten `offset/` cases on an ellipse: `elliptic-cylinder-grown`, `-shrunk`, `-shrunk-past-its-curvature`, the six `slant-cut-cylinder-grown*` and `cylinder-cut-at-thirty-degrees-grown` | an ellipse | writes the ellipse's exact distance in GSL (the closed form of the nearest point's quartic, and a Newton step to clear single-precision error), then offsets it |
-| `tangent/ball-in-a-paraboloid-cup`, `paraboloid-tip-on-face`, `paraboloid-tip-a-ten-thousandth-high` | a paraboloid | writes its implicit equation, normalized by its gradient |
-| `singular/saddle-drum-cut-level-through-its-saddle` | a B-spline surface | writes the exact surface of the bilinear patch, z = 10 + xy/8, as an implicit equation |
+A case is flagged wherever GSL writes the shape directly rather than through an operation omega-core
+has. Each line of the file says what is missing and how the case is written instead.
 
-One case is refused, `offset/nurbs-ball-grown`: a field has no NURBS face to offset along its
-normal, and the case forbids the plain sphere. Two shells of a rounded-tip cone
-(`shell/ball-tipped-cone-hollowed-past-its-tip`, `...-shelled-open-past-its-tip`) are a truncated
-cone united with a ball, built from the tangent circle the description gives; they are not flagged.
+| what omega-core lacks | cases |
+|---|---:|
+| a sweep of a solid | 96 |
+| a direct edit | 52 |
+| a B-spline, Bézier or NURBS surface or curve | 24 |
+| a sweep along a path or curve, a loft, a ruled sweep | 18 |
+| a revolve through part of a turn or up to a face, an extrusion up to a face, a hole to the next face, a draft, a surface fill | 10 |
+| a union of solids that share a face (it leaves the face in the mesh) | 5 |
+| a wall thinner than a mesh cell | 4 |
+| a rational curve, or the revolve of a curve | 3 |
+| an exact sphere-to-plane round, a conic blend, a four-face corner chamfer, a ruled surface | 4 |
+
+A case can lack more than one, so the counts add to more than 213. The largest groups:
+- **Sweeps of a solid** are written as the least distance to the tool over its motion: a closed form
+  where there is one (the least at the motion's ends and where the distance is stationary, or the
+  prism on the tool's shadow for a slide), otherwise sampled along the motion and refined by ternary
+  search.
+- **Direct edits** write the starting solid as a tree of its faces' half-spaces, each face once, and
+  drop or move faces in that tree.
+- **B-spline and NURBS surfaces** are written as their exact implicit equation, their height field
+  normalized by its gradient, or the quadric they lie on; a B-spline is first split into Bézier
+  pieces by knot insertion.
+- **Walls thinner than a cell** (`shell/box-paper-thin` and three `tangent/` cases) are meshed as
+  separate solids and the mesh subtracted, which needs the build's one change past 0.2.0.
 
 `fillet/tee-of-two-cylinders` passes by tolerance, not by exactness: it is the natural `unionRound` of the two
 cylinders, which is exact where they meet square and only close to the rolling ball's round where they meet at
-60 degrees. Its round is graded against the consensus of two kernels at 1e-3. `fillet/ball-and-post` passes the
-same way: it is `unionRoundExact` of the ball and the post grown by the radius, shrunk back by it, as that function's
-documentation gives the round; its one step is exact for flat faces and close where a sphere meets a cylinder.
-`fillet/bezier-dome-one-edge` uses `intersectRound` instead: the same construction with `intersectRoundExact`
-leaves the mesh open (1887 unmatched edges), its one step's region test being discontinuous where a face is curved.
+60 degrees. `fillet/ball-and-post` passes the same way: it is `unionRoundExact` of the ball and the post grown by
+the radius, shrunk back by it, as that function's documentation gives the round. `fillet/bezier-dome-one-edge`
+uses `intersectRound`, since `intersectRoundExact` left the mesh open on 0.1.3; against the case's reference it is
+now wrong (below).
 
 ## What fails, and why
 
-Evidence is marked *tested* where a probe isolated it and *inferred* where it is the likely reading.
+Evidence is marked *tested* where a probe isolated it, *on 0.1.3* where that probe was made on the
+first run's build and not repeated, and *inferred* where it is the likely reading.
 
-1. **A shared interface on a grid plane is meshed as two coincident sheets.** Three booleans and
-   `shell/box-walls-meeting`. A union of two solids that share a face is `min(d1, d2)`, which is
-   exactly zero across that face while negative on both sides of it. Tested: the same union passes
-   to 2.5e-7 when the face lies off the middle of the meshing box, and fails identically at depths
-   8, 9 and 10 and with marching cubes when it lies on the middle plane, which the box's symmetry
-   makes a grid plane; `unionRound` and `unionChamfer` at radius 0 do not change it. Inferred: the
-   mesher counts an exact zero as outside. `tangent/hairline-slot` passes only by this alignment:
-   the mesh holds the slot's two walls, at x = 5 and x = 5.000001, only because they lie on the
-   middle grid plane; moved to x = 5.003, the slot vanishes and the mesh is the intact cube. Exact tangent contact does no harm (every tangent union and intersection passes):
-   the defect needs a zero set that is negative on both sides.
-2. **A feature thinner than a cell vanishes.** Ten `tangent/` cases, `shell/box-paper-thin`.
-   Tested on the paper-thin box's construction: a wall of 0.2, 0.05 or 0.03 meshes to 1e-5 or
-   better, 0.02 is 32% off, 0.01 and 0.005 are 59% off, and 0.001 gives an empty mesh. A cushion
-   about eight cells thick (`tangent/grazing-cylinders`) is off by 6.8e-3 in volume.
-3. **The automatic box has an absolute floor.** Thirteen `tangent/small-*` cases. Tested: a cube
-   of 0.01 meshes; one of 0.0015 gives an empty mesh; and `--bbox auto` of the small cylinders stops
-   with `the field is nowhere inside within 1024 mm of the origin`, which the harness records as a
-   crash. A declared `.box` does not help; an `@scene(0.004)` in the case file (tested in scratch,
-   not shipped) meshes about 9 of the 13, the other 4 being only one to three cells thick.
-4. **A cone's apex is left open when the cut plane holds the apex and the axis.**
-   `singular/cone-halved-through-its-apex` and `offset/ball-tipped-cone-shrunk-past-its-tip`.
-   Tested: volume and area are right and the mesh has 10 and 12 unmatched edges. Four different
-   constructions of the first give the same 10; depth 8 leaves 4 and depth 10 leaves 10; marching
-   cubes leaves 1244. A whole cone, a cone cut off its apex and an aslant cut through it are
-   closed, and moving the second case's apex 0.05 either way closes it. Inferred: exact zeros where
-   the apex meets the cut.
-5. **Some fields are not Euclidean where an offset or a blend needs them to be.** Tested:
-   - `cylinderCapped` reads 1.4739 at (6, 0, 11) where the distance to it is 1.4142, and
-     `intersectRound(0)` does not change that, so a grown cylinder is 1.6e-3 low in volume;
-     `extrude(circleXY…, intersectRound(0))`, `coneCapped` and `box` are exact, and the
-     implementations use them where an offset depends on it.
-   - `intersectRound(0)` is exact for two fields (documented) and not for three or more: the
-     four planes of a tetrahedron grown by 1 are 1.9% off in volume and 3.7% or more in area however
-     they are combined (a list, nested pairs, each corner's three, all six edges, a sharp
-     intersection), and at
-     (4, 4, 4) the three-plane field reads 1.0 where the distance to the corner is √3. The
-     implementation instead unites the tetrahedron, a slab on each face, a cylinder on each edge
-     and a ball on each corner.
-   - The sphere-to-plane round of the blends is not a torus: a rounded hemisphere is +0.58% in
-     volume and +1.2% in area with `intersectRoundExact`, +1.1% and +1.7% with `intersectRound`.
-6. **Area has a floor on curved surfaces that depth does not lower.** Tested: a sphere's area is
-   off by 4.1e-4, 6.6e-4 and 6.0e-4 at depths 8, 9 and 10 (its volume converges). That leaves about
-   a factor of two under the grade, and `tangent/villarceau-half-torus` and `tangent/viviani-cut`
-   are over it at their pinches (+1.3e-3 and +2.0e-3, their volumes exact); the grown tetrahedron
-   passes at 8.3e-4.
-7. **An ellipse is expensive.** The ellipse cases take 6 to 16 s of the kernel's time, against
-   under a second for a circle, and up to 78 s of CPU; no other case took longer than 6 s. Inferred: a ternary is lowered as
-   `c*a + (1-c)*b`, which stops interval pruning.
-8. **`shell/sphere-pinhole-opening` passes on its measures only.** Tested: its hole is open but
-   has a radius of about 0.13, not the 0.028 described, with no vertex nearer the axis on that
-   plane; the grade cannot tell.
-9. **A knife-edge ridge is left open.** `draft/l-block-sides-drafted-until-its-arms-close`, run with
-   an omega-core build that has the `draft` package, not yet released. Tested: its volume and area
-   are within 8e-4, and its 327 unmatched edges all lie along one ridge, x = 2.5 at z = 4.33, where
-   the mesh leaves a strip 0.017 wide open; the other arm's ridge, the hip roof's in
-   `draft/box-top-drafted-away` and the T-block's ridges close. Inferred: as in failure 4, exact
-   zeros where the ridge lies on a grid plane.
+1. **Timeouts (42).** 40 of the 91 `swept/` cases, `integration/utah-teapot` and
+   `nurbs/lens-of-two-nurbs-balls`. 24 of the 40 swept ones are the sampled sweeps; the other 16 are
+   closed forms that are long to evaluate (gears cut by their pinions or worms, tools carried along
+   splines, tumbles). In a run at 600 s on the previous build, 37 of the 42 finished (17 inside
+   120 s) and 25 passed. `geometry/nurbs-sphere` and `offset/nurbs-ball-grown` pass at 59 s and
+   60 s, so a busier machine may time them out.
+2. **A feature thinner than a cell vanishes (8 wrong).** Seven `tangent/` cases (three cylinders
+   bored to a thin wall, a cone hollowed to a thousandth wall, a pole cap a ten-thousandth high, a
+   thin lens, a wedge a millionth steep) come out empty or nearly so, and
+   `tangent/knife-edge-dish` is off in area by 1.8%. On 0.1.3, tested: a wall of 0.2, 0.05 or 0.03
+   meshes to 1e-5 or better, 0.02 is 32% off, 0.01 and 0.005 are 59% off, and 0.001 gives an empty
+   mesh.
+3. **The automatic box has a fixed reach (3 crashed).** `scale/balls-united-a-million-from-the-origin`,
+   `scale/cylinders-crossed-a-million-from-the-origin` and
+   `scale/villarceau-half-torus-ten-thousand-times-larger` stop with `--bbox auto: the field is
+   nowhere inside within 1024 mm of the origin`, which the harness records as a crash.
+4. **Not yet diagnosed (5 wrong).** `swept/fine-thread-with-sharp-crests` (area 2.5% low),
+   `sweep/helical-pipe-forty-turns` (area +3.6e-3), `scale/viviani-cut-a-thousand-times-larger`
+   (area −1.0e-3, where the case at unit scale passes at 9.4e-4), `scale/balls-united-tens-of-metres-across`
+   (an empty mesh) and `integration/benchy` (area 0.9% low).
+5. **Close but not to 1e-3 (2 wrong).** `cnc/five-axis-dome` (area +1.3e-3) and
+   `fillet/bezier-dome-one-edge` (volume −1.5e-3, area −2.1e-3), both closed. Both were built,
+   with no reference, on the previous run.
+6. **Built (3).** `offset/elliptic-cylinder-shrunk-past-its-curvature`,
+   `swept/bull-nose-along-a-looping-spline` and `swept/tumbling-torus` mesh closed; those cases
+   have no reference yet.
+
+### Fixed since the first run
+
+The first full run (omega-core 0.1.3) passed 153 of 185 written cases. These of its failures now
+pass:
+- a union whose shared face lies on a grid plane (`shell/box-walls-meeting`), though the five flagged
+  cases above still avoid the shared face and have not been retried in their natural form;
+- the thirteen `tangent/small-*` cases, which the automatic box missed (two of them by the mesh
+  subtraction above);
+- a cone's apex left open where the cut plane holds the apex and the axis
+  (`singular/cone-halved-through-its-apex`, `offset/ball-tipped-cone-shrunk-past-its-tip`);
+- the area at the pinches of `tangent/villarceau-half-torus` and `tangent/viviani-cut`, though the
+  latter passes at 9.4e-4, close to the grade;
+- the knife-edge ridge of `draft/l-block-sides-drafted-until-its-arms-close`.
+
+The ellipse and paraboloid cases no longer need workarounds: GSL now has `ellipseXY` and
+`paraboloid`, and the cases use them.
 
 ## Follow-up for omega-core
 
 In the order I would take them. The fixes are suggestions and none is tested.
 
-1. **Treat an exact zero sample as inside** (or perturb the sampling grid), so a shared face is no
-   surface. This would turn failure 1 into passes, retire three workarounds and fix
-   `shell/box-walls-meeting`.
-2. **Close the mesh at an apex or pole** where the cut plane holds it (failure 4); two cases.
-3. **Make the automatic box relative to the solid** (failure 3) so a solid of any size is found,
-   and report it as the compiler's own refusal, not a crash.
-4. **Say so when a feature is dropped.** A wall or sliver thinner than a cell yields nothing, and
+1. **Make the automatic box relative to the solid** (failure 3), so a solid of any size or position
+   is found, and report it as the compiler's own refusal, not a crash.
+2. **Say so when a feature is dropped.** A wall or sliver thinner than a cell yields nothing, and
    nothing says that it did (failure 2); a warning, or refinement near a thin surface, would do.
-5. **Exact distances where they are cheap:** a capped cylinder's rim, a convex polyhedron from a
-   list of planes (the corner needs the nearest point of a trihedral cone), and the sphere-to-plane
-   round (failure 5).
-6. **Primitives that would retire workarounds:** an ellipse and an elliptic cylinder (ten
-   workarounds and the slowest cases), a paraboloid (three) and a partial revolve (one). A B-spline
-   surface (one workaround and the refusal) is likely out of scope for a field.
-7. **Look at the area bias on curved surfaces** (failure 6), since depth does not lower it.
+3. **A sweep of a solid** would retire 96 workarounds and most of the timeouts (failure 1).
+4. **Retry the five shared-face workarounds** in their natural form, and drop their lines if they pass.
+5. **Diagnose failure 4**, starting with the empty mesh of `scale/balls-united-tens-of-metres-across`.
 
-After a fix, bump the pin in `kernels.json`, run the suite, and delete the lines of
+After a fix, move `COMMIT` in `kernels/omega-core/build.py`, run the suite, and delete the lines of
 `workarounds.toml` for any case that then passes in its natural form.
 
 ## Reproduce
@@ -151,5 +159,4 @@ python3 harness/run.py --kernel omega-core   # every case: results/omega-core.js
 python3 harness/run.py --kernel omega-core --case offset/    # one category, not recorded
 ```
 
-Meshes at depth 9 run from 0.1 to 69 MB a case (a dozen are empty); a full run keeps about 2.3 GB of
-them in `results/meshes/omega-core/`.
+Meshes are kept in `results/meshes/omega-core/`.
