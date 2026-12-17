@@ -104,18 +104,29 @@ first run's build and not repeated, and *inferred* where it is the likely readin
    `tangent/knife-edge-dish` is off in area by 1.8%. On 0.1.3, tested: a wall of 0.2, 0.05 or 0.03
    meshes to 1e-5 or better, 0.02 is 32% off, 0.01 and 0.005 are 59% off, and 0.001 gives an empty
    mesh.
-3. **The automatic box has a fixed reach (3 crashed).** `scale/balls-united-a-million-from-the-origin`,
-   `scale/cylinders-crossed-a-million-from-the-origin` and
-   `scale/villarceau-half-torus-ten-thousand-times-larger` stop with `--bbox auto: the field is
-   nowhere inside within 1024 mm of the origin`, which the harness records as a crash.
-4. **Not yet diagnosed (5 wrong).** `swept/fine-thread-with-sharp-crests` (area 2.5% low),
-   `sweep/helical-pipe-forty-turns` (area +3.6e-3), `scale/viviani-cut-a-thousand-times-larger`
-   (area −1.0e-3, where the case at unit scale passes at 9.4e-4), `scale/balls-united-tens-of-metres-across`
-   (an empty mesh) and `integration/benchy` (area 0.9% low).
-5. **Close but not to 1e-3 (2 wrong).** `cnc/five-axis-dome` (area +1.3e-3) and
+3. **A declared box reaching 5×10⁴ is set aside (3 crashed, 1 wrong).** All four cases declare
+   their box, but the compiler reads any box coordinate of 5×10⁴ or more as unbounded
+   (`returnBoxReach` in `eval/mesh.go`: 1e5 is how `.box` marks an axis it cannot bound) and falls
+   back to `--bbox auto`, which looks only within 1024 mm of the origin.
+   `scale/balls-united-a-million-from-the-origin`, `scale/cylinders-crossed-a-million-from-the-origin`
+   and `scale/villarceau-half-torus-ten-thousand-times-larger` then stop with `--bbox auto: the field
+   is nowhere inside within 1024 mm of the origin`, which the harness records as a crash;
+   `scale/balls-united-tens-of-metres-across`, whose box reaches 10⁵, comes out an empty mesh.
+   Tested on 0.2.0: a ball of radius 5 at x = 40000 with its box declared meshes, and at x = 60000
+   it does not. Past the box, the two cases a million from the origin would also meet the STL's
+   float32 coordinates, spaced 0.0625 there, on parts a few units across (inferred).
+4. **The mesh's cells are too coarse for the grade (2 wrong).** `sweep/helical-pipe-forty-turns`
+   (area +3.6e-3) is meshed at the default depth over a box 202 tall, so its cells are about 0.39
+   across a pipe of radius 1; tested on its mesh, the excess is even along the coil, +3.5e-3 on every
+   turn, and no part of it lies off the pipe. `scale/viviani-cut-a-thousand-times-larger` (area
+   −1.0e-3) is the same mesh as `tangent/viviani-cut` scaled: the case at unit scale misses its area
+   by 9.4e-4 at the tangency and passes, and a thousand times larger it misses by 1.05e-3.
+5. **Not yet diagnosed (2 wrong).** `swept/fine-thread-with-sharp-crests` (area 2.5% low) and
+   `integration/benchy` (area 0.9% low).
+6. **Close but not to 1e-3 (2 wrong).** `cnc/five-axis-dome` (area +1.3e-3) and
    `fillet/bezier-dome-one-edge` (volume −1.5e-3, area −2.1e-3), both closed. Both were built,
    with no reference, on the previous run.
-6. **Built (3).** `offset/elliptic-cylinder-shrunk-past-its-curvature`,
+7. **Built (3).** `offset/elliptic-cylinder-shrunk-past-its-curvature`,
    `swept/bull-nose-along-a-looping-spline` and `swept/tumbling-torus` mesh closed; those cases
    have no reference yet.
 
@@ -140,13 +151,14 @@ The ellipse and paraboloid cases no longer need workarounds: GSL now has `ellips
 
 In the order I would take them. The fixes are suggestions and none is tested.
 
-1. **Make the automatic box relative to the solid** (failure 3), so a solid of any size or position
-   is found, and report it as the compiler's own refusal, not a crash.
+1. **Take a declared box at its word, however far out** (failure 3): mark an unbounded axis some way
+   other than a large number, so a box past 5×10⁴ is used; and when the automatic box finds
+   nothing, report it as the compiler's own refusal, not a crash.
 2. **Say so when a feature is dropped.** A wall or sliver thinner than a cell yields nothing, and
    nothing says that it did (failure 2); a warning, or refinement near a thin surface, would do.
 3. **A sweep of a solid** would retire 96 workarounds and most of the timeouts (failure 1).
 4. **Retry the five shared-face workarounds** in their natural form, and drop their lines if they pass.
-5. **Diagnose failure 4**, starting with the empty mesh of `scale/balls-united-tens-of-metres-across`.
+5. **Diagnose failure 5**, `swept/fine-thread-with-sharp-crests` and `integration/benchy`.
 
 After a fix, move `COMMIT` in `kernels/omega-core/build.py`, run the suite, and delete the lines of
 `workarounds.toml` for any case that then passes in its natural form.
